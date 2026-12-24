@@ -56,8 +56,11 @@ tap OCT+
 wait 2500
 shot screen-reveal.png
 # the rhythm generator
-reboot
-wait 900
+tap HOME
+tap HOME
+tap HOME
+wait 1500
+expect hub 0
 tap ARP
 tap ARP
 tap ARP

@@ -177,11 +177,17 @@ int gen_rhythm_hit(const uint8_t *p, uint32_t eighth) { return RMASK[p[GC_RHY] %
 int32_t gen_turing_note(const gen_t *g, const uint8_t *p, uint16_t reg)
 {
     const uint32_t l = p[GT_LEN];
-    uint32_t i, v = 0, deg;
-    for (i = 0; i < 8u; i++)             /* eight bits of the loop, round it if it is shorter, so even two notes differ */
-        v |= (uint32_t)(reg >> (i % l) & 1u) << i;
-    deg = v * 5u * (p[GT_RANGE] + 1u) >> 8;
-    return (int32_t)(g->root + 12u * (deg / 5u) + PENT[deg % 5u]);
+    uint32_t i, j = 0, v = 0, deg, oct = 0;
+    for (i = 0; i < 8u; i++) {           /* eight bits of the loop, round it if it is shorter, so even two notes differ */
+        v |= (uint32_t)(reg >> j & 1u) << i;
+        if (++j >= l)
+            j = 0;
+    }
+    /* (counted down, not divided: this is the audio interrupt, and a divide is a 64-bit multiply, which this chip can
+     * get wrong beside a memory load: felucca-bsp docs/CPU.md. build.sh refuses one) */
+    for (deg = v * 5u * (p[GT_RANGE] + 1u) >> 8; deg >= 5u; deg -= 5u)
+        oct += 12u;
+    return (int32_t)(g->root + oct + PENT[deg]);
 }
 
 /* ---- the main loop's side ---- */

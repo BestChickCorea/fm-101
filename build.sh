@@ -31,7 +31,12 @@ python3 base/tools/build.py app --host >build/host.log 2>&1 || { tail -20 build/
 app/build/host/fm-101_host app/tests/guide.txt build/guide >/dev/null
 cp build/guide/screen-*.png docs/img/
 rm -f app/build/fm-101.fwsc             # (a build that fails must not leave the last one to be taken for it)
-python3 base/tools/build.py app
+python3 base/tools/build.py app 2>&1 | tee build/device.log
+[ -f app/build/fm-101.fwsc ] || exit 1
+if grep -q "64-bit multiplies inlined beside loads" build/device.log; then
+    echo "build.sh: a 64-bit multiply beside memory loads (named above): on this chip it can leave a register a bit off."
+    echo "          Put it in a noinline function of its own, or do without the divide (base/bsp/docs/CPU.md)"; exit 1
+fi
 python3 tools/make_installer.py app/build/fm-101.fwsc "$OUT"
 python3 tools/make_guide.py docs/guide.html "$OUT/FM 101 Guide.html"
 cp app/build/fm-101.fwsc "$OUT/"
