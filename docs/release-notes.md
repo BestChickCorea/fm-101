@@ -2,12 +2,17 @@
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
 # FM 101 0.8-beta
 
-Four bells and mallets, each a lesson you can play.
+Twenty new sounds, so that every lesson has sounds that show it.
 
 ### New in 0.8
 
-* **Four new sounds,** 32 in all. Each is one lesson at work, and that lesson's last words name it:
-  **F29 Vibraphone** (Movement), **F30 Gamelan** (Bells), **F31 Kalimba** (Two into One) and **F32 Music Box** (Ratios in Tune).
+* **Twenty new sounds,** 48 in all:
+  * **Bells and mallets:** F29 Vibraphone, F30 Gamelan, F31 Kalimba, F32 Music Box.
+  * **Leads:** F33 Vowel Lead, F34 Touch Lead, F35 Flute, F36 Hollow Lead.
+  * **Pads:** F37 Strings, F38 Wide Sky, F39 Late Bloom, F40 Drift.
+  * **Drums:** F41 FM Snare, F42 Deep Tom, F43 Hi-Hat, F44 Cowbell.
+  * **Plucked, bowed and squeezed:** F45 Nylon Pluck, F46 Harp, F47 Accordion, F48 Cello.
+* **Lessons name the sounds they lead to,** in their last words. The guide lists the sounds for every lesson.
 
 ### About FM 101
 
@@ -24,7 +29,7 @@ is happening to the sound as you turn it.
 
 * **A live teacher.** Words and pictures for every control, at the very value you turn it to.
 * **15 lessons** on the FM-1 itself, and an **Ear Trainer** with hints.
-* **32 factory sounds,** among them eight keyboards: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ,
+* **48 factory sounds,** among them eight keyboards: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ,
   Chapel and Soft Grand. 64 places for your own.
 * **A rhythm generator:** arpeggio, chords, Euclid and Turing. It keeps your chord, so both hands are free for the knobs.
 * **Every control on one page,** live over USB: the installer page's Controls tab, and beside the emulator.
@@ -65,7 +70,8 @@ By one person, on one FM-1, with the development builds that led here:
 ### Not yet tested on an FM-1
 
 * **0.6 and later.** The firmware has passed every test on a computer. The eight keyboards and the four basses
-  were liked in a recording, but have not yet been played on an FM-1. Nor have the four mallets.
+  were liked in a recording, but have not yet been played on an FM-1. Nor have the twenty sounds new in 0.8,
+  and nobody has listened to those yet.
 * The Controls tab over USB, old or new. It has been tested in Chrome against the firmware in the emulator. Not with a screen
   reader, a touchscreen or another browser.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.

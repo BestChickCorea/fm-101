@@ -31,7 +31,7 @@ static const fm_step_t ADDING[] = {
     AIM(LP_EDIT, 3, P(3, LEVEL), 84, "Add OPERATOR 3 at x4 the same way: LEVEL up.",
         "Three drawbars of an organ. This is adding: three sines, three harmonics.", END),
     AIM(LP_EDIT, 3, P(3, FINE), 8, "OPERATOR 3 now plays the key's own pitch. Move FINE, KNOB 2, to +8 and hold a note.",
-        "It swells and fades: two pitches a hair apart drift in and out of step. That is beating.",
+        "It swells and fades: two pitches a hair apart drift in and out of step. That is beating. F40 DRIFT.",
         {P(3, RATIO), X1}, {P(3, LEVEL), 110}, {P(2, LEVEL), 0}, END)};
 static const fm_step_t INDEX_[] = {
     AIM(LP_HOME, 2, P_ALGO, 1, "Two equal sines, added. Turn ALGORITHM to 2, so OP 2 bends OP 1 instead.",
@@ -73,7 +73,7 @@ static const fm_step_t LOUD[] = {
     AIM(LP_ENV, 1, P(1, A), 54, "Sustain is back up. Now ATTACK, KNOB 1: make it swell in.",
         "No strike at all: strings or a pad. The start says most about what an instrument is.", {P(1, S), 110}, END),
     AIM(LP_ENV, 1, P(1, R), 88, "Turn RELEASE up, KNOB 4. Listen after you let go.",
-        "It rings on after your hand has left. That is all four: attack, decay, sustain, release.", END)};
+        "It rings on after your hand has left. All four at work: F37 STRINGS swells, F46 HARP rings.", END)};
 static const fm_step_t BRIGHT[] = {
     AIM(LP_ENV, 2, P(2, S), 0, "OP 2 has an envelope too, and it moves the brightness. Turn its SUSTAIN to zero.",
         "It starts bright and mellows as it rings. Real strings do exactly this.",
@@ -93,7 +93,7 @@ static const fm_step_t TOUCH[] = {
     AIM(LP_VOICE, 1, P_MONO, 1, "Turn KNOB 1 to MONO. Hold one key and tap another.",
         "One note at a time, the last one. Most leads and basses are played this way.", {P(1, S), 110}, END),
     AIM(LP_VOICE, 1, P_GLIDE, 84, "Turn up GLIDE, KNOB 2, and play overlapping keys.",
-        "The pitch slides from key to key, like a voice.", END)};
+        "The pitch slides from key to key, like a voice. F34 TOUCH LEAD answers to both: touch and glide.", END)};
 static const fm_step_t FEEDBACK[] = {
     AIM(LP_HOME, 3, P_FEEDBACK, 62, "Only OP 3 sounds, a sine. FEEDBACK, KNOB 2, lets it bend itself. Turn it up.",
         "The sine leans over. It is making its own harmonics.",
@@ -119,7 +119,7 @@ static const fm_step_t SPLIT[] = {
     AIM(LP_EDIT, 2, P(2, RATIO), X5, "Move the second one up: OP 2's RATIO to x5.",
         "A peak over the note, almost a vowel. Singers' voices have peaks like this.", END),
     AIM(LP_EDIT, 1, P(1, FINE), -7, "OP 2 is back at x1. Turn OP 1's FINE to -7.",
-        "Two voices slightly apart: one player became two.", {P(2, RATIO), X1}, {P(2, LEVEL), 108}, END)};
+        "Two voices slightly apart: one player became two. F33 VOWEL LEAD and F47 ACCORDION are built so.", {P(2, RATIO), X1}, {P(2, LEVEL), 108}, END)};
 static const fm_step_t STACK[] = {
     AIM(LP_HOME, 1, P_ALGO, 4, "Turn ALGORITHM to 5: OP 3 bends OP 2, which bends OP 1.",
         "Harmonics of harmonics. The richest wiring, and the easiest to overdo.",
@@ -150,7 +150,7 @@ static const fm_step_t DRUMS[] = {
     AIM(LP_EDIT, 2, P(2, LEVEL), 100, "OP 2's envelope is over in a flash. Turn up its LEVEL.",
         "A click at the front, then the body. That is a kick drum.", {P(2, RATIO), X3}, END),
     AIM(LP_HOME, 3, P_FEEDBACK, 127, "OP 3 has joined in. Turn FEEDBACK all the way up.",
-        "A burst of noise on top: you have made a snare.", {P(3, LEVEL), 100}, {P(3, RATIO), X5}, {P(1, HZ), 52}, END)};
+        "A burst of noise on top: you have made a snare. F41 to F44 are a small drum kit.", {P(3, LEVEL), 100}, {P(3, RATIO), X5}, {P(1, HZ), 52}, END)};
 static const fm_step_t FINISH[] = {
     AIM(LP_DLY, 1, P_DLY_MIX, 58, "Now the space around it. Turn up DELAY, KNOB 2, and play short notes.",
         "Echoes, left then right.", {P_DLY_MIX, 0}, {P_REV_MIX, 0}, {P_CHORUS, 0}, {P_DLY_TIME, 64}, {P(1, D), 46}, {P(3, D), 46}, {P(1, R), 30}, {P(3, R), 30}, END),
@@ -163,7 +163,7 @@ static const fm_step_t FINISH[] = {
     FIX("Someone broke TUBE BELL. PLAY has the real one. Mend it by ear, then OCT+ checks.",
         "Mended. You heard what was wrong, and knew where to go.", 6, {P(2, RATIO), X2}, {P(2, LEVEL), 30}, END),
     FIX("BRASS STACK lost its swell and its edge. PLAY, mend it, OCT+ checks.",
-        "That is the course. Make something of your own now.", 9, {P(2, A), 0}, {P(3, LEVEL), 0}, {P(2, LEVEL), 36}, END)};
+        "That is the course. F38 WIDE SKY is three sines and the effects. Make something of your own now.", 9, {P(2, A), 0}, {P(3, LEVEL), 0}, {P(2, LEVEL), 36}, END)};
 
 #define CH(t, a, b, s) {t, a, b, sizeof s / sizeof s[0], s}
 static const fm_chapter_t C[FM_CHAPTERS] = {
