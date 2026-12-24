@@ -68,8 +68,8 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Not yet tested on an FM-1
 
-* **0.6 and later.** The firmware has passed every test on a computer. The eight keyboards were liked in a recording, but not yet
-  played on an FM-1. Nor have the four basses.
+* **0.6 and later.** The firmware has passed every test on a computer. The eight keyboards and the four basses
+  were liked in a recording, but have not yet been played on an FM-1.
 * The Controls tab over USB, old or new. It has been tested in Chrome against the firmware in the emulator. Not with a screen
   reader, a touchscreen or another browser.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.

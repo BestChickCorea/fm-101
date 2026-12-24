@@ -36,6 +36,7 @@ figure img { width: 240px; height: 240px; image-rendering: pixelated; border-rad
 figcaption { flex: 1 1 260px; color: var(--dim); font-size: 14.5px; }
 figcaption ul { margin: 0; padding-left: 18px; }
 .flow { font: 13.5px/1.5 ui-monospace, "SF Mono", monospace; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+.scroll { overflow-x: auto; }
 .tag { display: inline-block; font-size: 12px; font-weight: 650; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
 footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
 </style>
@@ -44,11 +45,11 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <div class="wrap">
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#start">Quick start</a></li><li><a href="#teacher">The live teacher</a></li><li><a href="#algo">The five wirings</a></li>
-<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#rhythm">It plays by itself</a></li><li><a href="#controls">Controls on the page</a></li><li><a href="#claude">Learning with Claude</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
+<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#rhythm">It plays by itself</a></li><li><a href="#controls">Controls from a computer</a></li><li><a href="#claude">Learning with Claude</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
 </ol></nav>
 <main>
 <h1>FM 101</h1>
-<p class="lede">A three-operator FM synthesizer for the M-VAVE FM-1 that explains itself as you play it. Guide for firmware 0.6.1-beta, built 24 Dec 2026 from 2775cb3.</p>
+<p class="lede">A three-operator FM synthesizer for the M-VAVE FM-1 that explains itself as you play it. Guide for firmware 0.7-beta, built 24 Dec 2026 from ea08a41.</p>
 <div class="note"><b>Beta.</b> It is still growing, and has been tried on one FM-1 only. There is a <a href="FM 101 Emulator.html">browser emulator</a>. Back up your FM-1 before you install it. It is unofficial: not made or endorsed by M-VAVE.</div>
 <h2 id="start">Quick start</h2>
 <ol><li>Turn <b>SELECT</b> to F07 TUBE BELL and hold a key.</li><li>Press <b>EDIT</b> twice for operator 2, the modulator. Turn <b>KNOB 1</b> slowly and read the line under the knobs.</li><li>Turn <b>KNOB 3</b> up: more index, more harmonics.</li><li><b>SEL + FX</b> switches between the sound as it was and yours.</li></ol>
@@ -67,8 +68,21 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <h2 id="panel">The panel</h2>
 <table><tr><th>Control</th><th>What it does</th></tr>
 <tr><td><b>SELECT</b></td><td>The sound. With SEL: jumps between factory and yours</td></tr><tr><td><b>ALGORITHM</b></td><td>The wiring, from any page</td></tr><tr><td><b>PRESETS</b></td><td>Which operator, from any page</td></tr>
-<tr><td><b>HOME</b></td><td>Brightness, Feedback, Mod Decay, Output</td></tr><tr><td><b>EDIT</b></td><td>Ratio, Fine, Level, Wave. Again: the next operator. Hold SEL: Fixed pitch, Velocity</td></tr><tr><td><b>ENV</b></td><td>Attack, Decay, Sustain, Release. Again: the next operator</td></tr>
-<tr><td><b>LFO</b></td><td>Wave, what it moves, Rate, Depth</td></tr><tr><td><b>FX</b></td><td>Echo and chorus. Again: reverb</td></tr><tr><td><b>SEQ</b></td><td>Poly or mono, Glide</td></tr><tr><td><b>GLO</b></td><td>Theme, key velocity, MIDI channel, tuning, ear comfort, low motion</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr><tr><td><b>PLAY/STOP</b></td><td>The <a href="#rhythm">rhythm generator</a>, on and off. With SEL: tap the tempo</td></tr><tr><td><b>ARP</b></td><td>Its four pages</td></tr></table>
+<tr><td><b>KNOB 1–4</b></td><td>The page on the screen: see below</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr><tr><td><b>PLAY/STOP</b></td><td>The <a href="#rhythm">rhythm generator</a>, on and off. With SEL: tap the tempo</td></tr><tr><td><b>SEL + FX</b></td><td>The sound as saved, then yours</td></tr></table>
+<p>The other buttons open pages:</p>
+<div class="scroll"><table><tr><th>Button</th><th>Page</th><th>KNOB 1</th><th>KNOB 2</th><th>KNOB 3</th><th>KNOB 4</th><th>Holding SEL</th></tr>
+<tr><td><b>HOME</b></td><td>Home</td><td>Brightness</td><td>Feedback</td><td>Mod decay</td><td>Output</td><td></td></tr>
+<tr><td><b>EDIT</b></td><td>Operator (again: the next operator)</td><td>Ratio, or Fixed Hz</td><td>Fine</td><td>Level</td><td>Wave</td><td>KNOB 1: Pitch, KNOB 4: Velocity</td></tr>
+<tr><td><b>ENV</b></td><td>Envelope (again: the next operator)</td><td>Attack</td><td>Decay</td><td>Sustain</td><td>Release</td><td></td></tr>
+<tr><td><b>LFO</b></td><td>LFO</td><td>LFO wave</td><td>What it moves</td><td>LFO rate</td><td>LFO depth</td><td></td></tr>
+<tr><td><b>FX</b></td><td>Echo &amp; chorus</td><td>Echo time</td><td>Echo amount</td><td>Chorus</td><td></td><td></td></tr>
+<tr><td><b>FX again</b></td><td>Reverb</td><td>Room size</td><td>Reverb amount</td><td></td><td></td><td></td></tr>
+<tr><td><b>SEQ</b></td><td>Voices</td><td>Chords or one note</td><td>Glide</td><td>Output</td><td></td><td></td></tr>
+<tr><td><b>ARP</b></td><td>Arpeggio</td><td>Pattern</td><td>Rate</td><td>Octaves</td><td>Gate</td><td>KNOB 4: Tempo</td></tr>
+<tr><td><b>ARP</b></td><td>Chords</td><td>Progression</td><td>Voicing</td><td>Rhythm</td><td>Key</td><td>KNOB 4: Tempo</td></tr>
+<tr><td><b>ARP</b></td><td>Euclid</td><td>Steps</td><td>Hits</td><td>Rotate</td><td>Rate</td><td>KNOB 4: Tempo</td></tr>
+<tr><td><b>ARP</b></td><td>Turing</td><td>Length</td><td>Change</td><td>Range</td><td>Rate</td><td>KNOB 4: Tempo</td></tr>
+<tr><td><b>GLO</b></td><td>Settings</td><td colspan="5">SELECT picks a line, KNOB 1 changes it: Theme, Key velocity, MIDI channel, Master tune, Ear comfort, Low motion</td></tr></table></div>
 <h2 id="lessons">The lessons</h2>
 <p>Press <b>SEL + HOME</b> for the Learning Hub. <b>SELECT</b> picks a lesson and <b>OCT+</b> starts it. Each step takes under a minute, on the same pages you play on.</p>
 <figure><img src="data:image/png;base64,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" alt="The Learning Hub: a list of lessons with a square for each step" width="240" height="240"><figcaption>A square fills for each step you finish. It opens at the first lesson you have not finished.</figcaption></figure>
@@ -99,9 +113,78 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <tr><td><b>Euclid</b></td><td>Hits spread as evenly as they go over some steps</td><td>Steps, Hits, Rotate, Rate</td></tr>
 <tr><td><b>Turing</b></td><td>A melody that loops and slowly changes. Change at 0% locks it</td><td>Length, Change, Range, Rate</td></tr></table>
 <p><b>Tempo:</b> hold SEL and turn KNOB 4 on any of these pages, or tap SEL + PLAY in time. A MIDI keyboard feeds the generator as the FM-1's own keys do. Nothing is written to the FM-1's memory while it plays, so it never stutters: settings and sounds you save are written after you stop.</p>
-<h2 id="controls">Controls on the page</h2>
-<p>Open the <a href="FM 101 Installer.html">installer page</a> in Chrome or Edge, choose <b>Controls</b> at the top, and press Connect. Every control is there at once, live over USB. Move a slider and you hear it; turn a knob on the FM-1 and the page follows. The FM-1's own words about what you just changed show at the top.</p>
-<p>Each operator says whether it is heard or bends another, and that changes as you change the algorithm. You can load any sound and save to a U place, and the page asks before it saves over anything. In a lesson, it moves only what the step leaves free.</p>
+<h2 id="controls">Controls from a computer</h2>
+<p>Every control is also on a web page, in two places. They look and work the same:</p>
+<ul>
+  <li><b>With your FM-1:</b> open the <a href="FM 101 Installer.html#controls">installer page</a> in Chrome or Edge, choose <b>Controls</b> at the top, plug the FM-1 in by USB, and press <b>Connect</b>.</li>
+  <li><b>With no FM-1:</b> open the <a href="FM 101 Emulator.html#controls">emulator</a> and turn it on. The controls are under it. Its own knobs, buttons and keys still work, and <b>Side by side</b> puts both on one screen.</li>
+</ul>
+<p>Move a control and you hear it at once. Turn a knob on the FM-1, or on the emulator, and the page follows.</p>
+<ul>
+  <li><b>Where it is.</b> Beside each name is its knob on the FM-1, and each part of the picture names the button that opens it. What you find on the page, you can find with your hands.</li>
+  <li><b>What it is doing.</b> Under each control are the FM-1's own words for it, at this value and in this wiring. They change as you move it, or anything it depends on.</li>
+  <li><b>Along the top</b> are the wiring and Home's four knobs, always.</li>
+  <li><b>The picture</b> is the path of the sound. Each operator says whether you hear it or which one it bends, and the lines change with the algorithm. Choose a part to edit it.</li>
+  <li><b>Envelopes</b> can be dragged by their points. The points are A, D and R; D goes up and down for the sustain.</li>
+  <li><b>Undo</b> takes back the last thing you did on the page. A whole drag is one step. ↺ beside a control, or a double click, puts it back as it was saved.</li>
+  <li><b>Compare</b> is the FM-1's SEL + FX: the sound as saved, then yours again. Your changes are kept.</li>
+  <li><b>Save</b> asks which U place and which name, and says what it replaces. Wait until it says Saved.</li>
+  <li><b>All controls</b> shows every one at once. The gear has the FM-1's settings.</li>
+  <li>In a lesson, only what the step leaves free will move.</li>
+</ul>
+<h3 id="every">Every control</h3>
+<div class="scroll"><table><tr><th>Control</th><th>On the FM-1</th><th>Values</th></tr>
+<tr><td>Each operator: Ratio</td><td><b>EDIT</b>, KNOB 1</td><td>x0.50 to x16.00</td></tr>
+<tr><td>Each operator: Pitch</td><td><b>EDIT</b>, hold <b>SEL</b>, KNOB 1</td><td>RATIO, FIXED</td></tr>
+<tr><td>Each operator: Fixed Hz</td><td><b>EDIT</b>, KNOB 1</td><td>20 Hz to 4000 Hz</td></tr>
+<tr><td>Each operator: Fine</td><td><b>EDIT</b>, KNOB 2</td><td>-50 ct to +50 ct</td></tr>
+<tr><td>Each operator: Level</td><td><b>EDIT</b>, KNOB 3</td><td>0% to 100% when you hear it. An index of 0.00 to 8.00 when it bends another</td></tr>
+<tr><td>Each operator: Velocity</td><td><b>EDIT</b>, hold <b>SEL</b>, KNOB 4</td><td>0% to 100%</td></tr>
+<tr><td>Each operator: Wave</td><td><b>EDIT</b>, KNOB 4</td><td>SINE, HALF, ABS, ODD</td></tr>
+<tr><td>Each operator: Attack</td><td><b>ENV</b>, KNOB 1</td><td>1 ms to 6.0 s</td></tr>
+<tr><td>Each operator: Decay</td><td><b>ENV</b>, KNOB 2</td><td>1 ms to 6.0 s</td></tr>
+<tr><td>Each operator: Sustain</td><td><b>ENV</b>, KNOB 3</td><td>0% to 100%</td></tr>
+<tr><td>Each operator: Release</td><td><b>ENV</b>, KNOB 4</td><td>1 ms to 6.0 s</td></tr>
+<tr><td>Algorithm</td><td><b>ALGORITHM</b>, on any page</td><td>1 ADD, 2 PAIR+1, 3 Y-SUM, 4 SPLIT, 5 STACK</td></tr>
+<tr><td>Feedback</td><td><b>HOME</b>, KNOB 2</td><td>0% to 100%</td></tr>
+<tr><td>LFO wave</td><td><b>LFO</b>, KNOB 1</td><td>SINE, TRI, SQUARE, S&amp;H</td></tr>
+<tr><td>What it moves</td><td><b>LFO</b>, KNOB 2</td><td>PITCH, INDEX, LEVEL</td></tr>
+<tr><td>LFO rate</td><td><b>LFO</b>, KNOB 3</td><td>0.1 Hz to 20.0 Hz</td></tr>
+<tr><td>LFO depth</td><td><b>LFO</b>, KNOB 4</td><td>0% to 100%</td></tr>
+<tr><td>Chords or one note</td><td><b>SEQ</b>, KNOB 1</td><td>POLY, MONO</td></tr>
+<tr><td>Glide</td><td><b>SEQ</b>, KNOB 2</td><td>0 ms to 500 ms</td></tr>
+<tr><td>Echo time</td><td><b>FX</b>, KNOB 1</td><td>40 ms to 350 ms</td></tr>
+<tr><td>Echo amount</td><td><b>FX</b>, KNOB 2</td><td>0% to 100%</td></tr>
+<tr><td>Room size</td><td><b>FX</b>, until Reverb, KNOB 1</td><td>0% to 100%</td></tr>
+<tr><td>Reverb amount</td><td><b>FX</b>, until Reverb, KNOB 2</td><td>0% to 100%</td></tr>
+<tr><td>Chorus</td><td><b>FX</b>, KNOB 3</td><td>OFF, I, II</td></tr>
+<tr><td>Output</td><td><b>HOME</b>, KNOB 4</td><td>-30.0 dB to +13.5 dB</td></tr>
+<tr><td>Brightness</td><td><b>HOME</b>, KNOB 1</td><td>0% to 198%</td></tr>
+<tr><td>Mod decay</td><td><b>HOME</b>, KNOB 3</td><td>x0.25 to x3.91</td></tr>
+<tr><td>Theme</td><td><b>GLO</b>, line 1, KNOB 1</td><td>ORCHID, HIGH DARK, HIGH LIGHT, BLUEPRINT, PHOSPHOR, TEAL WAX</td></tr>
+<tr><td>Key velocity</td><td><b>GLO</b>, line 2, KNOB 1</td><td>FIXED, EVEN, FULL RANGE</td></tr>
+<tr><td>MIDI channel</td><td><b>GLO</b>, line 3, KNOB 1</td><td>ALL to 16</td></tr>
+<tr><td>Master tune</td><td><b>GLO</b>, line 4, KNOB 1</td><td>-50 CT to +50 CT</td></tr>
+<tr><td>Ear comfort</td><td><b>GLO</b>, line 5, KNOB 1</td><td>OFF, ON</td></tr>
+<tr><td>Low motion</td><td><b>GLO</b>, line 6, KNOB 1</td><td>OFF, ON</td></tr>
+<tr><td>What PLAY starts</td><td><b>ARP</b>, again for the next</td><td>ARP, CHORDS, EUCLID, TURING</td></tr>
+<tr><td>Tempo</td><td><b>ARP</b>, hold <b>SEL</b>, KNOB 4</td><td>40 BPM to 240 BPM</td></tr>
+<tr><td>Arp: Pattern</td><td><b>ARP</b>, KNOB 1</td><td>UP, DOWN, UP-DOWN, RANDOM, AS PLAYED</td></tr>
+<tr><td>Arp: Rate</td><td><b>ARP</b>, KNOB 2</td><td>1/4, 1/8, 1/8T, 1/16, 1/16T, 1/32</td></tr>
+<tr><td>Arp: Octaves</td><td><b>ARP</b>, KNOB 3</td><td>1 OCT, 2 OCT, 3 OCT, 4 OCT</td></tr>
+<tr><td>Arp: Gate</td><td><b>ARP</b>, KNOB 4</td><td>6% to 100%</td></tr>
+<tr><td>Chords: Progression</td><td><b>ARP</b>, until Chords, KNOB 1</td><td>POP, JAZZ, ROCK, DOO-WOP, EPIC, MINOR, SAD POP, BLUES</td></tr>
+<tr><td>Chords: Voicing</td><td><b>ARP</b>, until Chords, KNOB 2</td><td>TRIAD, SEVENTH, OPEN, POWER</td></tr>
+<tr><td>Chords: Rhythm</td><td><b>ARP</b>, until Chords, KNOB 3</td><td>WHOLE, HALF, QUARTER, EIGHTHS, OFFBEAT, PUSH</td></tr>
+<tr><td>Chords: Key</td><td><b>ARP</b>, until Chords, KNOB 4</td><td>C to B</td></tr>
+<tr><td>Euclid: Steps</td><td><b>ARP</b>, until Euclid, KNOB 1</td><td>1 to 16</td></tr>
+<tr><td>Euclid: Hits</td><td><b>ARP</b>, until Euclid, KNOB 2</td><td>0 to 16</td></tr>
+<tr><td>Euclid: Rotate</td><td><b>ARP</b>, until Euclid, KNOB 3</td><td>0 to 15</td></tr>
+<tr><td>Euclid: Rate</td><td><b>ARP</b>, until Euclid, KNOB 4</td><td>1/4, 1/8, 1/8T, 1/16, 1/16T, 1/32</td></tr>
+<tr><td>Turing: Length</td><td><b>ARP</b>, until Turing, KNOB 1</td><td>2 to 16</td></tr>
+<tr><td>Turing: Change</td><td><b>ARP</b>, until Turing, KNOB 2</td><td>0% to 100%</td></tr>
+<tr><td>Turing: Range</td><td><b>ARP</b>, until Turing, KNOB 3</td><td>1 OCT, 2 OCT, 3 OCT</td></tr>
+<tr><td>Turing: Rate</td><td><b>ARP</b>, until Turing, KNOB 4</td><td>1/4, 1/8, 1/8T, 1/16, 1/16T, 1/32</td></tr></table></div>
 <h2 id="claude">Learning with Claude</h2>
 <p>FM 101 comes with an assistant that knows this synth and its lessons. Plug the FM-1 in over USB, double-click <a href="FM-101.mcpb">FM-101.mcpb</a> with the Claude desktop app installed, and choose Install. Then start a lesson and ask.</p>
 <table><tr><th>Ask</th><th>You get</th></tr>
@@ -115,10 +198,28 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <figure><img src="data:image/png;base64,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" alt="The footer says: kept, writes when the sound stops" width="240" height="240"><figcaption>Press <b>SAVE</b>, pick a place with SELECT, name it with KNOB 1 and 2, press <b>SAVE</b> again. The sound is kept at once and plays from memory. It is written for good when everything is silent, so saving never clicks. <b>Wait for SAVED before you switch off.</b></figcaption></figure>
 <p><b>SEL + SAVE</b> starts again from one plain sine.</p>
 <h2 id="sounds">The sounds</h2>
-<p>F01 Init Sine, F02 Glass EP, F03 Warm Tines, F04 Drawbars, F05 Solid Bass, F06 Rubber Bass, F07 Tube Bell, F08 Temple, F09 Marimba, F10 Brass Stack, F11 Saw Lead, F12 Formants, F13 Slow Glass, F14 Deep Choir, F15 FM Kick, F16 Steel Hit, F17 Night Keys, F18 Reed Piano, F19 Clav Bite, F20 Toy Piano, F21 Harpsichord, F22 Jazz Organ, F23 Chapel, F24 Soft Grand.</p>
+<p>F01 Init Sine, F02 Glass EP, F03 Warm Tines, F04 Drawbars, F05 Solid Bass, F06 Rubber Bass, F07 Tube Bell, F08 Temple, F09 Marimba, F10 Brass Stack, F11 Saw Lead, F12 Formants, F13 Slow Glass, F14 Deep Choir, F15 FM Kick, F16 Steel Hit, F17 Night Keys, F18 Reed Piano, F19 Clav Bite, F20 Toy Piano, F21 Harpsichord, F22 Jazz Organ, F23 Chapel, F24 Soft Grand, F25 Growl Bass, F26 Slap Bass, F27 Grit Bass, F28 Metal Bass.</p>
+<h3>Sounds that show a lesson</h3>
+<p>Load one after its lesson and find what the lesson was about.</p>
+<table><tr><th>Lesson</th><th>Hear it in</th></tr>
+<tr><td>1 Getting Around</td><td>F02 Glass EP, F03 Warm Tines</td></tr>
+<tr><td>2 Adding Sines</td><td>F04 Drawbars, F22 Jazz Organ</td></tr>
+<tr><td>3 The Index</td><td>F05 Solid Bass, F25 Growl Bass</td></tr>
+<tr><td>4 Ratios in Tune</td><td>F02 Glass EP, F06 Rubber Bass, F10 Brass Stack, F18 Reed Piano</td></tr>
+<tr><td>5 Bells</td><td>F07 Tube Bell, F08 Temple, F09 Marimba, F20 Toy Piano</td></tr>
+<tr><td>6 Loudness in Time</td><td>F09 Marimba, F13 Slow Glass</td></tr>
+<tr><td>7 Brightness in Time</td><td>F02 Glass EP, F10 Brass Stack, F26 Slap Bass</td></tr>
+<tr><td>8 Touch and Glide</td><td>F02 Glass EP, F05 Solid Bass, F06 Rubber Bass, F11 Saw Lead</td></tr>
+<tr><td>9 Feedback and Waves</td><td>F11 Saw Lead, F14 Deep Choir, F16 Steel Hit, F21 Harpsichord, F27 Grit Bass</td></tr>
+<tr><td>10 Two into One</td><td>F08 Temple, F14 Deep Choir, F17 Night Keys, F24 Soft Grand</td></tr>
+<tr><td>11 One into Two</td><td>F12 Formants, F13 Slow Glass, F23 Chapel</td></tr>
+<tr><td>12 The Stack</td><td>F06 Rubber Bass, F10 Brass Stack, F16 Steel Hit, F19 Clav Bite, F28 Metal Bass</td></tr>
+<tr><td>13 Movement</td><td>F03 Warm Tines, F11 Saw Lead, F12 Formants, F13 Slow Glass</td></tr>
+<tr><td>14 Drums</td><td>F15 FM Kick, F16 Steel Hit</td></tr>
+<tr><td>15 Finishing</td><td>F13 Slow Glass</td></tr></table>
 <h2 id="install">Install</h2>
 <p>Open the <a href="FM 101 Installer.html">installer page</a> in Chrome or Edge, connect the FM-1 by USB, back up, then install.</p>
 <h2 id="next">Coming next</h2>
-<p>40 more sounds, and large-print Zoom.</p>
+<p>36 more sounds, a group at a time, and large-print Zoom.</p>
 <footer>FM 101 is an unofficial firmware, not made or endorsed by M-VAVE. MPL-2.0. Built on fm1-base and felucca-bsp.</footer>
 </main></div></body></html>
