@@ -25,6 +25,7 @@ import base64
 import datetime
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -45,6 +46,8 @@ def version_of(product, prefix):
     """the package's version: X.Y(.Z) from a release identity, app.h's APP_VERSION for a development build"""
     m = re.fullmatch(re.escape(prefix) + r"(\d\d)(\d\d)(\d\d)", product)
     if m:
+        if os.environ.get("FM_VERSION"):     # ./build.sh --release: with its suffix, which the identity can't carry
+            return os.environ["FM_VERSION"]
         x, y, z = (int(g) for g in m.groups())
         return f"{x}.{y}.{z}" if z else f"{x}.{y}"
     if product == prefix + "00":
@@ -156,7 +159,9 @@ def with_controls(html):
     js = "\n".join(ms.strip_module(p.read_text(encoding="utf-8"))
                    for p in (BASE / "web" / "fm1ports.js", ctl / "fm.js", ctl / "panel.js"))
     snap = json.loads((ctl / "controls.json").read_text(encoding="utf-8"))
-    snap["version"] = re.search(r'#define APP_VERSION "([^"]+)"', (APP / "app.h").read_text()).group(1)
+    # as the firmware says it (a release's in capitals: base/tools/build.py)
+    snap["version"] = os.environ.get("FM_VERSION", "").upper() or re.search(
+        r'#define APP_VERSION "([^"]+)"', (APP / "app.h").read_text()).group(1)
     js = one(js, "web/control/panel.js", "/*SNAP*/null", json.dumps(snap, separators=(",", ":")).replace("<", "\\u003c"))
     html = one(html, "installer", "</style>\n</head>", (ctl / "panel.css").read_text(encoding="utf-8") + "</style>\n</head>")
     html = one(html, "installer", "<body>\n", '<body>\n<div class="tabs" role="tablist" aria-label="This page">'

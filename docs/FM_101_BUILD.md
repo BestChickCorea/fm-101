@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 23 December 2026.** Current build: 0.6-dev. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 23 December 2026.** Released: 0.6-beta. Current build: 0.6.1-dev. It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -178,7 +178,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 11 | The controls over USB, and the assistant | Done. All its checks passed on an FM-1 with 0.4-dev (section 10) |
 | 12 | USB Control Page | Done, as the installer's Controls tab. Tested in Chrome, not yet on an FM-1 |
 | 13 | GitHub build and tests on every push | Done: 0.4-dev built and passed on GitHub |
-| 14 | Releases, web site | |
+| 14 | Releases, web site | Done (section 14) |
 
 ### First run on an FM-1 (0.3-dev, 23 December 2026)
 | Check | Result |
@@ -229,3 +229,11 @@ What REC does. A lesson on the generator. MIDI clock in and out.
 * **A saved place is a number past the factory bank,** so the settings keep the bank's size as it was (`bank`) and move the place when it grows.
 * **Every sound is measured** (`tests/engine/test_bank.c`): level within 0.6 dB of -17 (basses -20), balanced over the keyboard, at least 6 dB from its nearest neighbour. The first Night Keys failed that: it was Warm Tines again.
 * **Numbers can't say whether a sound is good.** Each group is listened to before the next.
+
+## 14. Releases and the web page
+1. Name the version in `docs/release-notes.md`'s heading, and say what was and was not tested.
+2. `git tag v0.7-beta && git push origin v0.7-beta`. The workflow builds, runs every test on those files, and publishes them with checksums and GitHub's signed statement. A suffix makes it a pre-release.
+3. The web page follows by itself, from the release's own files: https://bestchickcorea.github.io/fm-101/ (`tools/make_site.py`, `web/index.html`).
+
+* **The identity goes up with X.Y.Z,** and the suffix is not in it: after 0.6-beta comes 0.6.1-beta or 0.7-beta, never a second 0.6.
+* `app.h` holds the next development version, so a build of your own is never taken for a release.

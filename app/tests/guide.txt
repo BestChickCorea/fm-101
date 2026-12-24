@@ -10,8 +10,11 @@ tap EDIT
 turn K1 -1
 wait 300
 shot screen-ratio.png
+key 7 up
 turn K3 6
-wait 300
+wait 60
+key 7 down 110 0
+wait 200
 shot screen-index.png
 tap ENV
 turn K2 -4

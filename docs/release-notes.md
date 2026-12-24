@@ -1,51 +1,39 @@
-<!-- What changed, what was tried on a real FM-1 and with which build, and what was not. Update it before each release. -->
-# FM 101 0.6-dev
+<!-- What this release has, what was tried on a real FM-1 and with which build, and what was not. The release workflow
+publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
+# FM 101 0.6-beta
 
-### New in 0.6-dev
+The first beta. FM 101 turns the M-VAVE FM-1 into a three-operator FM synthesizer you can learn on: every control says what
+is happening to the sound as you turn it.
 
-* **Eight keyboard sounds,** F17 to F24: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ, Chapel and
-  Soft Grand. The first of 48.
-* **Your place in the list is kept** when the factory bank grows: U01 stays U01.
+**[Try it in your browser](https://bestchickcorea.github.io/fm-101/emu/)** ·
+**[Install it](https://bestchickcorea.github.io/fm-101/install/)** (Chrome or Edge, on a computer) ·
+**[Guide](https://bestchickcorea.github.io/fm-101/manual/)**
 
-### New in 0.5-dev
+**Back up first.** Installing replaces the firmware on the FM-1 and can lose what it saved. The installer starts with a backup.
 
-* **A rhythm generator.** PLAY starts it, ARP shows its four pages: Arpeggio, Chords, Euclid and Turing. It keeps your chord
-  after you let go, so you can turn knobs with both hands and hear what they do. The live teacher explains its settings too.
-* **Tempo** by knob (SEL + KNOB 4) or by tapping SEL + PLAY. Nothing is written to memory while it plays.
-* The Controls page has all of it, with a Play button. The assistant can work it, and check that it keeps time.
-* The teacher's decimals no longer use a 64-bit multiply beside memory loads, which this chip can get wrong now and then.
+### What is in it
 
-### New in 0.4.1-dev
+* **A live teacher.** Words and pictures for every control, at the very value you turn it to.
+* **15 lessons** on the FM-1 itself, and an **Ear Trainer** with hints.
+* **24 factory sounds,** eight of them new keyboards: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ,
+  Chapel and Soft Grand. 64 places for your own.
+* **A rhythm generator:** arpeggio, chords, Euclid and Turing. It keeps your chord, so both hands are free for the knobs.
+* **Every control on one page,** live over USB: the installer page's Controls tab.
+* **An assistant** for the Claude desktop app, `FM-101.mcpb`, that knows the lessons and helps when you are stuck.
+* Saving never clicks: it waits for silence. Wait for SAVED before you switch off.
 
-* **Controls on the installer page.** A new tab with every control, live over USB, and the FM-1's own words about what you
-  change. Turn a knob on the FM-1 and the page follows.
-* **A wrong answer can no longer win in the Ear Trainer.** At its last level Glass EP passed for Warm Tines and the other way
-  round, and Marimba for Warm Tines, because one wrong ratio barely showed among 49 settings. The wiring and every part's
-  pitch must now be right.
-* **The assistant can check the Ear Trainer** too: a round lost at each level, with its hints and answer, and one won.
+### Which file
 
-### New in 0.4-dev
-
-* **An assistant.** `FM-101.mcpb` lets Claude, in the Claude desktop app, follow you through the Learning Hub: what the lesson
-  is about, what to listen for, a hint when a step is stuck, and what the words of FM mean. It can work the FM-1 with you too,
-  and check that every page, control, patch and lesson works.
-* **FM 101 answers a computer over USB.** Every control by name, the buttons, knobs and notes, and the screen in words.
-* **A MIDI keyboard counts as playing.** Lesson 1's first step counted only the FM-1's own keys, so with a MIDI keyboard it
-  never finished. A note from a keyboard now also stops a playing phrase, moves the pictures and shows its velocity, as a key does.
-
-### Tested on a computer (0.6-dev)
-
-* Every factory sound: level with the others within 0.6 dB, balanced from C3 to C6 (basses from C2), and unlike every other.
-* The rhythm generator: a minute at each of 54 speeds, less than a fiftieth of a note out; every value of every setting; no
-  note left sounding; nothing written while it plays.
-* Settings and lesson progress saved by 0.4.1-dev, brought over by an update and by a backup.
-* The Ear Trainer played 60 times over by the assistant's check, and every factory sound scored against every other.
-* The Controls tab, in Chrome, against the firmware running in the emulator.
-* The engine, the coach, the lessons, the Ear Trainer, the panel, saving, and MIDI notes in lessons.
-* Through the assistant, on the firmware running in the emulator: 14 page button presses, 55 controls, 16 factory patches
-  played and measured, and all 68 lesson steps done as a learner would. No problems.
+| File | What |
+| --- | --- |
+| `FM-101-0.6-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
+| `FM-101-0.6-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
+| `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
+| `fm-101-0.6-beta.fwsc` | The firmware by itself |
 
 ### Tested on an FM-1
+
+By one person, on one FM-1, with the development builds that led here:
 
 | Check | Build | Result |
 | --- | --- | --- |
@@ -67,14 +55,14 @@
 
 ### Not yet tested on an FM-1
 
-* 0.6-dev itself. The new sounds have been measured, not heard.
-* A MIDI keyboard feeding the rhythm generator.
-* The Controls tab.
-* How the evened-out key velocity feels, and how the 16 patches sound beside each other.
-* The lessons with real hands: the check used the same buttons and knobs, pressed over USB.
-* A MIDI keyboard in a lesson.
+* **0.6 itself.** It has passed every test on a computer. The eight new sounds were liked in a recording, but not yet played
+  on an FM-1.
+* The Controls tab over USB, and a MIDI keyboard in a lesson or feeding the rhythm generator.
+* The newer FM-1s with the second kind of flash chip or screen. The firmware supports both.
 
-### Your sounds and settings
+### Coming from a development build
 
-They stay through the update from any earlier build. Going back from 0.5 to an earlier build loses settings and lesson
-progress, but not sounds. Back up first all the same.
+Sounds, settings and lesson progress stay. Going back from 0.5 or later to an earlier build loses settings and lesson
+progress, but not sounds.
+
+Unofficial: not made or endorsed by M-VAVE. MPL-2.0.

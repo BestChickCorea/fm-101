@@ -128,13 +128,36 @@ static void v_wiring(void)
 
 /* the sound's harmonics as it plays: a bar at every half harmonic of the key, over the places where this wiring puts
  * new ones (ticks: the operator in hand's sidebands, as many as its index makes) */
+static float harm_level(const float *x, float hz)        /* how much of this frequency there is, 0 .. 1 over 54 dB */
+{
+    const float k = 2.0f * fm_cosf(6.2831853f * fm_minf(hz / SR, 0.5f));
+    float s1 = 0.0f, s2 = 0.0f, p;
+    uint32_t i;
+    for (i = 0; i < FM_TAP; i++) {       /* Goertzel */
+        const float s0 = x[i] + k * s1 - s2;
+        s2 = s1, s1 = s0;
+    }
+    p = (s1 * s1 + s2 * s2 - k * s1 * s2) * (1.0f / (430.0f * 430.0f));
+    return fm_clampf((3.0103f * fm_log2f(p + 1e-12f) + 66.0f) * (1.0f / 54.0f), 0.0f, 1.0f);
+}
+/* a part of the sound that falls between the bars, as a bell's do: measured and drawn where it is. n: how many so far */
+static uint32_t harm_between(const float *x, float f0, float at, uint32_t n)
+{
+    const float near_ = fm_fabsf(at * 2.0f - (float)(int32_t)(at * 2.0f + 0.5f));
+    int32_t h;
+    if (n >= 16u || at >= 16.4f || at < 0.2f || near_ < 0.12f || at * f0 >= 0.48f * SR || eng.silent >= 4096u)
+        return n;
+    h = (int32_t)(harm_level(x, at * f0) * 54.0f);
+    cv_rect(4 + (int32_t)(at * 14.0f), 58 - h, 4, h, C_HI);
+    return n + 1u;
+}
 static void v_harm(void)
 {
     static float bar[33];
     static PLAT_POOL float x[FM_TAP];
     const float f0 = 440.0f * fm_exp2f(((float)ui.note - 69.0f) * (1.0f / 12.0f));
     const uint32_t w0 = eng.tap_w;
-    uint32_t b, i;
+    uint32_t b, i, between = 0;
     char t[8];
     if (eng.silent < 4096u)              /* a Blackman window: 46 ms, narrow enough that one harmonic is one bar from C3
                                           * up (a softer window drew bars between the harmonics, where there is nothing) */
@@ -143,17 +166,8 @@ static void v_harm(void)
             x[i] = eng.tap[(w0 + i) % FM_TAP] * (0.34f - 0.5f * c + 0.16f * c * c);
         }
     for (b = 1; b < 33u; b++) {
-        const float hz = f0 * 0.5f * (float)b, k = 2.0f * fm_cosf(6.2831853f * fm_minf(hz / SR, 0.5f));
-        float s1 = 0.0f, s2 = 0.0f, p, lv = 0.0f;
+        const float hz = f0 * 0.5f * (float)b, lv = hz < 0.48f * SR && eng.silent < 4096u ? harm_level(x, hz) : 0.0f;
         int32_t h;
-        if (hz < 0.48f * SR && eng.silent < 4096u) {
-            for (i = 0; i < FM_TAP; i++) {                 /* Goertzel */
-                const float s0 = x[i] + k * s1 - s2;
-                s2 = s1, s1 = s0;
-            }
-            p = (s1 * s1 + s2 * s2 - k * s1 * s2) * (1.0f / (430.0f * 430.0f));
-            lv = fm_clampf((3.0103f * fm_log2f(p + 1e-12f) + 66.0f) * (1.0f / 54.0f), 0.0f, 1.0f);
-        }
         bar[b] = lv > bar[b] ? lv : bar[b] * 0.8f;
         h = (int32_t)(bar[b] * 54.0f);
         cv_rect(4 + (int32_t)b * 7, 58 - h, 5, h, b & 1u ? blend(C_BLACK, C_HI, 0.6f) : C_HI);
@@ -169,14 +183,18 @@ static void v_harm(void)
         const float r = q->fixed ? fm_fixed_hz((float)q->fixed_hz) / f0 : fm_ratio_at(q->ratio);
         int32_t n;
         if (d < 0) {
-            if (q->level && r < 16.4f)
+            if (q->level && r < 16.4f) {
+                between = harm_between(x, f0, r, between);
                 cv_rect(4 + (int32_t)(r * 14.0f) + 1, 60, 3, 4, C_AMB);
-        } else if (q->level && i == ui.op) {
+            }
+        } else if (q->level) {
             const float c = cur.op[d].fixed ? fm_fixed_hz((float)cur.op[d].fixed_hz) / f0 : fm_ratio_at(cur.op[d].ratio);
             const int32_t most = (int32_t)(fm_index_at((float)q->level) * (float)cur.brightness * (1.0f / 64.0f) + 1.0f);
             for (n = -most; n <= most; n++) {
                 const float at = fm_fabsf(c + (float)n * r);
-                if (n && at < 16.4f && at > 0.2f)
+                if (n)
+                    between = harm_between(x, f0, at, between);
+                if (n && i == ui.op && at < 16.4f && at > 0.2f)
                     cv_rect(4 + (int32_t)(at * 14.0f) + 1, 60, 3, 4, C_MOD);
             }
         }

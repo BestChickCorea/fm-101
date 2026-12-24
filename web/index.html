@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- FM 101's front page on the web (tools/make_site.py fills in the version) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM 101: learn FM synthesis on the M-VAVE FM-1</title>
+<meta name="description" content="A three-operator FM synthesizer for the M-VAVE FM-1 that explains itself as you play it. Try it in your browser, or install it over USB.">
+<meta property="og:title" content="FM 101"><meta property="og:description" content="Learn FM synthesis on the M-VAVE FM-1. Every knob tells you what it is doing to the sound.">
+<link rel="icon" href="img/screen-home.png">
+<style>
+:root { --page: #f8f5fc; --ink: #1f1830; --dim: #625a78; --line: #ddd5e8; --accent: #7b2d8e; --on: #ffffff; --card: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --page: #140f24; --ink: #f6f1ff; --dim: #a79cc4; --line: #362c54; --accent: #f58ad6; --on: #2a0a22; --card: #1d1632; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
+.hero { display: grid; grid-template-columns: 1fr 240px; gap: 48px; align-items: center; }
+h1 { font-size: 44px; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 12px; }
+h2 { font-size: 24px; letter-spacing: -.01em; margin: 56px 0 12px; }
+p { margin: 0 0 14px; max-width: 62ch; }
+.lede { font-size: 20px; color: var(--dim); }
+a { color: var(--accent); }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 16px; }
+.go a { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 2px solid var(--accent); }
+.go a.first { background: var(--accent); color: var(--on); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.dim { color: var(--dim); font-size: 15px; }
+figure { margin: 0; }
+img { display: block; width: 240px; max-width: 100%; height: auto; border-radius: 14px; }
+figcaption { font-size: 15px; color: var(--dim); margin-top: 10px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 12px; margin-top: 20px; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+td { border-top: 1px solid var(--line); padding: 12px 12px 12px 0; vertical-align: top; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+.note { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--card); border-radius: 8px; padding: 14px 18px; margin-top: 32px; }
+.note p { margin: 0; }
+footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--dim); font-size: 14px; }
+@media (max-width: 760px) { main { padding-top: 28px; } .hero { grid-template-columns: 1fr; gap: 28px; }  h1 { font-size: 36px; } td:first-child { white-space: normal; } }
+</style></head><body><main>
+<div class="hero"><div>
+<h1>FM 101</h1>
+<p class="lede">Learn FM synthesis on the M-VAVE FM-1. Turn a knob, and it tells you what is happening to the sound.</p>
+<div class="go"><a class="first" href="emu/">Try it in your browser</a><a href="install/">Install it</a></div>
+<p class="dim">Version {{VERSION}}. You don't need an FM-1 to try it: the browser runs the firmware itself, with sound.</p>
+</div><figure><img src="img/screen-index.png" width="240" height="240" alt="The FM-1's screen: the harmonics of a sound, live, with a line of words that says what this much index does to it"></figure></div>
+
+<h2>What it is</h2>
+<p>A firmware that turns the FM-1 into a small FM synthesizer: three operators, five ways to wire them, eight voices. It is made for people who have always found FM confusing.</p>
+<div class="shots">
+<figure><img src="img/screen-ratio.png" width="240" height="240" alt="Editing a ratio, with its harmonics"><figcaption>The picture jumps to what you are changing, and the words explain it at that very value.</figcaption></figure>
+<figure><img src="img/screen-lesson.png" width="240" height="240" alt="A lesson step with its target in yellow"><figcaption>15 short lessons, on the FM-1 itself. The target is yellow, and you turn until you hear it.</figcaption></figure>
+<figure><img src="img/screen-hint.png" width="240" height="240" alt="The Ear Trainer giving a hint after a miss"><figcaption>An Ear Trainer: match a sound by ear. A miss tells you how the two differ.</figcaption></figure>
+<figure><img src="img/screen-rhythm.png" width="240" height="240" alt="The Euclid page of the rhythm generator"><figcaption>It can play by itself, so both hands are free for the knobs.</figcaption></figure>
+</div>
+
+<h2>Everything here</h2>
+<table>
+<tr><td><a href="emu/">Emulator</a></td><td>The firmware in your browser. Your computer's keys and mouse play it</td></tr>
+<tr><td><a href="install/">Installer</a></td><td>Back up your FM-1, then install over USB. Chrome or Edge, on a computer</td></tr>
+<tr><td><a href="install/#controls">Controls</a></td><td>Every control on one page, live over USB, once it is installed</td></tr>
+<tr><td><a href="manual/">Guide</a></td><td>How to use it</td></tr>
+<tr><td><a href="claude/FM-101.mcpb" download>Assistant for Claude</a></td><td>Double-click it with the Claude desktop app installed. It knows the lessons and helps when you are stuck</td></tr>
+<tr><td><a href="firmware/fm-101-{{VERSION}}.fwsc" download>Firmware file</a></td><td>The package by itself, for other installers</td></tr>
+<tr><td><a href="{{REPO}}/releases">What changed</a></td><td>Release notes, and what was tested on a real FM-1</td></tr>
+</table>
+
+<div class="note"><p><b>This is a beta.</b> It is still growing and has been tried on one FM-1 only. Installing replaces the firmware that is there and can lose what it saved, so back up first: the installer page starts with that.</p></div>
+<footer>Unofficial: not made or endorsed by M-VAVE. MPL-2.0. <a href="{{REPO}}">Source on GitHub</a>. Its companion is <a href="https://github.com/BestChickCorea/subtract-101">Subtract 101</a>, for subtractive synthesis. Built on fm1-base and felucca-bsp.</footer>
+</main></body></html>

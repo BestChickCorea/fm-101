@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: MPL-2.0
+# A release, from a tag: git tag v0.6-beta && git push origin v0.6-beta
+# The firmware and its pages are built from that commit, every test runs on those very files, and they are published with
+# their checksums and GitHub's signed statement of where they were built. A version with a suffix (-beta) is marked as a
+# pre-release. The notes are docs/release-notes.md, whose first heading must name the version. Then pages.yml puts it on
+# the web page.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write        # the release
+      id-token: write        # the signed statement
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: The version
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          [[ "$v" =~ ^[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]{1,2})?(-[A-Za-z0-9]+)?$ ]] || { echo "not a version: $v"; exit 1; }
+          grep -qx "# FM 101 $v" docs/release-notes.md || { echo "docs/release-notes.md is not about $v"; exit 1; }
+          echo "V=$v" >> "$GITHUB_ENV"
+      - name: What the build needs
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld wasi-libc libclang-rt-18-dev-wasm32 python3-pil libfribidi0
+          tools/setup_open_tc.sh >> "$GITHUB_ENV"
+          base/tools/setup_toolchain.sh --only ac79-sdk
+          (cd tests/web && npm install --no-save --ignore-scripts --no-audit --no-fund --silent puppeteer-core@26.1.0)
+      - name: Build
+        run: |
+          set -euo pipefail
+          rm -rf site
+          ./build.sh --release "$V"
+          for f in "FM 101 Emulator.html" "FM 101 Guide.html" "FM 101 Installer.html" FM-101.mcpb fm-101.fwsc; do
+            [ -s "site/$f" ] || { echo "not built: $f"; cat build/web.log; exit 1; }
+          done
+      - name: Test
+        run: tests/run_tests.sh
+      - name: The files
+        run: |
+          set -euo pipefail
+          python3 tools/make_site.py "$V"          # (that the web page can be made of them)
+          mkdir -p rel "rel/FM-101-$V/licences"
+          cp site/* "rel/FM-101-$V/"
+          cp LICENSE "rel/FM-101-$V/licences/LICENSE-fm-101.txt"
+          cp base/LICENSE "rel/FM-101-$V/licences/LICENSE-fm1-base.txt"
+          cp base/NOTICE "rel/FM-101-$V/licences/NOTICE-fm1-base.txt"
+          cp base/bsp/LICENSE "rel/FM-101-$V/licences/LICENSE-felucca-bsp.txt"
+          cp base/LICENSES/Apache-2.0.txt "rel/FM-101-$V/licences/Apache-2.0-AC79-SDK-files.txt"
+          { echo "source: $GITHUB_REPOSITORY $GITHUB_SHA"; tools/compiler_version.sh; } > "rel/FM-101-$V/licences/built-with.txt"
+          (cd rel && zip -q -r "FM-101-$V.zip" "FM-101-$V" && rm -r "FM-101-$V")
+          cp "site/FM 101 Installer.html" "rel/FM-101-$V-Installer.html"
+          cp site/FM-101.mcpb rel/
+          cp site/fm-101.fwsc "rel/fm-101-$V.fwsc"
+          cp app/build/firmware.json rel/
+          (cd rel && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45   # v2
+        with:
+          subject-path: rel/*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tail -n +2 <(sed -n '/^# FM 101 /,$p' docs/release-notes.md) > notes.md
+          pre=(); [[ "$V" == *-* ]] && pre=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "FM 101 $V" --notes-file notes.md "${pre[@]}" rel/*

@@ -4,10 +4,12 @@ A three-operator FM synthesizer firmware for the M-VAVE FM-1, made for learning:
 the sound as you turn it, and the screen jumps to a live picture of what you are changing. A companion to
 [Subtract 101](https://github.com/BestChickCorea/subtract-101). Unofficial: not made or endorsed by M-VAVE. MPL-2.0.
 
-> **Status: 0.6-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
-> notes), and saving makes no click or flash. 0.4-dev's pages, controls, patches and lessons
-> were all checked on one too ([release notes](docs/release-notes.md)). Installing it is at
-> your own risk. Back up your FM-1 first, on the installer page.
+**[Web page](https://bestchickcorea.github.io/fm-101/)** · **[Try it in your browser](https://bestchickcorea.github.io/fm-101/emu/)** ·
+**[Install](https://bestchickcorea.github.io/fm-101/install/)** · **[Guide](https://bestchickcorea.github.io/fm-101/manual/)** ·
+**[Releases](https://github.com/BestChickCorea/fm-101/releases)**
+
+> **Status: beta.** It has been tried on one FM-1 ([what was tested, and what was not](docs/release-notes.md)). Installing it
+> is at your own risk. Back up your FM-1 first, on the installer page.
 
 <img src="docs/img/screen-home.png" width="240" height="240" alt="Home: three operators wired together, glowing as they sound"> <img src="docs/img/screen-ratio.png" width="240" height="240" alt="Editing a ratio: the harmonics, live, and what this ratio does to the sound"> <img src="docs/img/screen-lesson.png" width="240" height="240" alt="A lesson: the target in yellow on the knob and over the harmonics">
 
@@ -26,15 +28,8 @@ the sound as you turn it, and the screen jumps to a live picture of what you are
 
 ## Try it
 
-Download a page from [`site/`](site/) (open it here, then *Download raw file*) and open it in your browser.
-
-| File | What |
-| --- | --- |
-| `FM 101 Emulator.html` | The firmware itself, in the browser, with sound. No FM-1 needed |
-| `FM 101 Guide.html` | How to use it |
-| `FM 101 Installer.html` | Back up, then install over USB. Its Controls tab has every control, live (Chrome or Edge) |
-| `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
-| `fm-101.fwsc` | The firmware package alone |
+The web page has the emulator, the installer and the guide. Every release has the same files to download, and
+[`site/`](site/) here has the latest build of them.
 
 **Saved sounds:** the FM-1's firmwares share one place for what they save, so changing firmware can lose what another one
 saved. Back up first.
@@ -42,7 +37,7 @@ saved. Back up first.
 ## Build and test
 
     git clone --recursive https://github.com/BestChickCorea/fm-101
-    ./build.sh            # everything, into site/
+    ./build.sh            # everything, into site/ (./build.sh --release X.Y-beta for a release)
     tests/run_tests.sh    # the engine, the coach, the lessons, the Ear Trainer, the panel, saving, the assistant
 
 It needs Python with Pillow, a C compiler, and Julius Vitkauskas's [pi32v2-llvm](https://github.com/jvitkauskas/pi32v2-llvm)
@@ -63,6 +58,7 @@ The assistant needs Node.js.
 | `app/remote.inc`, `web/control/` | The controls over USB: the firmware's side and the computer's |
 | `tools/fm101-mcp/` | The assistant |
 | `web/`, `docs/guide.html`, `tools/` | The pages and what builds them |
+| `.github/workflows/` | Tests on every push. A `v` tag makes a release, and a release updates the web page |
 | `base/` | fm1-base, a submodule |
 
 ## Thanks
