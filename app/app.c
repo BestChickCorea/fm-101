@@ -14,6 +14,7 @@
 #include "fm_ear.h"
 #include "fm_lessons.h"
 #include "fm_gen.h"
+#include "glo_words.h"
 
 _Static_assert(APP_BLOCK == FM_BLOCK, "one block");
 #define SR 44117.647f
@@ -116,7 +117,8 @@ typedef struct {
     /* ---- version 2, from 0.5: what version 1 had is above, unmoved ---- */
     uint8_t gen[GEN_NP];                 /* the rhythm generator's */
     uint8_t bank;                        /* the factory bank's size when this was written (0: 16), as slot counts past it */
-    uint8_t rsv1[5];
+    uint8_t zoom;                        /* large print (from 0.8; 0 before it) */
+    uint8_t rsv1[4];
 } settings_t;
 #define SET_V1_SIZE 32u
 _Static_assert(sizeof(settings_t) == 56u, "settings");
@@ -256,9 +258,9 @@ enum { V_NONE, V_WIRING, V_HARM, V_WAVE, V_ENV, V_LFO, V_ECHO, V_ROOM, V_GLIDE, 
 #define NONE (-1)
 #define JUMP_MS 2200u                    /* how long a turned knob's picture stays */
 static struct {
-    uint8_t page, op, redraw, sel_down, sel_used, saving, slot_to, name_pos, compare, glo, view;
+    uint8_t page, op, redraw, sel_down, sel_used, saving, slot_to, name_pos, compare, glo, view, z_list, glo_from;     /* z_list: Zoom shows the page's knobs, not the one turned last */
     int16_t touched;                     /* the parameter turned last, or NONE */
-    uint32_t touched_at, view_until, keys, btn, msg_until, last_note_at;
+    uint32_t touched_at, view_until, keys, btn, msg_until, last_note_at, glo_at;
     int8_t held[NKEYS];
     int16_t note;                        /* the note played last, for the pictures */
     uint8_t vel;
@@ -304,7 +306,7 @@ void app_say(const char *a, const char *b)
             ui.msg[k][i] = s[i];
         ui.msg[k][i] = 0;
     }
-    ui.msg_until = plat_ms() + 1400u;
+    ui.msg_until = plat_ms() + (set.zoom ? 2600u : 1400u);
     ui.redraw = 1;
     if (ann_on()) {
         put(put(put(t, ui.msg[0]), " "), ui.msg[1]);
@@ -399,8 +401,8 @@ static uint8_t view_now(uint32_t now)
 }
 
 /* settings (GLO) */
-enum { G_THEME, G_VEL, G_CH, G_TUNE, G_COMFORT, G_LOWMO, G_N };
-static const char *const G_NAME[G_N] = {"THEME", "KEY VELOCITY", "MIDI CHANNEL", "MASTER TUNE", "EAR COMFORT", "LOW MOTION"};
+enum { G_THEME, G_VEL, G_CH, G_TUNE, G_COMFORT, G_LOWMO, G_ZOOM, G_N };
+static const char *const G_NAME[G_N] = {"THEME", "KEY VELOCITY", "MIDI CHANNEL", "MASTER TUNE", "EAR COMFORT", "LOW MOTION", "ZOOM"};
 static void glo_text(uint32_t g, char *t);
 
 static void compare_off(void);
@@ -419,11 +421,16 @@ static int hub_open_target(void);
 static const char *hub_words(uint32_t now);
 static void les_tick(uint32_t now);
 static int les_locked(int32_t id);
+static const char *hub_about(uint32_t item);
+static void z_draw(uint32_t now);
+static void z_set(int on);
+static void z_line(int32_t x, int32_t y, int32_t w, uint32_t face, const char *s, uint16_t col, int right);
 
 #include "screen.inc"
 #include "panel.inc"
 #include "trainer.inc"
 #include "lessons.inc"
+#include "zoom.inc"
 #include "remote.inc"
 
 /* ---------------------------------------------------------------- backup --- */
@@ -464,6 +471,7 @@ void app_frame(void)
     const uint32_t now = plat_ms();
     fmr_tick(now);
     input();
+    z_hold(now);
     ph_tick(now);
     phrase_on = hub.ph_at != 0;
     if (gen.run)                         /* the pictures follow its notes */
@@ -600,6 +608,10 @@ int app_expect(const char *what, int *got)
         hub.rng = (uint32_t)atoi(what + 4);
         *got = 1;
     }
+    else if (!strcmp(what, "zoom")) *got = set.zoom;
+    else if (!strcmp(what, "zoom_small_coach")) *got = z_small(0);
+    else if (!strcmp(what, "zoom_small_words")) *got = z_small(1);
+    else if (!strcmp(what, "z_list")) *got = ui.z_list;
     else if (!strcmp(what, "coach_too_long")) *got = coach_fits();
     else if (!strcmp(what, "two_cores")) *got = two_cores;
     else return 0;

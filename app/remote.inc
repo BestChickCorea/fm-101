@@ -28,7 +28,7 @@ static const char *const FMR_KEY[P_N - P_ALGO] = {
     "algorithm", "feedback", "lfo.wave", "lfo.target", "lfo.rate", "lfo.depth", "voice.mono", "voice.glide", "delay.time",
     "delay.mix", "reverb.size", "reverb.mix", "chorus", "output", "brightness", "mod_decay"};
 static const char *const FMR_SET[G_N] = {"settings.theme", "settings.key_velocity", "settings.midi_channel", "settings.tune",
-                                         "settings.ear_comfort", "settings.low_motion"};
+                                         "settings.ear_comfort", "settings.low_motion", "settings.zoom"};
 static const char *const FMR_GEN[GEN_NP] = {
     "rhythm.generator", "rhythm.tempo", "arp.pattern", "arp.rate", "arp.octaves", "arp.gate", "chords.progression", "chords.voicing",
     "chords.rhythm", "chords.key", "euclid.steps", "euclid.hits", "euclid.rotate", "euclid.rate", "turing.length", "turing.change",

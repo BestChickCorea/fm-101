@@ -1,0 +1,112 @@
+# Zoom: GLO held turns it on and off from any page; the same synth in large print
+wait 700
+expect zoom 0
+# a tap, or a second's press, is only the settings
+tap GLO
+wait 100
+expect zoom 0
+expect page 7
+press GLO
+wait 900
+release GLO
+wait 600
+expect zoom 0
+expect page 0
+tap LFO
+expect page 3
+press GLO
+wait 1500
+expect zoom 1
+expect page 3
+wait 500
+expect zoom 1
+release GLO
+wait 200
+expect page 3
+wait 2700
+shot zoom-lfo.png
+tap HOME
+wait 100
+shot zoom-home.png
+turn K1 5
+wait 100
+expect z_list 0
+shot zoom-knob.png
+wait 6000
+shot zoom-knob-later.png
+# SEL brings the four knobs back
+tap SEL
+wait 100
+expect z_list 1
+shot zoom-list.png
+turn ALGO 1
+wait 100
+shot zoom-algo.png
+# everything there is to read, in letters no smaller than FONT_S (the coach under a target: FONT_XS)
+expect zoom_small_coach 0
+expect zoom_small_words 0
+# the menu, a lesson: its words, then the knob with its target
+press SEL
+tap HOME
+release SEL
+wait 60
+expect hub 1
+wait 2700
+shot zoom-menu.png
+tap OCT+
+wait 60
+tap OCT+
+wait 2700
+expect step 2
+shot zoom-lesson.png
+turn K1 10
+wait 100
+shot zoom-lesson-knob.png
+wait 4600
+shot zoom-lesson-after.png
+turn K1 26
+wait 700
+expect done 1
+wait 4500
+shot zoom-lesson-done.png
+# GLO held works in a lesson too, and leaves it as it is
+press GLO
+wait 1500
+release GLO
+expect zoom 0
+expect hub 3
+expect step 2
+press GLO
+wait 1500
+release GLO
+expect zoom 1
+expect hub 3
+tap HOME
+tap HOME
+tap HOME
+wait 100
+expect hub 0
+# settings, one at a time; keeping a sound
+tap GLO
+turn SELECT 1
+wait 2700
+shot zoom-settings.png
+tap HOME
+tap SAVE
+wait 100
+shot zoom-save.png
+tap HOME
+wait 60
+# the generator's pages
+tap ARP
+tap ARP
+wait 2700
+shot zoom-chords.png
+turn K1 1
+wait 60
+shot zoom-chords-knob.png
+tap HOME
+tap GLO
+turn SELECT 9
+turn K1 -1
+expect zoom 0

@@ -2,7 +2,7 @@
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
 # FM 101 0.8-beta
 
-Twenty new sounds, so that every lesson has sounds that show it.
+Twenty new sounds, so that every lesson has sounds that show it, and large print.
 
 ### New in 0.8
 
@@ -12,6 +12,8 @@ Twenty new sounds, so that every lesson has sounds that show it.
   * **Pads:** F37 Strings, F38 Wide Sky, F39 Late Bloom, F40 Drift.
   * **Drums:** F41 FM Snare, F42 Deep Tom, F43 Hi-Hat, F44 Cowbell.
   * **Plucked, bowed and squeezed:** F45 Nylon Pluck, F46 Harp, F47 Accordion, F48 Cello.
+* **Zoom, large print.** Hold GLO from anywhere. The knob you turn fills the screen, with what it is doing, for as long as you need
+  to read it. Lessons, the Ear Trainer, saving and the settings are in large print too.
 * **Lessons name the sounds they lead to,** in their last words. The guide lists the sounds for every lesson.
 
 ### About FM 101
@@ -72,6 +74,7 @@ By one person, on one FM-1, with the development builds that led here:
 * **0.6 and later.** The firmware has passed every test on a computer. The eight keyboards and the four basses
   were liked in a recording, but have not yet been played on an FM-1. Nor have the twenty sounds new in 0.8,
   and nobody has listened to those yet.
+* Zoom on the FM-1's own screen: how well it reads there.
 * The Controls tab over USB, old or new. It has been tested in Chrome against the firmware in the emulator. Not with a screen
   reader, a touchscreen or another browser.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.

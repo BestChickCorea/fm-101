@@ -35,7 +35,8 @@ static void show(int32_t id)             /* the screen jumps to what this parame
     ui.touched = (int16_t)id;
     ui.touched_at = now;
     ui.view = view_for(id);
-    ui.view_until = now + JUMP_MS;
+    ui.view_until = now + (set.zoom ? 2u * JUMP_MS : JUMP_MS);       /* (large print takes longer to read) */
+    ui.z_list = 0;
     if (ann_on()) {
         ctl_text(id, v);
         ctl_coach(id, c);
@@ -156,7 +157,8 @@ static int32_t glo_get(uint32_t g)
     case G_CH: return set.midi_ch;
     case G_TUNE: return set.tune;
     case G_COMFORT: return set.comfort != 0;
-    default: return set.lowmo != 0;
+    case G_LOWMO: return set.lowmo != 0;
+    default: return set.zoom != 0;
     }
 }
 static void glo_put(uint32_t g, int32_t v)
@@ -170,7 +172,8 @@ static void glo_put(uint32_t g, int32_t v)
     case G_CH: set.midi_ch = (uint8_t)v; break;
     case G_TUNE: set.tune = (int8_t)v; break;
     case G_COMFORT: set.comfort = (uint8_t)v; break;
-    default: set.lowmo = (uint8_t)v; break;
+    case G_LOWMO: set.lowmo = (uint8_t)v; break;
+    default: set.zoom = (uint8_t)v; break;
     }
     settings_apply();
     save_ask(OBJ_SETTINGS);
@@ -285,6 +288,7 @@ static void go(uint8_t page)
     ui.saving = 0;
     ui.touched = NONE;
     ui.view_until = 0;
+    ui.z_list = 0;
 }
 static void press(uint32_t b, uint32_t held)
 {
@@ -293,10 +297,12 @@ static void press(uint32_t b, uint32_t held)
     ui.redraw = 1;
     if (sh && b != B_SEL)
         ui.sel_used = 1;
+    if (b == B_GLO)
+        ui.glo_from = ui.page, ui.glo_at = plat_ms() | 2u;
     if (hub_press(b, sh))
         return;
     switch (b) {
-    case B_SEL: ui.sel_down = 1; ui.sel_used = 0; break;
+    case B_SEL: ui.sel_down = 1; ui.sel_used = 0; ui.z_list = 1; break;
     case B_HOME:
         if (sh) hub_open();
         else go(PG_HOME);

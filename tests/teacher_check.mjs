@@ -13,7 +13,7 @@ let n = 0, bad = 0;
 for (const slot of [0, 1, 4, 6, 9, 11, 14, 17, 23]) {
   await fm.load(slot);
   for (const c of fm.controls) {
-    if (c.scope === 1) continue;                                  // (the settings: the FM-1 has no words for them)
+    if (c.scope === 1) { if (t.words(c.key).length < 12) { bad++; console.log(`  FAIL ${c.key} has no words`); } continue; }     // (its page's own: app/glo_words.h, one copy)
     const g = ['arp', 'chords', 'euclid', 'turing'].indexOf(c.key.split('.')[0]);
     if (g >= 0) await fm.set([['rhythm.generator', g]]);           // (it speaks only of the one that plays)
     const v0 = fm.get(c), step = Math.max(1, Math.floor((c.hi - c.lo) / 4));

@@ -17,7 +17,7 @@ const REST_PLACE = {
   'reverb.size': 'Reverb page (FX twice): KNOB 1', 'reverb.mix': 'Reverb page (FX twice): KNOB 2',
   'voice.mono': 'Voices page (SEQ): KNOB 1', 'voice.glide': 'Voices page (SEQ): KNOB 2',
 };
-const SETTINGS = ['theme', 'key_velocity', 'midi_channel', 'tune', 'ear_comfort', 'low_motion'];
+const SETTINGS = ['theme', 'key_velocity', 'midi_channel', 'tune', 'ear_comfort', 'low_motion', 'zoom'];
 const RHYTHM = { arp: ['Arpeggio', 'pattern', 'rate', 'octaves', 'gate'], chords: ['Chords', 'progression', 'voicing', 'rhythm', 'key'], euclid: ['Euclid', 'steps', 'hits', 'rotate', 'rate'], turing: ['Turing', 'length', 'change', 'range', 'rate'] };
 export function place(key) {
   const op = key.match(/^op(\d)\.(\w+)$/);
