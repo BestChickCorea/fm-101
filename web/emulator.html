@@ -10,11 +10,11 @@
      Made by tools/make_emulator.py from web/emulator.html and app/build/emu/app.wasm. -->
 <style>
 :root {
-  --page: #f1edf6; --ink: #1f1830; --dim: #625a78; --line: #d6cee2; --accent: #7b2d8e;
+  --page: #f1edf6; --ink: #1f1830; --dim: #625a78; --line: #d6cee2; --accent: #7b2d8e; --on: #fff;
   --body: #e6def0; --body2: #d2c6e2; --print: #2a2b2e; --well: #2c2f35; --rubber: #474b53; --rubberDown: #5a5f68;
   --btn: #3a3e45; --btnDown: #2a2d32; --btnText: #e7e9ec;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #140f24; --ink: #f6f1ff; --dim: #a79cc4; --line: #362c54; --accent: #f58ad6; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #140f24; --ink: #f6f1ff; --dim: #a79cc4; --line: #362c54; --accent: #f58ad6; --on: #2a0a22; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 1120px; margin: 0 auto; padding: 18px max(4vw, 14px) 40px; }
@@ -34,8 +34,8 @@ h1 { font-size: 26px; letter-spacing: -.02em; margin: 0; }
 .model { position: absolute; right: 40px; top: 16px; color: #5f5278; font: 700 10px/1 system-ui, sans-serif; letter-spacing: .28em; }
 .bezel { position: absolute; left: 380px; top: 40px; width: 240px; height: 240px; border-radius: 4px; background: #000; box-shadow: 0 0 0 12px #16181b, 0 0 0 13px #00000040; }
 #screen { width: 240px; height: 240px; display: block; image-rendering: pixelated; border-radius: 2px; }
-.off { position: absolute; inset: 0; display: grid; place-items: center; background: #050607; color: #8a929c; font: 13px system-ui, sans-serif; text-align: center; cursor: pointer; border: 0; width: 100%; }
-.off strong { display: block; color: #fff; font-size: 16px; margin-bottom: 4px; }
+.powered-off { position: absolute; inset: 0; display: grid; place-items: center; background: #050607; color: #8a929c; font: 13px system-ui, sans-serif; text-align: center; cursor: pointer; border: 0; width: 100%; }
+.powered-off strong { display: block; color: #fff; font-size: 16px; margin-bottom: 4px; }
 .knob { position: absolute; width: 60px; height: 60px; border-radius: 50%; cursor: ns-resize; touch-action: none; outline: none;
   background: radial-gradient(circle at 35% 30%, #3a3d42, #16181b 62%, #0c0d0f); box-shadow: 0 4px 7px #0006, 0 0 0 3px #00000022; }
 .knob::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: repeating-conic-gradient(#ffffff10 0 5deg, transparent 5deg 10deg); }
@@ -76,6 +76,50 @@ h1 { font-size: 26px; letter-spacing: -.02em; margin: 0; }
 .guide ul { padding-left: 18px; margin: 0; }
 kbd { font: 12px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; color: var(--ink); }
 footer { margin-top: 28px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+/*CONTROLS_CSS*/
+/* ---- the emulator and its controls together: the FM-1 and the map on the left, what they change on the right ---- */
+.tools button.main { background: var(--accent); border-color: var(--accent); color: var(--on); font-weight: 600; }
+.tools button.main[aria-expanded="true"] { background: none; color: var(--accent); }
+#fmc { --bg: var(--page); --fg: var(--ink); --bad: #c03a2b; }
+#fmc button { border: 1px solid var(--accent); background: var(--accent); color: var(--on); }
+#both { min-width: 0; }
+body.with main { max-width: 1500px; padding: 8px 20px; }
+body.with .guide, body.with footer, body.with .sub, body.with .msg:empty { display: none; }
+body.with .said { position: absolute; top: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.with header.top { margin: 0; align-items: center; }
+body.with h1 { font-size: 20px; }
+body.with #both { display: grid; column-gap: 24px; grid-template-columns: max(540px, min(52%, calc((100vh - 372px) * 1.639))) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto; grid-template-areas: "bar bar" "fm1 main" "fm1 edit" "map edit"; }
+body.with #stage { grid-area: fm1; margin: 4px 0 14px; }
+body.with :is(#fmc, .fmc-one, .fmc-work) { display: contents; }
+body.with .fmc-bar { grid-area: bar; }
+body.with .fmc-main { grid-area: main; grid-template-columns: repeat(4, 1fr); gap: 2px 18px; border-top: 0; padding: 0 0 6px; margin: 0 0 12px; }
+body.with .fmc-main > :first-child { grid-column: 1 / -1; }
+body.with .fmc-editor { grid-area: edit; min-height: 0; padding: 10px 16px; }
+body.with .fmc-map { grid-area: map; min-height: 0; gap: 28px; padding: 6px 0 2px; }
+body.with #fmc .fmc-box { min-height: 58px; padding: 4px; gap: 0; }
+body.with .fmc-box .m { display: none; }
+body.with .fmc-box .ed { top: -16px; }
+body.with #screen { image-rendering: auto; }              /* (smaller than its 240 dots) */
+body.with .fmc-fields { gap: 6px 22px; }
+body.with .fmc-env, body.with .fmc-envw { min-width: 0; }
+/* every control: the FM-1 stays where it is, they scroll past it */
+body.with.every #both { grid-template-rows: auto auto 1fr; grid-template-areas: "bar bar" "fm1 says" "fm1 every"; }
+body.with.every #stage { position: sticky; top: 72px; align-self: start; }
+body.with.every .fmc-says { grid-area: says; }
+body.with.every .fmc-all { grid-area: every; columns: 280px; padding-bottom: 30px; }
+@media (max-width: 1100px) {
+  body.with #both, body.with.every #both { display: flex; flex-direction: column; }
+  body.with #stage, body.with.every #stage { position: relative; top: 0; align-self: center; max-width: 1000px; }
+  body.with #both > #stage { order: -1; }
+  body.with .fmc-map { margin-bottom: 14px; }
+}
+@media (max-width: 560px) {
+  body.with main { padding: 8px 12px; }
+  body.with .fmc-main { grid-template-columns: 1fr 1fr; }
+  body.with .tools button:not(.main) { display: none; }
+  body.with .fmc-map { gap: 18px; }
+}
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
@@ -87,6 +131,7 @@ footer { margin-top: 28px; color: var(--dim); font-size: 12px; border-top: 1px s
       <p class="sub">The FM 101 firmware in your browser: the same C that runs on the M-VAVE FM-1 draws the screen, lights the buttons and keys, and makes the sound. <span id="build"></span> <a href="FM 101 Guide.html">Read the guide</a>.</p>
     </div>
     <div class="tools">
+      <button type="button" id="ctlBtn" class="main" aria-expanded="false" aria-controls="fmc">Show controls</button>
       <button type="button" id="midiBtn">Connect MIDI keyboard</button>
       <button type="button" id="speakBtn" aria-pressed="false" title="Read the screen aloud with the browser's voice">Speak the screen</button>
       <button type="button" id="saveBtn">Back up</button>
@@ -95,7 +140,10 @@ footer { margin-top: 28px; color: var(--dim); font-size: 12px; border-top: 1px s
       <input type="file" id="loadFile" accept=".fm101" hidden>
     </div>
   </header>
+  <div id="both">
   <div id="stage"><div id="dev" role="application" aria-label="FM 101 on the FM-1"></div></div>
+  <div id="fmc" role="group" aria-label="Controls" hidden></div>
+  </div>
   <p class="said" id="said" aria-live="polite"><span>The screen says:</span> <b id="saidText">(turn it on)</b></p>
   <p class="msg" id="msg" role="status"></p>
   <div class="guide">
@@ -103,7 +151,8 @@ footer { margin-top: 28px; color: var(--dim); font-size: 12px; border-top: 1px s
       <h2>Playing</h2>
       <ul>
         <li>Click the screen to turn it on (the browser needs a click before it makes sound).</li>
-        <li><b>SELECT</b> chooses the sound: F01–F16 are the factory's, U01–U64 yours. Hold SEL and turn SELECT to jump between the two.</li>
+        <li><b>Show controls</b> puts every control beside the FM-1, with a map of the sound. Turn a knob here and it moves there; move it there and the screen here jumps to it.</li>
+        <li><b>SELECT</b> chooses the sound: F01–F24 are the factory's, U01–U64 yours. Hold SEL and turn SELECT to jump between the two.</li>
         <li><b>OCT−</b> / <b>OCT+</b> shift the keys; both together go back to 0. <b>MASTER</b> is the volume.</li>
       </ul>
     </section>
@@ -152,7 +201,7 @@ el('div', 'brand', 440, 302, 'M-VAVE');
 const bezel = el('div', 'bezel', 380, 40);
 const canvas = document.createElement('canvas'); canvas.id = 'screen'; canvas.width = 240; canvas.height = 240;
 canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'The FM-1 screen'); bezel.appendChild(canvas);
-const offEl = document.createElement('button'); offEl.type = 'button'; offEl.className = 'off';
+const offEl = document.createElement('button'); offEl.type = 'button'; offEl.className = 'powered-off';
 offEl.innerHTML = '<div><strong>Turn on</strong>Click to power up<br>(the browser needs a click for sound)</div>'; bezel.appendChild(offEl);
 const sctx = canvas.getContext('2d'), imgData = sctx.createImageData(240, 240);
 
@@ -263,8 +312,8 @@ dev.insertBefore(dev.querySelector('.well'), dev.firstChild);   /* the keys' wel
 ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => { if (ptrKey.has(e.pointerId)) { setKey(ptrKey.get(e.pointerId), false); ptrKey.delete(e.pointerId); } }));
 el('div', 'note', kx0 + 18, 578, 'F3'); el('div', 'note', kx0 + 15 * kw + 18, 578, 'G5');
 
-function fit() { const w = $('stage').clientWidth; scale = Math.min(1, w / 1000); dev.style.transform = `scale(${scale})`; $('stage').style.height = (610 * scale) + 'px'; }
-window.addEventListener('resize', fit); fit();
+function fit() { const w = $('stage').clientWidth; if (!w) return; scale = Math.min(1, w / 1000); dev.style.transform = `scale(${scale})`; $('stage').style.height = (610 * scale) + 'px'; }
+new ResizeObserver(fit).observe($('stage')); fit();
 
 /* ---- the firmware, on the audio thread: fm1-base's emulator protocol (web/emu/worklet.js), kept small ---- */
 const ENGINE = `
@@ -303,6 +352,8 @@ class Fm1Engine {
       case 'enc': ex.web_enc(m.role, m.n | 0); break;
       case 'master': ex.web_master(m.value | 0); break;
       case 'midi': ex.web_midi_in(0, ((m.st >> 4) | (m.st << 8) | (m.d1 << 16) | (m.d2 << 24)) >>> 0); break;
+      case 'sx':                         /* a message to the firmware, as over USB (app/remote.inc) */
+        new Uint8Array(this.mem.buffer, ex.web_sx_in_buf(), m.b.length).set(m.b); ex.web_sx_in(m.b.length); break;
       case 'dump': this.post({ type: 'dump', store: this.objects() }); break;
     }
   }
@@ -315,6 +366,8 @@ class Fm1Engine {
     const ex = this.ex; ex.web_render(n);
     L.set(new Float32Array(this.mem.buffer, ex.web_out_l(), n));
     if (R) R.set(new Float32Array(this.mem.buffer, ex.web_out_r(), n));
+    const sx = ex.web_sx_out_len();      /* and its answers */
+    if (sx) { const b = new Uint8Array(this.mem.buffer, ex.web_sx_out_buf(), sx).slice(); ex.web_sx_out_clear(); this.post({ type: 'sx', b }, [b.buffer]); }
   }
   publish() {
     const ex = this.ex, msg = { type: 'frame', lit: ex.web_lit_buttons() >>> 0, litKeys: ex.web_lit_keys() >>> 0, dim: ex.web_dim_buttons() >>> 0, dimKeys: ex.web_dim_keys() >>> 0 };
@@ -345,6 +398,12 @@ class Fm1Node extends AudioWorkletProcessor {
 }
 registerProcessor('fm101', Fm1Node);`;
 
+/* the controls beside the emulator (web/control/panel.js, as on the installer's page): it sets hear, alive and toggle */
+const EMU = window.fm101Emu = {
+  power: () => power(), send: b => send({ type: 'sx', b: Array.from(b) }), hear: null, alive: null, toggle: null,
+  shown(on) { document.body.classList.toggle('with', on); $('ctlBtn').setAttribute('aria-expanded', on); $('ctlBtn').textContent = on ? 'Hide controls' : 'Show controls'; fit(); },
+};
+$('ctlBtn').addEventListener('click', () => EMU.toggle && EMU.toggle());
 let ctx = null, post = null, booting = false;
 const queue = [];
 function send(m) { if (post) post(m); else if (m.type !== 'master') queue.push(m); }
@@ -358,7 +417,9 @@ function onEngine(d) {
   if (d.type === 'error') { msg('The firmware did not start: ' + d.error, true); return; }
   if (d.type === 'ready') { offEl.remove(); while (queue.length) post(queue.shift()); post({ type: 'master', value: masterV }); return; }
   if (d.type === 'dump') { dumpDone(d.store); return; }
+  if (d.type === 'sx') { for (let a = 0, i = 0; i < d.b.length; i++) { if (d.b[i] === 0xF0) a = i; if (d.b[i] === 0xF7 && EMU.hear) EMU.hear(d.b.slice(a, i + 1)); } return; }
   if (d.type === 'frame') {
+    if (EMU.alive) EMU.alive();
     if (d.fb) blit(d.fb);
     lights(d);
     if (d.said) heard(d.said);
@@ -450,8 +511,11 @@ const TURNKEYS = { ArrowLeft: [EN.SELECT, -1], ArrowRight: [EN.SELECT, 1], Arrow
   Digit5: [EN.K3, -1], Digit6: [EN.K3, 1], Digit7: [EN.K4, -1], Digit8: [EN.K4, 1] };
 const onPanelControl = () => { const a = document.activeElement; return a && dev.contains(a) && a !== dev; };
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'INPUT') return;
   const c = e.code;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  /* a control beside the emulator keeps its own keys, but the letters still play: hold a note and move it. Typing a name
+     or choosing from a menu takes them all */
+  if ($('fmc').contains(e.target) && (!(c in KEYMAP) || e.target.closest('select, dialog, [type=text]'))) return;
   if (onPanelControl() && (c === 'Space' || c === 'Enter' || c.startsWith('Arrow'))) return;   /* the focused control's */
   if (c in KEYMAP) { if (!e.repeat) { power(); setKey(KEYMAP[c], true); } e.preventDefault(); return; }
   if (c in TURNKEYS) { power(); knobs[TURNKEYS[c][0]].turn(TURNKEYS[c][1]); e.preventDefault(); return; }
@@ -510,6 +574,9 @@ $('resetBtn').addEventListener('click', () => {
 });
 $('build').textContent = BUILD;
 sctx.fillStyle = '#050607'; sctx.fillRect(0, 0, 240, 240);
+</script>
+<script type="module">
+/*CONTROLS_JS*/
 </script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 // its menu, and an editor for the part chosen there. "All controls" is the other layout: every one of them at once.
 // The controls are the FM-1's own (fm.js asks it). Before one is connected the page shows controls.json, the firmware
 // inside this page with its first sound. Nothing is kept on the FM-1 until Save.
+// The emulator's page has it too (web/emulator.html, its Show controls button): there window.fm101Emu is the FM-1.
 import { FM, HUB, PAGES } from './fm.js';
 import { askAll } from '../../base/web/fm1ports.js';
 
@@ -15,6 +16,13 @@ const LONG = { 'delay.time': 'Echo time', 'delay.mix': 'Echo amount', 'reverb.si
 const NAMES = { op: 'OP', lfo: 'LFO', midi: 'MIDI', hz: 'Hz' };
 const nice = c => LONG[c.key] ?? c.label.replace(/^OP \d /, '').toLowerCase().split(' ').map((w, n) => NAMES[w] ?? (n ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 const root = document.getElementById('fmc');
+const EMU = window.fm101Emu ?? null;                           // { power(), send(bytes), shown(on) }, and hear, alive, toggle set here
+const T = EMU ? {
+  connect: 'Turn on', off: 'It is off.', start: 'Turn it on, then move something: here it says what is happening to the sound.', wait: 'Starting…', on: 'On',
+  where: 'in this browser', saved: 'Saved. You can close this page.', kept: 'Kept. It is written once the sound stops, and says SAVED: don’t close this page before that.' } : {
+  connect: 'Connect', off: 'Not connected.', start: 'Connect, then move something: the FM-1 says here what is happening to the sound.', wait: 'Looking for the FM-1…', on: 'Connected',
+  where: 'on the FM-1', saved: 'Saved. You can switch off.', kept: 'Kept. The FM-1 writes it once the sound stops, and says SAVED: don’t switch off before that.' };
+const STOPPED = 'The emulator stopped. Press Turn on.';
 const MAIN = ['algorithm', 'brightness', 'feedback', 'mod_decay', 'output'];      // the FM-1's Home screen, in its knobs' order
 const GENS = ['arp', 'chords', 'euclid', 'turing'];
 
@@ -51,7 +59,7 @@ let chosen = 'op1', view = 'one', st = null;                   // the part in th
 const at = key => { const c = byKey.get(key); return c && values[c.i]; };
 const has = key => byKey.has(key);
 
-const say = (t, bad) => { ui.status.lesson = false; ui.status.textContent = t; ui.status.classList.toggle('bad', !!bad); };
+const say = (t, bad) => { ui.status.lesson = ui.status.keeping = false; ui.status.textContent = t; ui.status.classList.toggle('bad', !!bad); };
 /* how a value reads. A LEVEL is a loudness or an index by the wiring, so its words are kept for each algorithm */
 const wordsKey = c => (/\.level$/.test(c.key) ? `${c.key} ${at('algorithm')}` : c.key);
 function reads(c, v = values[c.i]) {
@@ -415,7 +423,7 @@ function shell() {
   const plain = (text, onclick, props = {}) => $('button', { type: 'button', className: 'plain', onclick, ...props }, text);
   ui.status = $('p', { id: 'fmc-status', role: 'status', 'aria-live': 'polite' });
   ui.where = $('p', { className: 'fmc-where' });
-  ui.connect = $('button', { type: 'button', className: 'fmc-connect', onclick: connect }, 'Connect');
+  ui.connect = $('button', { type: 'button', className: 'fmc-connect', onclick: connect }, T.connect);
   ui.slot = $('select', { id: 'fmc-slot', 'aria-label': 'Sound' });
   ui.slot.onchange = () => load(+ui.slot.value);
   ui.play = plain('Play', async () => { await act(() => fm.button('PLAY', 1)); setTimeout(() => act(() => fm.button('PLAY', 0)), 80); });
@@ -438,7 +446,7 @@ function shell() {
   ui.map = $('section', { className: 'fmc-map', role: 'group', 'aria-label': 'Map of the sound: choose a part to edit it' });
   ui.title = $('h2', { id: 'fmc-title' }); ui.sub = $('p', { className: 'fmc-sub' });
   ui.about = $('b', {});
-  ui.words = $('span', {}, 'Connect, then move something: the FM-1 says here what is happening to the sound.');
+  ui.words = $('span', {}, T.start);
   ui.says = $('p', { className: 'fmc-says' }, ui.about, ui.words);
   ui.fields = $('div', { className: 'fmc-fields' });
   ui.editor = $('section', { className: 'fmc-editor', 'aria-labelledby': 'fmc-title' }, $('div', { className: 'fmc-head' }, ui.title, ui.sub), ui.says, ui.fields);
@@ -457,6 +465,7 @@ function look(v, asked) {
   view = v; gear();
   if (asked) { try { localStorage.setItem(KEPT, v); } catch (_) { /* (a private window) */ } history.replaceState(null, '', v === 'all' ? '#controls/all' : '#controls'); }
   root.classList.toggle('all', v === 'all');
+  if (EMU) document.body.classList.toggle('every', v === 'all');
   ui.one.hidden = v === 'all'; ui.all.hidden = v !== 'all';
   ui.views.forEach((b, n) => b.setAttribute('aria-pressed', (n === 1) === (v === 'all')));
   if (v === 'all') { drop('editor'); ui.bar.after(ui.says); buildAll(); } else { drop('all'); ui.all.replaceChildren(); ui.editor.insertBefore(ui.says, ui.fields); edit(); map(); }
@@ -496,13 +505,14 @@ async function load(i) {
   await idle();
   await act(async () => { await fm.load(i); saved = null; forget(); }, `Loaded ${names[i]}.`);
 }
-function place() { const slot = names[SNAP.factory + +ui.saveTo.value]; ui.over.textContent = `This replaces ${slot} on the FM-1.`; ui.saveName.placeholder = 'As it is'; }
+function place() { const slot = names[SNAP.factory + +ui.saveTo.value]; ui.over.textContent = `This replaces ${slot} ${T.where}.`; ui.saveName.placeholder = 'As it is'; }
 async function save(e) {
   e.preventDefault();
   const i = +ui.saveTo.value, name = ui.saveName.value.trim();
   ui.dialog.close();
   await idle();
-  await act(() => fm.save(i, name), 'Kept. The FM-1 writes it once the sound stops, and says SAVED: don’t switch off before that.');
+  await act(() => fm.save(i, name), T.kept);
+  ui.status.keeping = live && ui.status.textContent === T.kept;
   if (live) try { names = await fm.names(); slots(); follow(); } catch (x) { lost(x); }
 }
 /* the live teacher's words, as the FM-1 has them */
@@ -533,6 +543,7 @@ function shown() {                                              /* the state, on
   ui.play.textContent = st.playing ? 'Stop' : 'Play';
   ui.compare.textContent = st.comparing ? 'Back to edit' : 'Compare';
   ui.compare.setAttribute('aria-pressed', st.comparing);
+  if (ui.status.keeping && !st.unwritten) say(T.saved);         /* (it says so once every byte is written) */
   ui.where.textContent = [st.comparing ? 'PLAYING THE SAVED SOUND' : st.edited && !st.hub ? 'EDITED' : '',
     st.hub === HUB.lesson ? `Lesson ${st.chapter + 1}, step ${st.step + 1}${st.done ? ', done' : ''}` : st.hub === HUB.menu ? 'Learning Hub' : st.hub ? 'Ear Trainer' : `${PAGES[st.page] ?? ''} page`,
     st.unwritten ? 'waiting to save' : ''].filter(Boolean).join(' · ');
@@ -547,7 +558,7 @@ async function follow() {
     try {
       st = await fm.state();
       const now = [st.slot, st.hub, st.chapter, st.step].join('/');       /* another sound, or another lesson step: a new start */
-      if (now !== place_) { if (place_) steps = []; if (ui.status.lesson) say('Connected.'); place_ = now; saved = null; }
+      if (now !== place_) { if (place_) steps = []; if (ui.status.lesson) say(`${T.on}.`); place_ = now; saved = null; }
       if (!waiting.size && !busy && !held && !switching) { await take(); await teach(); }
       shown();
     } catch (e) { return lost(e); }
@@ -561,26 +572,33 @@ class PortLink {
   send(b) { this.p.output.send(b); }
   close() { this.p.input.removeEventListener('midimessage', this.hear); }
 }
+/* the emulator beside this: the same messages, to the firmware in the page */
+class EmuLink {
+  constructor() { this.onmessage = null; EMU.hear = d => this.onmessage && this.onmessage(d); }
+  send(b) { EMU.send(b); }
+  close() { EMU.hear = null; }
+}
 let trying = false, was = false;
 async function connect() {
   if (trying || live) return;
-  if (!navigator.requestMIDIAccess) return say('This browser can’t reach USB MIDI. Open this page in Chrome or Edge on a computer.', true);
-  trying = true; ui.connect.disabled = true; say('Looking for the FM-1…');
+  if (!EMU && !navigator.requestMIDIAccess) return say('This browser can’t reach USB MIDI. Open this page in Chrome or Edge on a computer.', true);
+  trying = true; ui.connect.disabled = true; say(T.wait);
   try {
-    if (!access) {
+    if (EMU) await EMU.power();
+    else if (!access) {
       try { access = await navigator.requestMIDIAccess({ sysex: true }); } catch (_) { throw new Error('MIDI wasn’t allowed. Allow it in the site settings, beside the address, and press Connect again.'); }
       access.addEventListener('statechange', changed);
     }
-    const found = await askAll(access);
+    const found = EMU ? [EMU] : await askAll(access);
     if (!found.length) throw new Error('No FM-1 found. Plug it in by USB, switch it on, and press Connect again.');
     say('Reading its controls…');
     let why = '';
     fm = null;
     for (const p of found) {
-      link = new PortLink(p);
+      link = EMU ? new EmuLink() : new PortLink(p);
       try { fm = await new FM(link).open(1500); break; } catch (e) {
         link.close(); fm = null;
-        why = /did not answer/.test(e.message) ? `This FM-1 runs ${p.firmware}, which can’t be controlled from here. Install FM 101 0.4 or later on the Install tab.` : e.message;
+        why = EMU ? STOPPED : /did not answer/.test(e.message) ? `This FM-1 runs ${p.firmware}, which can’t be controlled from here. Install FM 101 0.4 or later on the Install tab.` : e.message;
       }
     }
     if (!fm) throw new Error(why);
@@ -590,7 +608,7 @@ async function connect() {
     first = values.slice(); saved = null; steps = []; place_ = locked = ''; st = await fm.state();
     build();
     was = true; ui.connect.hidden = true;
-    say(`Connected: FM 101 ${fm.version}.`);
+    say(`${T.on}: FM 101 ${fm.version}.`);
     follow();
   } catch (e) { say(e.message, true); }
   trying = false; ui.connect.disabled = false;
@@ -601,7 +619,7 @@ function lost(e) {
   if (ui.dialog.open) ui.dialog.close();
   ui.where.textContent = ''; ui.compare.textContent = 'Compare'; ui.compare.setAttribute('aria-pressed', 'false');
   ui.connect.hidden = false; lock(); marks(); map();
-  say(`The FM-1 is gone${e && !/did not answer/.test(e.message) ? '' : ': it stopped answering'}. Plug it back in, or press Connect.`, true);
+  say(EMU ? STOPPED : `The FM-1 is gone${e && !/did not answer/.test(e.message) ? '' : ': it stopped answering'}. Plug it back in, or press Connect.`, true);
 }
 function changed() {
   if (live && link.p.output.state === 'disconnected') lost(new Error('unplugged'));
@@ -609,14 +627,15 @@ function changed() {
 }
 
 /* ---- the two tabs ---- */
-const tabs = ['install', 'controls'].map(n => document.getElementById(`tab-${n}`));
+const tabs = EMU ? [] : ['install', 'controls'].map(n => document.getElementById(`tab-${n}`));
 function tab() {
   const on = /^#controls\b/.test(location.hash);
   let kept = 'one'; try { kept = localStorage.getItem(KEPT) === 'all' ? 'all' : 'one'; } catch (_) { /* (a private window) */ }
-  document.body.classList.toggle('fmc-on', on); root.hidden = !on;
+  document.body.classList.toggle('fmc-on', on && !EMU); root.hidden = !on;
   if (on) look(/^#controls\/all$/.test(location.hash) ? 'all' : kept);
   tabs.forEach((t, n) => { const sel = !!n === on; t.setAttribute('aria-selected', sel); t.tabIndex = sel ? 0 : -1; });
   if (on) follow();
+  if (EMU) return EMU.shown(on);
   if (on && !live && navigator.permissions) navigator.permissions.query({ name: 'midi', sysex: true }).then(p => { if (p.state === 'granted') connect(); }, () => {});
 }
 tabs.forEach((t, n) => {
@@ -626,5 +645,11 @@ tabs.forEach((t, n) => {
 addEventListener('hashchange', tab);
 addEventListener('pagehide', () => { if (live) link.close(); });
 shell(); build();
-say(`Not connected. This is ${names[SNAP.slot]}.`);
+say(`${T.off} This is ${names[SNAP.slot]}.`);
+if (EMU) {
+  /* the page's button; and however the emulator was turned on, the controls are live by themselves */
+  let last = 0;
+  EMU.toggle = () => { history.replaceState(null, '', root.hidden ? '#controls' : location.pathname + location.search); tab(); };
+  EMU.alive = () => { const now = performance.now(); if (!live && !trying && !root.hidden && now - last > 1500) { last = now; connect(); } };
+}
 tab();

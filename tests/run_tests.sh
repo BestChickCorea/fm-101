@@ -19,8 +19,11 @@ if command -v node >/dev/null 2>&1 && [ -f app/build/emu/app.wasm ]; then
     if [ -d tests/web/node_modules/puppeteer-core ] && [ -f "site/FM 101 Installer.html" ]; then
         out=$(node tests/web/controls_page.mjs "site/FM 101 Installer.html" app/build/emu/app.wasm) || { echo "$out"; exit 1; }
         echo "$out" | tail -1
+        # the emulator's page, and the same controls beside it
+        out=$(node tests/web/emulator_page.mjs "site/FM 101 Emulator.html") || { echo "$out"; exit 1; }
+        echo "$out" | tail -1
     elif [ -n "$CI" ]; then
-        echo "no puppeteer-core: the Controls tab was not tested"; exit 1
+        echo "no puppeteer-core: the Controls tab and the emulator's page were not tested"; exit 1
     fi
     # the assistant: every tool, over the real protocol, against the firmware itself, and all of its checks clean
     out=$(node tools/fm101-mcp/test_mcp.mjs app/build/emu/app.wasm) || { echo "$out"; exit 1; }
