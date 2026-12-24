@@ -115,7 +115,8 @@ typedef struct {
     uint8_t learnt[FM_CHAPTERS];         /* a bit for each step done */
     /* ---- version 2, from 0.5: what version 1 had is above, unmoved ---- */
     uint8_t gen[GEN_NP];                 /* the rhythm generator's */
-    uint8_t rsv1[6];
+    uint8_t bank;                        /* the factory bank's size when this was written (0: 16), as slot counts past it */
+    uint8_t rsv1[5];
 } settings_t;
 #define SET_V1_SIZE 32u
 _Static_assert(sizeof(settings_t) == 56u, "settings");
@@ -157,7 +158,7 @@ static void storage_load(void)
     int n;
     memset(&set, 0, sizeof set);
     n = plat_store_load(OBJ_SETTINGS, &set, sizeof set);
-    if (!((n == (int)sizeof set && set.version == 2u) || (n == (int)SET_V1_SIZE && set.version == 1u)) || set.magic != SET_MAGIC || set.slot >= NSLOTS
+    if (!((n == (int)sizeof set && set.version == 2u) || (n == (int)SET_V1_SIZE && set.version == 1u)) || set.magic != SET_MAGIC || set.slot >= (set.bank ? set.bank : 16u) + NUSER || set.bank > FM_NFACTORY
         || set.vel_mode >= VEL_MODES || set.midi_ch > 16u || set.tune < -50 || set.tune > 50 || set.octave < -3 || set.octave > 3) {
         memset(&set, 0, sizeof set);
         set.magic = SET_MAGIC;
@@ -166,6 +167,9 @@ static void storage_load(void)
     if (set.version != 2u || !gen_valid(set.gen))    /* new, or from before 0.5: the rest is kept as it is */
         gen_defaults(set.gen);
     set.version = 2;
+    if (set.slot >= (set.bank ? set.bank : 16u))     /* a place of yours: the factory bank has grown under it */
+        set.slot = (uint8_t)(set.slot + FM_NFACTORY - (set.bank ? set.bank : 16u));
+    set.bank = FM_NFACTORY;
     user_load(0);
     user_load(1);
 }
@@ -551,6 +555,7 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "gen_key")) return *got = set.gen[GC_KEY], 1;
     if (!strcmp(what, "texts_too_wide")) return *got = texts_fit(), 1;
     if (!strcmp(what, "slot")) *got = set.slot;
+    else if (!strcmp(what, "u_slot")) *got = (int)set.slot - (int)FM_NFACTORY + 1;
     else if (!strcmp(what, "page")) *got = ui.page;
     else if (!strcmp(what, "op")) *got = ui.op + 1;
     else if (!strcmp(what, "view")) *got = view_now(plat_ms());

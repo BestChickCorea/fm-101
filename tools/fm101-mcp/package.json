@@ -1,6 +1,6 @@
 {
   "name": "fm-101-assistant",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An assistant for FM 101 on an M-VAVE FM-1: it knows the synth and its lessons, helps when a step is stuck, explains the words of FM, and works the FM-1 with you over USB.",
   "license": "MPL-2.0",
   "type": "module",

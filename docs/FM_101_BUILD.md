@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 23 December 2026.** Current build: 0.5-dev. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 23 December 2026.** Current build: 0.6-dev. It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -170,7 +170,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 3 | Pages, themes, save-in-silence, A/B, MIDI in and out | Done, tested in the simulator |
 | 4 | Firmware package, emulator, installer, short guide | Done |
 | 5 | First run on an FM-1: load, both cores, velocity feel, saving | Done with 0.3-dev, results below |
-| 6 | Factory sounds: 16 now, 64 planned | Started |
+| 6 | Factory sounds: 24 now, 64 planned, a group at a time with a listen after each | Started |
 | 7 | Ear Trainer | Done, tested in the simulator |
 | 8 | The 15 lessons | Done, tested in the simulator |
 | 9 | Rhythm generator (ARP, PLAY) | Done. In time on an FM-1 with 0.5-dev (section 11) |
@@ -223,3 +223,9 @@ An extension for the Claude desktop app (`FM-101.mcpb`, from `tools/fm101-mcp/`)
 
 ## 12. After 1.0
 What REC does. A lesson on the generator. MIDI clock in and out.
+
+## 13. The factory bank
+* **Grown at the end only.** Lessons 1 and 15 and the assistant's notes name sounds by number, so F01 to F16 never move.
+* **A saved place is a number past the factory bank,** so the settings keep the bank's size as it was (`bank`) and move the place when it grows.
+* **Every sound is measured** (`tests/engine/test_bank.c`): level within 0.6 dB of -17 (basses -20), balanced over the keyboard, at least 6 dB from its nearest neighbour. The first Night Keys failed that: it was Warm Tines again.
+* **Numbers can't say whether a sound is good.** Each group is listened to before the next.

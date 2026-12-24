@@ -18,3 +18,5 @@ ${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_lessons" tests
 "$OUT/test_lessons"
 ${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_gen" tests/engine/test_gen.c "$OUT"/fm_*.o -lm
 "$OUT/test_gen"
+${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_bank" tests/engine/test_bank.c "$OUT"/fm_*.o -lm
+"$OUT/test_bank"

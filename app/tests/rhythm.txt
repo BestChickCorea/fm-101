@@ -145,7 +145,7 @@ expect learnt1 1
 expect octave 1
 expect gen_tempo 110
 expect gen_mode 0
-expect slot 16
+expect u_slot 1
 tap OCT-
 wait 9000
 expect waiting 0

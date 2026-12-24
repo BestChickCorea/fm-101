@@ -11,7 +11,7 @@ wait 40
 expect saving 1
 tap SAVE
 wait 40
-expect slot 16
+expect u_slot 1
 expect edited 0
 expect waiting 1
 wait 3000
@@ -40,7 +40,7 @@ expect store_writes 2
 # it is really there after a power-off
 reboot
 wait 700
-expect slot 16
+expect u_slot 1
 # a chord by MIDI holds the write as a key does
 midi 90 3C 64
 wait 100

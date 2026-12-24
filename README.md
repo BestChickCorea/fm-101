@@ -4,14 +4,14 @@ A three-operator FM synthesizer firmware for the M-VAVE FM-1, made for learning:
 the sound as you turn it, and the screen jumps to a live picture of what you are changing. A companion to
 [Subtract 101](https://github.com/BestChickCorea/subtract-101). Unofficial: not made or endorsed by M-VAVE. MPL-2.0.
 
-> **Status: 0.5-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
+> **Status: 0.6-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
 > notes), and saving makes no click or flash. 0.4-dev's pages, controls, patches and lessons
 > were all checked on one too ([release notes](docs/release-notes.md)). Installing it is at
 > your own risk. Back up your FM-1 first, on the installer page.
 
 <img src="docs/img/screen-home.png" width="240" height="240" alt="Home: three operators wired together, glowing as they sound"> <img src="docs/img/screen-ratio.png" width="240" height="240" alt="Editing a ratio: the harmonics, live, and what this ratio does to the sound"> <img src="docs/img/screen-lesson.png" width="240" height="240" alt="A lesson: the target in yellow on the knob and over the harmonics">
 
-* **Three operators, five algorithms**, eight voices, feedback from a sine to a saw to noise, chorus, delay and reverb, 16
+* **Three operators, five algorithms**, eight voices, feedback from a sine to a saw to noise, chorus, delay and reverb, 24
   factory sounds and 64 of your own
 * **A live teacher:** the words describe the sound at this value, in this wiring. The pictures move with it
 * **The Learning Hub** (SEL + HOME): 15 lessons in 68 short steps, and a three-level Ear Trainer

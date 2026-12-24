@@ -188,6 +188,7 @@ int main(int argc, char **argv)
             for (int s = 0; s < 128; s++, n++) { double x = ea.l[s]; lp += .0141 * (x - lp); acc += (x - lp) * (x - lp); pk = fmax(pk, fabs(x)); pcm[2 * n] = (short)(ea.l[s] * 32000); pcm[2 * n + 1] = (short)(ea.r[s] * 32000); }
             if (b % 34 == 33) { if (b < 520) best = fmax(best, acc / (34 * 128)); acc = 0; } }
         printf("LEVEL %d %-11s %.1f peak %.2f\n", i, p.name, 10 * log10(best), pk);
+        { const double off = 10 * log10(best) - (p.category == CAT_BASS ? -20 : -17); if (fabs(off) > .6 || pk > .8) ok(0, "a factory sound is level with the others", off); }
         if (outdir) { snprintf(t, sizeof t, "%s/F%02d.wav", outdir, i + 1); f = fopen(t, "wb"); if (f) { unsigned d = (unsigned)n * 4, h[11] = {0x46464952, d + 36, 0x45564157, 0x20746d66, 16, 0x20001, 44118, 176472, 0x100004, 0x61746164, d}; fwrite(h, 4, 11, f); fwrite(pcm, 4, (size_t)n, f); fclose(f); } }
     }
     printf(fails ? "%d FAILED\n" : "engine: all passed\n", fails);

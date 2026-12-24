@@ -68,7 +68,7 @@ await tool('read_screen', {}, /EUCLID\.[^]*5 in 8: the cinquillo/);
 await tool('press_button', { button: 'PLAY' }, /Page: Euclid/, { not: /is playing/ });
 await tool('set_parameters', { changes: [{ name: 'rhythm.tempo', value: 110 }, { name: 'rhythm.generator', value: 'ARP' }] }, /ARP/);
 await tool('press_button', { button: 'HOME' }, /Page: Home/);
-await tool('list_patches', {}, /^F01 INIT SINE\n[^]*F16 STEEL HIT\nU01 [^]*\nU64 /);
+await tool('list_patches', {}, /^F01 INIT SINE\n[^]*F16 STEEL HIT\nF17 NIGHT KEYS\n[^]*F24 SOFT GRAND\nU01 [^]*\nU64 /);
 await tool('save_patch', { slot: 'F01' }, /can't be saved over/, { fails: true });
 await tool('save_patch', { slot: 'U65' }, /no slot/, { fails: true });
 await tool('save_patch', { slot: 'U05', name: 'my bell' }, /Kept as U05 MY BELL \(U05 INIT SINE was there\)/);
@@ -128,7 +128,7 @@ await tool('set_parameters', { changes: [{ name: 'op2.level', value: 99 }] }, /o
 await tool('check_pages', {}, /Every page button[^]*FX Reverb[^]*\nNo problems\.$/);
 await tool('check_controls', {}, /^73 controls \(49 of the sound, 6 settings, 18 of the rhythm generator\)[^]*\nNo problems\.$/);
 await tool('check_rhythm', {}, /^The four rhythm generators[^]*ARP 40, CHORDS 30, EUCLID 20, TURING 20[^]*unsaved changes[^]*\nNo problems\.$/);
-await tool('check_patches', { seconds: 0.3 }, /^16 factory patches[^]*F02 GLASS EP is back, with its unsaved changes[^]*Measured in the emulator[^]*\nNo problems\.$/);
+await tool('check_patches', { seconds: 0.3 }, /^24 factory patches[^]*F02 GLASS EP is back, with its unsaved changes[^]*Measured in the emulator[^]*\nNo problems\.$/);
 await tool('check_lessons', { chapters: [5, 15] }, /^2 lessons opened[^]*12 steps walked, 12 of them[^]*\nNo problems\.$/);
 await tool('check_lessons', { chapters: [0] }, /from 1 to 15/, { fails: true });
 await tool('check_ear_trainer', {}, /^\d+ rounds dealt[^]*6 hints[^]*one was won with F\d\d [^]*\nNo problems\.$/);

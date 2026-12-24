@@ -10,7 +10,7 @@
 #define PATCH_SIZE 96u
 #define FM_OPS 3u
 #define FM_ALGOS 5u
-#define FM_NFACTORY 16u                  /* grows to 64 */
+#define FM_NFACTORY 24u                  /* grows to 64 */
 #define FM_NRATIOS 48u
 
 enum { WAVE_SINE, WAVE_HALF, WAVE_ABS, WAVE_ODD, FM_WAVES };

@@ -569,9 +569,9 @@ const TOOLS = [
       }
       return out.join('\n');
     } },
-  { name: 'list_patches', title: 'The patches', read: true, description: 'Every place a sound can be: F01 to F16 (factory) and U01 to U64 (theirs).', props: {},
+  { name: 'list_patches', title: 'The patches', read: true, description: 'Every place a sound can be: F01 onwards (factory) and U01 to U64 (theirs).', props: {},
     async run() { fm.names_ = await fm.names(); return fm.names_.join('\n'); } },
-  { name: 'load_patch', title: 'Load a patch', description: 'Loads a patch (F01 to F16, U01 to U64). Changes to the sound that aren\'t saved are lost, so ask first if fm1_status says EDITED. Not in a lesson.',
+  { name: 'load_patch', title: 'Load a patch', description: 'Loads a patch (F01 onwards, or U01 to U64: list_patches has them). Changes to the sound that aren\'t saved are lost, so ask first if fm1_status says EDITED. Not in a lesson.',
     props: { slot: { type: 'string' } }, need: ['slot'],
     async run({ slot }) { const i = slotOf(slot); await fm.load(i); await wait(60); return `Loaded ${fm.names_[i]}.`; } },
   { name: 'save_patch', title: 'Save the sound', destroy: true, description: 'Saves the sound to U01 to U64, over what is there. Only when the person asked for it, and to the place they chose.',

@@ -1,5 +1,11 @@
 <!-- What changed, what was tried on a real FM-1 and with which build, and what was not. Update it before each release. -->
-# FM 101 0.5-dev
+# FM 101 0.6-dev
+
+### New in 0.6-dev
+
+* **Eight keyboard sounds,** F17 to F24: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ, Chapel and
+  Soft Grand. The first of 48.
+* **Your place in the list is kept** when the factory bank grows: U01 stays U01.
 
 ### New in 0.5-dev
 
@@ -27,8 +33,9 @@
 * **A MIDI keyboard counts as playing.** Lesson 1's first step counted only the FM-1's own keys, so with a MIDI keyboard it
   never finished. A note from a keyboard now also stops a playing phrase, moves the pictures and shows its velocity, as a key does.
 
-### Tested on a computer (0.5-dev)
+### Tested on a computer (0.6-dev)
 
+* Every factory sound: level with the others within 0.6 dB, balanced from C3 to C6 (basses from C2), and unlike every other.
 * The rhythm generator: a minute at each of 54 speeds, less than a fiftieth of a note out; every value of every setting; no
   note left sounding; nothing written while it plays.
 * Settings and lesson progress saved by 0.4.1-dev, brought over by an update and by a backup.
@@ -44,6 +51,8 @@
 | --- | --- | --- |
 | The rhythm generator, timed over USB at 120 and 180 BPM | 0.5-dev | All four in time, no note left sounding |
 | Every page, the four rhythm pages among them | 0.5-dev | No problems |
+| Playing the generator by hand, and tapping the tempo | 0.5-dev | Good |
+| Lesson progress after the update from 0.4.1-dev | 0.5-dev | Kept |
 | CPU with F10 playing chords by itself, 3 voices | 0.5-dev | 12 to 13% |
 | The Ear Trainer, played over USB by the assistant | 0.4.1-dev | 9 rounds, 3 lost and 1 won, no problems |
 | Starts, both cores at work | 0.4-dev | Yes |
@@ -58,8 +67,8 @@
 
 ### Not yet tested on an FM-1
 
-* How the rhythm generator feels to play, tapping the tempo by hand, and a MIDI keyboard feeding it.
-* That settings and lesson progress came through the update to 0.5-dev.
+* 0.6-dev itself. The new sounds have been measured, not heard.
+* A MIDI keyboard feeding the rhythm generator.
 * The Controls tab.
 * How the evened-out key velocity feels, and how the 16 patches sound beside each other.
 * The lessons with real hands: the check used the same buttons and knobs, pressed over USB.

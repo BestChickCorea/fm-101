@@ -6,7 +6,7 @@
 
 #define APP_NAME "FM 101"
 #ifndef APP_VERSION
-#define APP_VERSION "0.5-dev"
+#define APP_VERSION "0.6-dev"
 #endif
 #define APP_SPLASH_RGB RGB(242, 90, 196)
 #define APP_BLOCK 128u                   /* 2.9 ms, the engine's block */

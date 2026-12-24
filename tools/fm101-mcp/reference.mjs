@@ -37,7 +37,7 @@ export const CHAPTERS = [
   { idea: 'Finding your way around. Three operators, each one a wave with its own pitch, level and envelope, are wired together: SELECT picks a sound, ALGORITHM rewires it, PRESETS picks an operator, and the page buttons open its parts. The line under the knobs always says what is happening to the sound.',
     listen: 'Keep a key going while you turn BRIGHTNESS: the note stays the same, its edge comes and goes. Then use SEL + FX to hear before and after. That habit tells you whether a change helped.',
     music: 'This lesson\'s sound is an FM electric piano, the sound of countless 1980s ballads.',
-    next: 'Browse F01 to F16 with SELECT and look at the wiring of each on Home. Compare F03 WARM TINES with F02 GLASS EP: the same wiring, a different ratio on operator 2.' },
+    next: 'Browse the F sounds with SELECT and look at the wiring of each on Home. Compare F03 WARM TINES with F02 GLASS EP: the same wiring, a different ratio on operator 2.' },
   { idea: 'Before any FM: sine waves simply added. A sine is one harmonic, the plainest sound there is. Put others beside it at whole-number ratios and the ear hears one richer note, not three. Two at nearly the same pitch drift in and out of step, which is called beating.',
     listen: 'When operator 2 comes up, try to hear two notes, then notice how they melt into one. With FINE at a few cents, listen to a held note swell and fade, slowly.',
     music: 'Drawbar organs work exactly this way: gospel, jazz and rock organ are sines added by hand.',
