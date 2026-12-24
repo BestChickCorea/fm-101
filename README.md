@@ -58,7 +58,7 @@ The assistant needs Node.js.
 | `app/remote.inc`, `web/control/` | The controls over USB: the firmware's side and the computer's |
 | `tools/fm101-mcp/` | The assistant |
 | `web/`, `docs/guide.html`, `tools/` | The pages and what builds them |
-| `.github/workflows/` | Tests on every push. A `v` tag makes a release, and a release updates the web page |
+| `.github/workflows/` | Tests on every push. The Release workflow makes a release, and a release updates the web page |
 | `base/` | fm1-base, a submodule |
 
 ## Thanks

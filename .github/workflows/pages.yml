@@ -39,7 +39,8 @@ jobs:
           RAN: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
-          tag="${ASKED:-$RAN}"
+          tag="$ASKED"
+          [ -n "$tag" ] || [[ "$RAN" != v* ]] || tag="$RAN"
           [ -n "$tag" ] || tag=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
           [[ "$tag" =~ ^v[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]{1,2})?(-[A-Za-z0-9]+)?$ ]] || { echo "not a release: $tag"; exit 1; }
           echo "TAG=$tag" >> "$GITHUB_ENV"
@@ -53,7 +54,7 @@ jobs:
           set -euo pipefail
           mkdir rel
           gh release download "$TAG" -p "FM-101-$V.zip" -D rel
-          gh attestation verify "rel/FM-101-$V.zip" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/release.yml" --source-ref "refs/tags/$TAG"
+          gh attestation verify "rel/FM-101-$V.zip" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/release.yml" --source-digest "$(git rev-parse HEAD)"
           (cd rel && unzip -q "FM-101-$V.zip")
           python3 tools/make_site.py "$V" "rel/FM-101-$V" build/pages
       - uses: actions/upload-pages-artifact@v3

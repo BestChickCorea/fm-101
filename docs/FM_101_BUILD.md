@@ -232,7 +232,7 @@ What REC does. A lesson on the generator. MIDI clock in and out.
 
 ## 14. Releases and the web page
 1. Name the version in `docs/release-notes.md`'s heading, and say what was and was not tested.
-2. `git tag v0.7-beta && git push origin v0.7-beta`. The workflow builds, runs every test on those files, and publishes them with checksums and GitHub's signed statement. A suffix makes it a pre-release.
+2. On GitHub: Actions, Release, Run workflow. It makes the tag, builds, runs every test on those files, and publishes them with checksums and GitHub's signed statement. A suffix makes it a pre-release.
 3. The web page follows by itself, from the release's own files: https://bestchickcorea.github.io/fm-101/ (`tools/make_site.py`, `web/index.html`).
 
 * **The identity goes up with X.Y.Z,** and the suffix is not in it: after 0.6-beta comes 0.6.1-beta or 0.7-beta, never a second 0.6.

@@ -1,14 +1,20 @@
 # SPDX-License-Identifier: MPL-2.0
-# A release, from a tag: git tag v0.6-beta && git push origin v0.6-beta
+# A release: Actions > Release > Run workflow. The version is the heading of docs/release-notes.md, and its tag is made here.
+# (Or push the tag: git tag v0.6-beta && git push origin v0.6-beta.)
 # The firmware and its pages are built from that commit, every test runs on those very files, and they are published with
 # their checksums and GitHub's signed statement of where they were built. A version with a suffix (-beta) is marked as a
-# pre-release. The notes are docs/release-notes.md, whose first heading must name the version. Then pages.yml puts it on
+# pre-release. The notes are docs/release-notes.md. Then pages.yml puts it on
 # the web page.
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -27,11 +33,20 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - name: The version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          v="${GITHUB_REF_NAME#v}"
+          v=$(sed -n 's/^# FM 101 //p' docs/release-notes.md | head -n 1)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, and docs/release-notes.md is about $v"; exit 1; }
+          else
+            [ "$GITHUB_REF_NAME" = main ] || { echo "release from main, not $GITHUB_REF_NAME"; exit 1; }
+            if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY" "refs/tags/v$v" >/dev/null; then
+              echo "v$v is out already: name the next version in docs/release-notes.md"; exit 1
+            fi
+          fi
           [[ "$v" =~ ^[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]{1,2})?(-[A-Za-z0-9]+)?$ ]] || { echo "not a version: $v"; exit 1; }
-          grep -qx "# FM 101 $v" docs/release-notes.md || { echo "docs/release-notes.md is not about $v"; exit 1; }
           echo "V=$v" >> "$GITHUB_ENV"
       - name: What the build needs
         run: |
@@ -79,4 +94,4 @@ jobs:
           set -euo pipefail
           tail -n +2 <(sed -n '/^# FM 101 /,$p' docs/release-notes.md) > notes.md
           pre=(); [[ "$V" == *-* ]] && pre=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "FM 101 $V" --notes-file notes.md "${pre[@]}" rel/*
+          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FM 101 $V" --notes-file notes.md "${pre[@]}" rel/*
