@@ -1,0 +1,90 @@
+# the guide's pictures, and what the eye checks
+wait 700
+shot screen-start.png
+key 7 down 100 0
+key 11 down 90 0
+wait 120
+shot screen-home.png
+turn K1 12
+wait 60
+shot screen-brightness.png
+turn ALGO 1
+wait 200
+shot screen-algo3.png
+turn ALGO 1
+wait 200
+shot screen-algo4.png
+turn ALGO 1
+wait 300
+shot screen-algo5.png
+turn ALGO -3
+wait 200
+tap EDIT
+tap EDIT
+wait 60
+turn K1 -30
+wait 100
+shot screen-ratio.png
+turn K3 40
+wait 100
+shot screen-index.png
+turn K4 1
+wait 100
+shot screen-wave.png
+tap ENV
+wait 100
+shot screen-env.png
+turn K2 6
+wait 100
+shot screen-decay.png
+tap LFO
+turn K4 60
+wait 100
+shot screen-lfo.png
+tap FX
+turn K2 80
+wait 100
+shot screen-echo.png
+tap FX
+turn K2 20
+wait 100
+shot screen-room.png
+tap SEQ
+turn K2 90
+wait 100
+shot screen-voice.png
+tap SAVE
+wait 60
+shot screen-save.png
+tap SAVE
+wait 1700
+shot screen-waiting.png
+key 7 up
+key 11 up
+tap GLO
+wait 100
+shot screen-glo.png
+turn K1 1
+tap HOME
+wait 1600
+shot theme-1.png
+tap GLO
+turn K1 1
+tap HOME
+wait 1600
+shot theme-2.png
+tap GLO
+turn K1 1
+tap HOME
+wait 1600
+shot theme-3.png
+tap GLO
+turn K1 1
+tap HOME
+wait 1600
+shot theme-4.png
+tap GLO
+turn K1 1
+tap HOME
+wait 1600
+shot theme-5.png

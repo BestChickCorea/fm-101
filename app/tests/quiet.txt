@@ -1,0 +1,62 @@
+# The flash is never written while there is anything to hear, a key is down or the panel is in use
+wait 700
+turn SELECT 5
+wait 60
+expect slot 6
+key 7 down 100 0
+wait 60
+# saved under a sounding bell: kept at once, nothing written
+tap SAVE
+wait 40
+expect saving 1
+tap SAVE
+wait 40
+expect slot 16
+expect edited 0
+expect waiting 1
+wait 3000
+expect waiting 1
+expect store_tries 0
+# the key let go: the bell and its reverb still ring
+key 7 up
+wait 800
+expect quiet 0
+expect store_tries 0
+# playing on, and turning knobs: still nothing
+key 9 down 100 0
+wait 500
+key 9 up
+turn K1 3
+wait 500
+expect store_tries 0
+wait 14000
+expect quiet 1
+expect waiting 0
+expect saves 2
+expect store_writes 2
+# one more turn of nothing: no write without a reason
+wait 5000
+expect store_writes 2
+# it is really there after a power-off
+reboot
+wait 700
+expect slot 16
+# a chord by MIDI holds the write as a key does
+midi 90 3C 64
+wait 100
+tap OCT+
+wait 3000
+expect waiting 1
+expect store_tries 2
+midi 80 3C 00
+wait 14000
+expect waiting 0
+expect octave 1
+# a write that fails is tried again, not lost
+flash_fail 1
+tap OCT-
+wait 3000
+expect waiting 1
+flash_fail 0
+wait 6000
+expect waiting 0

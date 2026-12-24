@@ -1,0 +1,72 @@
+# FM 101's panel, end to end
+wait 700
+expect slot 1
+expect page 0
+expect two_cores 1
+# a key plays, soft and hard (the keys' own velocity)
+key 7 down 30 0
+wait 60
+expect voices 1
+expect vel <60
+key 7 up
+key 9 down 120 0
+wait 60
+expect vel >100
+key 9 up
+wait 100
+# a knob: the engine follows, the screen jumps to the harmonics, then goes home
+expect view 1
+turn K1 5
+wait 40
+expect bright 69
+expect edited 1
+expect view 2
+wait 2600
+expect view 1
+# the algorithm from any page: the wiring appears, the page stays
+tap EDIT
+wait 40
+expect page 1
+expect view 2
+turn ALGO 3
+wait 60
+expect view 1
+expect algo 5
+expect page 1
+wait 2600
+expect view 2
+# EDIT again: the next operator; SEL + KNOB 1: fixed pitch
+tap EDIT
+wait 30
+expect op 2
+turn PRESET -1
+wait 30
+expect op 1
+press SEL
+turn K1 1
+release SEL
+wait 40
+expect fixed1 1
+press SEL
+turn K1 -1
+release SEL
+wait 40
+expect fixed1 0
+# ENV: the envelopes, and the operator kept
+tap ENV
+wait 30
+expect page 2
+expect view 4
+# A/B
+press SEL
+tap FX
+release SEL
+wait 60
+expect compare 1
+expect bright 64
+turn K1 1
+wait 60
+expect compare 0
+expect bright 69
+# the coach fits its three lines, whatever it has to say
+expect coach_too_long 0

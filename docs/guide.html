@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM 101 Guide</title>
+<style>
+:root { --page: #f8f5fc; --ink: #1f1830; --dim: #625a78; --line: #ddd5e8; --accent: #7b2d8e; --card: #ffffff; --code: #ece6f4; }
+@media (prefers-color-scheme: dark) { :root { --page: #140f24; --ink: #f6f1ff; --dim: #a79cc4; --line: #362c54; --accent: #f58ad6; --card: #1d1632; --code: #2a2145; } }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px max(4vw, 16px) 60px; display: grid; grid-template-columns: 220px 1fr; gap: 40px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav.toc { position: static !important; } }
+nav.toc { position: sticky; top: 16px; align-self: start; font-size: 14px; }
+nav.toc ol { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 2px 0; }
+nav.toc a { color: var(--dim); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+main { min-width: 0; }
+h1 { font-size: 32px; letter-spacing: -.02em; margin: 0 0 4px; }
+.lede { color: var(--dim); margin: 0 0 18px; font-size: 17px; }
+h2 { font-size: 22px; margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 22px 0 6px; }
+p, li { max-width: 72ch; }
+a { color: var(--accent); }
+.note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+th { font-weight: 650; color: var(--dim); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+td b { white-space: nowrap; }
+kbd, code { font: 13px ui-monospace, "SF Mono", monospace; background: var(--code); border-radius: 4px; padding: 1px 5px; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; }
+figure { margin: 14px 0; display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+figure img { width: 240px; height: 240px; image-rendering: pixelated; border-radius: 6px; box-shadow: 0 0 0 8px #111, 0 6px 16px #0004; margin: 8px; }
+figcaption { flex: 1 1 260px; color: var(--dim); font-size: 14.5px; }
+figcaption ul { margin: 0; padding-left: 18px; }
+.flow { font: 13.5px/1.5 ui-monospace, "SF Mono", monospace; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+.tag { display: inline-block; font-size: 12px; font-weight: 650; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#start">Quick start</a></li><li><a href="#teacher">The live teacher</a></li><li><a href="#algo">The five wirings</a></li>
+<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
+</ol></nav>
+<main>
+<h1>FM 101</h1>
+<p class="lede">A three-operator FM synthesizer for the M-VAVE FM-1 that explains itself as you play it. Guide for firmware {{VERSION}}, {{BUILD}}.</p>
+<div class="note"><b>Development build.</b> It has run in the simulator and the <a href="FM 101 Emulator.html">browser emulator</a>, but not yet on an FM-1. Back up your FM-1 before you install it. It is unofficial: not made or endorsed by M-VAVE.</div>
+<h2 id="start">Quick start</h2>
+<ol><li>Turn <b>SELECT</b> to F07 TUBE BELL and hold a key.</li><li>Press <b>EDIT</b> twice for operator 2, the modulator. Turn <b>KNOB 1</b> slowly and read the line under the knobs.</li><li>Turn <b>KNOB 3</b> up: more index, more harmonics.</li><li><b>SEL + FX</b> switches between the sound as it was and yours.</li></ol>
+<h2 id="teacher">The live teacher</h2>
+<p>Turn any control. The picture jumps to what you are changing, and the words say what is happening to the sound at that value. After a couple of seconds the page's own picture comes back.</p>
+<figure><img src="img/screen-home.png" alt="Home: three operator boxes wired together, glowing as they sound" width="240" height="240"><figcaption><b>Home</b> is the wiring. Boxes on the bottom line are heard: carriers. The others bend them: modulators. Each glows as it sounds.</figcaption></figure>
+<figure><img src="img/screen-ratio.png" alt="Edit page: live harmonics while the ratio turns" width="240" height="240"><figcaption><b>Ratio</b> decides where new harmonics land. Tall bars are sounding now, and the small marks show where this operator puts its own.</figcaption></figure>
+<figure><img src="img/screen-index.png" alt="Edit page: more harmonics as the index rises" width="240" height="240"><figcaption><b>Level</b> on a modulator is its index: how many harmonics it adds.</figcaption></figure>
+<figure><img src="img/screen-env.png" alt="Envelope page: three curves with moving dots" width="240" height="240"><figcaption><b>Envelopes</b>: the dots follow the note you just played.</figcaption></figure>
+<h2 id="algo">The five wirings</h2>
+<figure><img src="img/screen-algorithm.png" alt="The five wirings: algorithm 5, a stack of three" width="240" height="240"><figcaption><b>ALGORITHM</b> works from any page.</figcaption></figure>
+<table><tr><th>Algorithm</th><th>Wiring</th><th>Good for</th></tr>
+<tr><td><b>1 Add</b></td><td>1 + 2 + 3</td><td>Organs. No FM at all</td></tr><tr><td><b>2 Pair + 1</b></td><td>(2 → 1) + 3</td><td>Electric pianos, bass</td></tr><tr><td><b>3 Y-Sum</b></td><td>(2 + 3) → 1</td><td>Gongs, voices</td></tr><tr><td><b>4 Split</b></td><td>3 → (1 + 2)</td><td>Wide pads, formants</td></tr><tr><td><b>5 Stack</b></td><td>3 → 2 → 1</td><td>Brass, metal, drums</td></tr></table>
+<h2 id="panel">The panel</h2>
+<table><tr><th>Control</th><th>What it does</th></tr>
+<tr><td><b>SELECT</b></td><td>The sound. With SEL: jumps between factory and yours</td></tr><tr><td><b>ALGORITHM</b></td><td>The wiring, from any page</td></tr><tr><td><b>PRESETS</b></td><td>Which operator, from any page</td></tr>
+<tr><td><b>HOME</b></td><td>Brightness, Feedback, Mod Decay, Output</td></tr><tr><td><b>EDIT</b></td><td>Ratio, Fine, Level, Wave. Again: the next operator. Hold SEL: Fixed pitch, Velocity</td></tr><tr><td><b>ENV</b></td><td>Attack, Decay, Sustain, Release. Again: the next operator</td></tr>
+<tr><td><b>LFO</b></td><td>Wave, what it moves, Rate, Depth</td></tr><tr><td><b>FX</b></td><td>Echo and chorus. Again: reverb</td></tr><tr><td><b>SEQ</b></td><td>Poly or mono, Glide</td></tr><tr><td><b>GLO</b></td><td>Theme, key velocity, MIDI channel, tuning, ear comfort, low motion</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr></table>
+<h2 id="lessons">The lessons</h2>
+<p>Press <b>SEL + HOME</b> for the Learning Hub. <b>SELECT</b> picks a lesson and <b>OCT+</b> starts it. Each step takes under a minute, on the same pages you play on.</p>
+<figure><img src="img/screen-hub.png" alt="The Learning Hub: a list of lessons with a square for each step" width="240" height="240"><figcaption>A square fills for each step you finish. It opens at the first lesson you have not finished.</figcaption></figure>
+<figure><img src="img/screen-lesson.png" alt="A lesson step: the instruction, the target in yellow on the knob and over the harmonics" width="240" height="240"><figcaption>Turn the knob to the <b>yellow</b> value while you play. As you turn, the words describe the sound. When you arrive, they say what you just heard.</figcaption></figure>
+<table><tr><th>Lesson</th><th>What you find out</th></tr><tr><td><b>1 Getting Around</b></td><td>The panel, and how the synth talks to you</td></tr><tr><td><b>2 Adding Sines</b></td><td>Organ harmonics and beating</td></tr><tr><td><b>3 The Index</b></td><td>One wave bends another: brightness from nothing</td></tr><tr><td><b>4 Ratios in Tune</b></td><td>Brass, clarinet and tines, from one knob</td></tr><tr><td><b>5 Bells</b></td><td>Ratios that clash on purpose</td></tr><tr><td><b>6 Loudness in Time</b></td><td>Attack, decay, sustain, release</td></tr><tr><td><b>7 Brightness in Time</b></td><td>Plucks, picks and brass swells</td></tr><tr><td><b>8 Touch and Glide</b></td><td>Velocity, mono and sliding</td></tr><tr><td><b>9 Feedback and Waves</b></td><td>Sine, saw and noise from one operator</td></tr><tr><td><b>10 Two into One</b></td><td>A mallet and its bell</td></tr><tr><td><b>11 One into Two</b></td><td>Doubling and vowel-like peaks</td></tr><tr><td><b>12 The Stack</b></td><td>Harmonics of harmonics, and taming them</td></tr><tr><td><b>13 Movement</b></td><td>Vibrato, wah, tremolo and a robot</td></tr><tr><td><b>14 Drums</b></td><td>A kick, then a snare</td></tr><tr><td><b>15 Finishing</b></td><td>Echo, chorus, reverb, level, and two sounds to mend</td></tr></table>
+<table><tr><th>Control</th><th>In a lesson</th></tr><tr><td><b>OCT+</b></td><td>Next step, or skip this one</td></tr><tr><td><b>OCT−</b></td><td>Back a step</td></tr><tr><td><b>PLAY/STOP</b></td><td>The target, then yours</td></tr><tr><td><b>SEL + SAVE</b></td><td>Start the step again</td></tr><tr><td><b>HOME</b></td><td>Home, then the Hub, then out. Your own sound comes back</td></tr></table>
+<h2 id="ear">The Ear Trainer</h2>
+<p>In the Learning Hub, below the lessons, pick a level with <b>SELECT</b> and press <b>OCT+</b>. You hear a sound, then yours. Make yours match, by ear, on the normal pages.</p>
+<table><tr><th>Level</th><th>What you match</th></tr>
+<tr><td><b>One thing</b></td><td>A single change: a ratio, an index, the wiring, feedback, an envelope, a wave, a movement or a detune</td></tr>
+<tr><td><b>Two or three</b></td><td>A few changes, all from one part of the synth</td></tr>
+<tr><td><b>Whole sound</b></td><td>A factory sound, starting from one plain sine</td></tr></table>
+<table><tr><th>Control</th><th>In the trainer</th></tr>
+<tr><td><b>PLAY/STOP</b></td><td>The target, then yours. The picture is covered while the target plays</td></tr>
+<tr><td><b>OCT+</b></td><td>Check. You have three tries, and 85% earns a star. After a round: the next one</td></tr>
+<tr><td><b>OCT−</b></td><td>Another sound</td></tr><tr><td><b>SEL + FX</b></td><td>Where you started (A) or yours (B)</td></tr>
+<tr><td><b>SEL + SAVE</b></td><td>Start the same round again</td></tr><tr><td><b>HOME</b></td><td>Home, then the menu, then out. Your own sound comes back as you left it</td></tr></table>
+<figure><img src="img/screen-hint.png" alt="A miss: match 0 percent, and how the target differs in words" width="240" height="240"><figcaption>A miss tells you <b>how the two differ</b>, in what you hear.</figcaption></figure>
+<figure><img src="img/screen-reveal.png" alt="The answer: the target value in yellow under yours, with an explanation" width="240" height="240"><figcaption>After a star, or three tries, the target is shown in yellow, with why it sounds that way.</figcaption></figure>
+<p>It judges the sound, not the knob. If you match the brightness with BRIGHTNESS instead of the operator's LEVEL, that counts.</p>
+<h2 id="save">Saving</h2>
+<figure><img src="img/screen-kept.png" alt="The footer says: kept, writes when the sound stops" width="240" height="240"><figcaption>Press <b>SAVE</b>, pick a place with SELECT, name it with KNOB 1 and 2, press <b>SAVE</b> again. The sound is kept at once and plays from memory. It is written for good when everything is silent, so saving never clicks. <b>Wait for SAVED before you switch off.</b></figcaption></figure>
+<p><b>SEL + SAVE</b> starts again from one plain sine.</p>
+<h2 id="sounds">The sounds</h2>
+<p>F01 Init Sine, F02 Glass EP, F03 Warm Tines, F04 Drawbars, F05 Solid Bass, F06 Rubber Bass, F07 Tube Bell, F08 Temple, F09 Marimba, F10 Brass Stack, F11 Saw Lead, F12 Formants, F13 Slow Glass, F14 Deep Choir, F15 FM Kick, F16 Steel Hit.</p>
+<h2 id="install">Install</h2>
+<p>Open <a href="FM 101 Installer.html">FM 101 Installer.html</a> in Chrome or Edge, connect the FM-1 by USB, back up, then install.</p>
+<h2 id="next">Coming next</h2>
+<p>The rhythm generator, 48 more sounds, large-print Zoom, and live control from a web page.</p>
+<footer>FM 101 is an unofficial firmware, not made or endorsed by M-VAVE. MPL-2.0. Built on fm1-base and felucca-bsp.</footer>
+</main></div></body></html>

@@ -1,0 +1,22 @@
+# FM 101 build settings (base/tools/build.py)
+name = "FM-101"
+id_prefix = "FM-1_301"         # package identity: dev builds FM-1_30100, release X.Y.Z FM-1_301XXYYZZ (3 operators, 101)
+usb_manufacturer = "FM 101"
+usb_product = "FM 101"
+toolchain = "open"             # Julius Vitkauskas's pi32v2-llvm
+cpu2 = true                    # both cores: half the voices each, then one side of the reverb each
+cpu2_fallback = true           # if the second core ever stops answering, the FM-1 plays on with one
+cpu2_stack = 4096
+o2 = ["dsp/fm_engine.c", "dsp/fm_fx.c", "dsp/fm_patch.c", "dsp/fm_coach.c", "dsp/fm_ear.c", "dsp/fm_lessons.c"]
+include = ["dsp"]
+words = "words.tsv"
+tagline = "a three-operator FM synthesizer that explains itself"
+repo = "https://github.com/BestChickCorea/fm-101"
+licence = "MPL-2.0"
+credits = ""
+author = "BestChickCorea"
+description = "FM 101 turns the M-VAVE FM-1 into a three-operator FM synthesizer you can learn on. Every control says what is happening to the sound as you turn it, and the screen jumps to a live picture of what you are changing."
+tags = ["synth"]
+backup = true
+backup_ext = "fm101bak"
+backup_holds = "your U patches and settings"

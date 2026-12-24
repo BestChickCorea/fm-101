@@ -1,0 +1,136 @@
+# The Ear Trainer: the Hub, a round, three tries, a star, the reveal, leaving
+wait 700
+turn K1 5
+expect edited 1
+press SEL
+tap HOME
+release SEL
+wait 60
+expect hub 1
+turn SELECT 15
+expect item 15
+shot hub.png
+# a round: the target plays, covered; then yours, in the open
+tap OCT+
+wait 300
+expect hub 2
+expect tier 1
+expect phrase 1
+expect covered 1
+expect voices 1
+shot listen.png
+wait 2800
+expect phrase 2
+expect covered 0
+shot yours.png
+wait 3000
+expect phrase 0
+expect tries 0
+expect match <70
+expect text_lines <4
+shot clue.png
+# a key ends the phrase and plays your own
+tap PLAY
+wait 200
+expect phrase 1
+key 7 down 100 0
+wait 60
+expect phrase 0
+expect covered 0
+expect voices 1
+key 7 up
+# three misses: a hint, a hint, then the target
+tap OCT+
+wait 100
+expect tries 1
+expect reveal 0
+expect text_lines <4
+shot hint.png
+wait 1500
+tap OCT+
+wait 40
+tap OCT+
+wait 100
+expect tries 3
+expect reveal 1
+expect pass 0
+expect text_lines <4
+expect stars 0
+wait 2400
+shot reveal.png
+# the next one, matched: a star
+tap OCT+
+wait 60
+expect tries 0
+expect reveal 0
+expect cheat 1
+tap OCT+
+wait 100
+expect pass 1
+expect reveal 1
+expect stars 10000
+expect text_lines <4
+shot star.png
+# another star can't be had from the same round
+tap OCT+
+wait 60
+expect pass 0
+expect stars 10000
+# the pages work; SAVE, SELECT and settings wait; SEL + SAVE goes back to the start
+tap EDIT
+wait 30
+expect page 1
+turn K3 20
+tap SAVE
+expect saving 0
+turn SELECT 3
+expect slot 1
+press SEL
+tap SAVE
+release SEL
+expect edited 0
+expect hub 2
+# HOME: Home, the Hub, out. The sound from before is back, edits and all
+tap HOME
+wait 30
+expect page 0
+expect hub 2
+tap HOME
+wait 30
+expect hub 1
+turn SELECT 1
+tap OCT+
+wait 100
+expect tier 2
+expect cheat 1
+tap OCT+
+wait 60
+expect stars 10100
+tap HOME
+turn SELECT 1
+tap OCT+
+wait 100
+expect tier 3
+expect match <70
+shot whole.png
+tap OCT+
+tap OCT+
+tap OCT+
+wait 2400
+expect text_lines <4
+shot whole-reveal.png
+tap HOME
+wait 30
+tap HOME
+tap HOME
+wait 60
+expect hub 0
+expect edited 1
+expect bright 69
+expect slot 1
+# the stars are written once it is quiet, and kept
+wait 9000
+expect waiting 0
+reboot
+wait 700
+expect stars 10100

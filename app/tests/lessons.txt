@@ -1,0 +1,130 @@
+# The lessons: the Hub's list, doing steps, locks, words, progress kept
+wait 700
+turn K1 5
+press SEL
+tap HOME
+release SEL
+wait 60
+expect hub 1
+expect item 0
+shot menu.png
+tap OCT+
+wait 60
+expect hub 3
+expect chapter 1
+expect step 1
+shot l1.png
+# play a key: done, and what was heard is said
+key 7 down 100 0
+wait 60
+expect done 1
+key 7 up
+expect learnt1 1
+expect text_lines <4
+tap OCT+
+wait 60
+expect step 2
+expect done 0
+# the knob: the coach speaks while it turns, then the step's words come back
+turn K1 20
+wait 100
+expect done 0
+shot l2-turning.png
+wait 2400
+shot l2-words.png
+turn K1 16
+wait 700
+expect done 1
+shot l2-done.png
+# other knobs are locked in a step that aims at one
+tap OCT-
+wait 60
+expect step 1
+tap OCT+
+wait 60
+expect step 2
+expect bright 64
+turn K2 5
+wait 30
+expect bright 64
+expect edited 0
+# PLAY: the target in the open, then yours; a key ends it
+tap PLAY
+wait 200
+expect phrase 1
+expect covered 0
+key 7 down 90 0
+wait 40
+expect phrase 0
+key 7 up
+# skip, leave, pick another
+tap OCT+
+wait 40
+expect step 3
+expect learnt1 3
+tap HOME
+wait 40
+expect hub 1
+expect item 0
+turn SELECT 2
+tap OCT+
+wait 60
+expect chapter 3
+key 7 down 100 0
+wait 200
+shot l3.png
+turn ALGO 1
+wait 700
+expect done 1
+tap OCT+
+wait 60
+turn K3 21
+wait 300
+shot l3-2.png
+wait 500
+expect done 1
+key 7 up
+expect learnt3 3
+tap HOME
+tap HOME
+# the last chapter: a sound to mend by ear
+turn SELECT 12
+expect item 14
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+wait 60
+expect step 7
+shot fix.png
+tap PLAY
+wait 200
+expect covered 1
+tap OCT+
+wait 60
+expect tries 1
+expect done 0
+expect text_lines <4
+shot fix-hint.png
+expect cheat 1
+tap OCT+
+wait 60
+expect done 1
+shot fix-done.png
+# out: the sound from before, and the progress kept
+tap HOME
+tap HOME
+wait 40
+expect hub 0
+expect bright 69
+wait 9000
+expect waiting 0
+reboot
+wait 700
+expect learnt1 3
+expect learnt3 3
+# every step of every chapter, with the real knobs
+expect walk 0

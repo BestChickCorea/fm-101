@@ -1,0 +1,57 @@
+# the guide's pictures
+wait 700
+turn SELECT 5
+wait 100
+key 7 down 110 0
+wait 300
+shot screen-home.png
+tap EDIT
+tap EDIT
+turn K1 -1
+wait 300
+shot screen-ratio.png
+turn K3 6
+wait 300
+shot screen-index.png
+tap ENV
+turn K2 -4
+wait 300
+shot screen-env.png
+turn ALGO 3
+wait 300
+shot screen-algorithm.png
+tap SAVE
+wait 60
+tap SAVE
+wait 1700
+shot screen-kept.png
+key 7 up
+wait 200
+press SEL
+tap HOME
+release SEL
+shot screen-hub.png
+turn SELECT 2
+tap OCT+
+key 7 down 100 0
+turn ALGO 1
+wait 700
+tap OCT+
+turn K3 12
+wait 200
+shot screen-lesson.png
+key 7 up
+tap HOME
+tap HOME
+turn SELECT 13
+tap OCT+
+wait 100
+expect seed5 1
+tap OCT+
+wait 300
+shot screen-hint.png
+wait 2500
+tap OCT+
+tap OCT+
+wait 2500
+shot screen-reveal.png
