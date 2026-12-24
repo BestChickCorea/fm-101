@@ -6,13 +6,13 @@
 
 #define APP_NAME "FM 101"
 #ifndef APP_VERSION
-#define APP_VERSION "0.3-dev"
+#define APP_VERSION "0.3.1-dev"
 #endif
 #define APP_SPLASH_RGB RGB(242, 90, 196)
 #define APP_BLOCK 128u                   /* 2.9 ms, the engine's block */
 #define APP_OVERLOAD
 #define APP_BATTERY_RAW
-#define APP_TOUCH                        /* velocity from the keys (lib/touch.h) */
+#define APP_TOUCH                        /* velocity from the keys, estimated (lib/touch.h) */
 
 enum { OBJ_USER, OBJ_SETTINGS, OBJ_PANEL, OBJ_USER2, OBJ_NOBJ };   /* U01-U32, settings, the panel's own, U33-U64 */
 #define APP_STORE_MAP {0xD0000u, 0xD2000u, 0xDC000u, 0xD4000u}

@@ -7,13 +7,55 @@ expect two_cores 1
 key 7 down 30 0
 wait 60
 expect voices 1
-expect vel <60
+expect vel <70
 key 7 up
 key 9 down 120 0
 wait 60
 expect vel >100
 key 9 up
 wait 100
+# KEY VELOCITY: even (as above), full, fixed
+tap GLO
+turn SELECT 1
+turn K1 1
+key 7 down 30 0
+wait 60
+expect vel <40
+key 7 up
+turn K1 -2
+expect vel_mode 1
+key 7 down 30 0
+wait 60
+expect vel 100
+key 7 up
+turn K1 1
+expect vel_mode 0
+tap HOME
+wait 200
+# eight keys, eight voices
+turn SELECT 8
+wait 60
+key 0 down 90 0
+key 2 down 90 0
+key 4 down 90 0
+key 6 down 90 0
+key 8 down 90 0
+key 10 down 90 0
+key 12 down 90 0
+key 14 down 90 0
+wait 100
+expect voices 8
+shot eight.png
+key 0 up
+key 2 up
+key 4 up
+key 6 up
+key 8 up
+key 10 up
+key 12 up
+key 14 up
+turn SELECT -8
+wait 2000
 # a knob: the engine follows, the screen jumps to the harmonics, then goes home
 expect view 1
 turn K1 5

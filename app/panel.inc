@@ -77,7 +77,7 @@ static void glo_text(uint32_t g, char *t)
 {
     switch (g) {
     case G_THEME: put(t, THEMES[set.theme % NTHEMES].name); break;
-    case G_VEL: put(t, set.fixed_vel ? "FIXED" : "FROM THE KEYS"); break;
+    case G_VEL: put(t, set.vel_mode == VEL_FIXED ? "FIXED" : set.vel_mode == VEL_FULL ? "FULL RANGE" : "EVEN"); break;
     case G_CH: if (set.midi_ch) put_n(t, set.midi_ch); else put(t, "ALL"); break;
     case G_TUNE: put(put_n(set.tune > 0 ? put(t, "+") : t, set.tune), " CT"); break;
     case G_COMFORT: put(t, set.comfort ? "ON" : "OFF"); break;
@@ -89,7 +89,11 @@ static void glo_turn(int32_t e)
     char t[24];
     switch (ui.glo) {
     case G_THEME: set.theme = (uint8_t)(((int32_t)set.theme + (e > 0 ? 1 : (int32_t)NTHEMES - 1)) % (int32_t)NTHEMES); theme_set(set.theme); break;
-    case G_VEL: set.fixed_vel = e < 0; break;
+    case G_VEL: {                        /* fixed, even, full: from least to most */
+        static const uint8_t AT[VEL_MODES] = {1, 0, 2}, OF[VEL_MODES] = {VEL_FIXED, VEL_EVEN, VEL_FULL};
+        set.vel_mode = OF[clamp((int32_t)AT[set.vel_mode] + (e > 0 ? 1 : -1), 0, 2)];
+        break;
+    }
     case G_CH: set.midi_ch = (uint8_t)clamp(set.midi_ch + e, 0, 16); break;
     case G_TUNE: set.tune = (int8_t)clamp(set.tune + e, -50, 50); break;
     case G_COMFORT: set.comfort = e > 0; break;
@@ -264,12 +268,11 @@ static void keys_in(void)
         const uint32_t bit = 1u << k;
         if ((keys & bit) && !(ui.keys & bit)) {
             const int32_t note = clamp(53 + (int32_t)k + 12 * set.octave, 0, 127);
-            const uint32_t v = set.fixed_vel ? 100u : touch_sensed(k) ? touch_vel(k) : touch_vel_contact(k);
             save_touch();
             ph_stop();
             ui.held[k] = (int8_t)note;
             ui.note = (int16_t)note;
-            ui.vel = (uint8_t)(v ? v : 100u);
+            ui.vel = (uint8_t)key_vel(touch_sensed(k) ? touch_vel(k) : touch_vel_contact(k));
             note_send(note, ui.vel);
         } else if (!(keys & bit) && (ui.keys & bit)) {
             save_touch();

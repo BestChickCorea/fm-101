@@ -53,6 +53,18 @@ int main(void)
         if (strstr(say, "vanishes") && a[1] > .1 * a[0]) { printf("FAIL the coach says it vanishes at x%.2f, but %.0f %% is left\n", fm_ratio_at(rt), 100 * a[1] / a[0]); fails++; }
         if (rt + 1 == FM_NRATIOS) ok(said > 20, "where the coach says a carrier vanishes, it does; ratios", said);
     }
+    {   /* lesson 8: on the FM-1's own keys, evened out (52 .. 112), a tap and a firm press are plainly apart */
+        static float x[S][B], y[S][B]; patch_t a, b; double q, most = 0; fm_lesson_state(7, 0, &a, &b); floor_ = -60, gate_ = 310, note_ = 60;
+        vel_ = 52; listen_(&b, x); vel_ = 112; listen_(&b, y);
+        for (int s = 0; s < S; s++) { q = 0; for (int i = 0; i < B; i++) q += fabsf(x[s][i] - y[s][i]) / B; if (q > most) most = q; }
+        ok(most > 4, "a light and a firm key are apart in lesson 8, dB", most);
+        {   /* F02: its tine (above 1.5 kHz) against its body, just after the strike */
+            double t[2]; fm_patch_factory(1, &b);
+            for (int k = 0; k < 2; k++) { double lo = 0, hi = 0; vel_ = k ? 112 : 52; listen_(&b, x); for (int i = 0; i < B; i++) *(i < 14 ? &lo : &hi) += pow(10, x[1][i] / 10); t[k] = 10 * log10(hi / lo); }
+            ok(t[1] - t[0] > 6, "F02's tine stands out more under a firm key, dB", t[1] - t[0]);
+        }
+        vel_ = 100;
+    }
     ok(low >= 3, "every change is heard: the smallest, dB", low);
     printf(fails ? "lessons: %d FAILED\n" : "lessons: %d steps in 15 chapters, %d targets, all passed\n", fails ? fails : steps, aims);
     return fails != 0;

@@ -398,7 +398,7 @@ static void draw_save(void)
 }
 static void draw_glo(void)
 {
-    static const char *const HELP[G_N] = {"The screen's colours.", "Soft and hard, sensed by the keys, or all alike.", "Which channel is heard and sent.",
+    static const char *const HELP[G_N] = {"The screen's colours.", "EVEN smooths the FM-1's rough sense of touch. FULL RANGE is as it comes. FIXED: all alike.", "Which channel is heard and sent.",
                                           "Match other instruments.", "For long sessions: a softer top, a little quieter.", "The pictures move four times a second."};
     uint32_t i;
     char t[24];
@@ -529,6 +529,7 @@ static void draw(uint32_t now)
             cv_text(6, 24, &FONT_T, "KEPT. WRITES WHEN THE SOUND STOPS", th_target);
         } else {
             p = put_n(put(set.octave > 0 ? put(t, "OCT +") : put(t, "OCT "), ""), set.octave);
+            p = put_n(put(p, "  VEL "), ui.vel);
             p = put_n(put(p, "  VOICES "), (int32_t)fm_active(&eng));
             p = put_n(put(p, "  CPU "), (int32_t)plat_cpu_pct());
             put(p, two_cores && plat_cpu2_on() ? "%  2 CORES" : "%  1 CORE");

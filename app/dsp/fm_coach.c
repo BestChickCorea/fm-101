@@ -162,7 +162,7 @@ void fm_coach(const patch_t *p, uint32_t id, char out[FM_COACH_MAX + 1u])
         case OP_VEL:
             if (!q->vel) s_(w, "Every key press sounds the same here, soft or hard.");
             else if (heard) s_(w, q->vel < 70u ? "Harder keys are a little louder." : "Soft keys whisper, hard keys shout.");
-            else s_(w, q->vel < 70u ? "Harder keys are a little brighter. Try soft, then hard." : "Hitting harder now changes the tone, not just the volume. That is FM's great trick.");
+            else s_(w, q->vel < 70u ? "Harder keys are a little brighter. Tap lightly, then press firmly." : "Hitting harder now changes the tone, not just the volume. That is FM's great trick.");
             break;
         case OP_WAVE:
             if (q->wave == WAVE_SINE) s_(w, "One pure harmonic: whatever else you hear comes from FM.");

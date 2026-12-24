@@ -78,7 +78,7 @@ typedef struct {
     uint32_t magic;
     uint8_t version, slot, theme, midi_ch;
     int8_t tune, octave;
-    uint8_t fixed_vel, comfort, lowmo;
+    uint8_t vel_mode, comfort, lowmo;    /* vel_mode: VEL_* */
     uint8_t stars[FM_EAR_TIERS];         /* the Ear Trainer's, a tier each */
     uint8_t rsv0;
     uint8_t learnt[FM_CHAPTERS];         /* a bit for each step done */
@@ -86,6 +86,17 @@ typedef struct {
 _Static_assert(sizeof(settings_t) == 32u, "settings");
 _Static_assert(32u * sizeof(patch_t) <= PLAT_STORE_MAX, "a bank fits an object");
 static settings_t set;
+
+/* The FM-1's keys are switches: how hard one is pressed is only estimated, from its contact (base/lib/sense.c), and the
+ * estimate leaps to its ends. EVEN keeps soft and firm apart but closes the range up, so a light tap still speaks and
+ * no key startles. FULL is the estimate as it comes. MIDI's own velocity is never touched. */
+enum { VEL_EVEN, VEL_FIXED, VEL_FULL, VEL_MODES };
+static uint32_t key_vel(uint32_t raw)
+{
+    if (!raw || set.vel_mode == VEL_FIXED)
+        return 100u;                     /* (0: this press gave no reading) */
+    return set.vel_mode == VEL_FULL ? raw : 52u + raw * 60u / 127u;
+}
 static patch_t user[NUSER];
 static patch_t cur, stored;              /* the edit, and the slot as saved */
 
@@ -108,7 +119,7 @@ static void user_load(uint32_t half)
 static void storage_load(void)
 {
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC || set.slot >= NSLOTS
-        || set.midi_ch > 16u || set.tune < -50 || set.tune > 50 || set.octave < -3 || set.octave > 3) {
+        || set.vel_mode >= VEL_MODES || set.midi_ch > 16u || set.tune < -50 || set.tune > 50 || set.octave < -3 || set.octave > 3) {
         memset(&set, 0, sizeof set);
         set.magic = SET_MAGIC;
         set.version = 1;
@@ -420,6 +431,7 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "level2")) *got = eng.patch.op[1].level;
     else if (!strcmp(what, "ratio2")) *got = eng.patch.op[1].ratio;
     else if (!strcmp(what, "vel")) *got = ui.vel;
+    else if (!strcmp(what, "vel_mode")) *got = set.vel_mode;
     else if (!strcmp(what, "octave")) *got = set.octave;
     else if (!strcmp(what, "coach_lines")) *got = (int)coach_lines;
     else if (!strcmp(what, "hub")) *got = hub.mode;

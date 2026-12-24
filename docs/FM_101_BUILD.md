@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 4 — 23 December 2026.** Current build: 0.3-dev, with the 15 lessons and the Ear Trainer. Status of every part is in section 9.
+**Version 5 — 23 December 2026.** Current build: 0.3.1-dev. 0.3-dev has run on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -37,7 +37,7 @@
 * **Waves:** Sine, Half, Abs, Odd. Band-limited, eight tables each.
 * **Index guard (new):** band-limited waves can't stop FM from aliasing, because modulation makes new high frequencies. Each note therefore gets only as much index as fits under half the sample rate. Middle C at ratio 2 keeps its full index of 8; C6 at ratio 7 is held back. Folded energy at full index stays under −50 dB in every register tested.
 * **Voices:** 8, polyphonic or mono with glide. A stolen voice, a new algorithm and a new patch all fade over one 2.9 ms block, so none of them click.
-* **Velocity:** from the stock keys (`fm1-base` senses it) and MIDI, per operator. On a modulator, harder is brighter.
+* **Velocity:** per operator. On a modulator, harder is brighter. The stock keys are switches, so `fm1-base` only estimates it from how firmly a key makes contact, and on an FM-1 it "kind of works". By default FM 101 evens it out (52 to 112); FULL RANGE and FIXED are in the settings, and the bottom line shows the value. MIDI velocity is used as it is. **Nothing may depend on fine control of velocity from the FM-1's own keys.**
 
 ### Both cores, balanced
 | Step | Core 0 | Core 1 |
@@ -50,7 +50,7 @@
 
 * No added latency. The output is the same bit for bit on one core or two (tested on two threads, 12,000 blocks).
 * If the second core ever stops answering, the FM-1 plays on with one.
-* Cost on a computer: about 1,230 instructions a frame for 8 voices with all effects, before the split. Subtract 101's six voices with effects take about 1,680. **The FM-1's own load is still to be measured.**
+* Cost on a computer: about 1,230 instructions a frame for 8 voices with all effects, before the split. Subtract 101's six voices with effects take about 1,680. **On an FM-1: 15% CPU with 6 voices of F10 Brass Stack** (0.3-dev).
 
 ## 4. Saving never interrupts the sound
 A flash write stops the chip for a moment: a click or gap in the sound, and a flash from whichever lights were on.
@@ -167,8 +167,8 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 1 | Patch format, parameters, engine, effects, both cores | Done, tested on a computer |
 | 2 | Live coach and live pictures | Done |
 | 3 | Pages, themes, save-in-silence, A/B, MIDI in and out | Done, tested in the simulator |
-| 4 | Firmware package, emulator, installer, short guide | Built. **Not yet run on an FM-1** |
-| 5 | First run on an FM-1: load, both cores, velocity feel, saving | **Next** |
+| 4 | Firmware package, emulator, installer, short guide | Done |
+| 5 | First run on an FM-1: load, both cores, velocity feel, saving | Done with 0.3-dev, results below |
 | 6 | Factory sounds: 16 now, 64 planned | Started |
 | 7 | Ear Trainer | Done, tested in the simulator |
 | 8 | The 15 lessons | Done, tested in the simulator |
@@ -177,8 +177,13 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 11 | USB Control Page | |
 | 12 | GitHub build for the open toolchain, releases, web site | |
 
-### Check on the first FM-1 run
-1. The footer says **2 CORES**. Note the CPU figure with 8 held notes on F10 and on a sound with echo and reverb.
-2. Save under a ringing bell (F07). Listen for a click, and watch the lights when it writes.
-3. Play soft and hard on F02: does the brightness follow your fingers?
-4. In the Ear Trainer, can you hear every difference on the built-in speaker, or does it need headphones?
+### First run on an FM-1 (0.3-dev, 23 December 2026)
+| Check | Result |
+| :--- | :--- |
+| Starts, second core | Yes, 2 CORES |
+| CPU, F10 | 15% with 6 voices |
+| Saving under a ringing bell | No click, no flash |
+| Key velocity | Works roughly: it is an estimate. Evened out in 0.3.1-dev |
+| Built-in speaker, the kick lesson | Just enough. Leave its level alone |
+
+**Still to check:** 8 keys held give VOICES 8 (they do in the simulator); how EVEN velocity feels.

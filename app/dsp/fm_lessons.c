@@ -85,8 +85,8 @@ static const fm_step_t BRIGHT[] = {
     AIM(LP_HOME, 1, P_MOD_DECAY, 104, "On Home, MOD DECAY, KNOB 3, stretches every modulator's fade at once. Turn it up.",
         "One knob from pluck to bow. Good for shaping a sound quickly.", {P(2, A), 0}, {P(2, S), 0}, {P(2, D), 46}, END)};
 static const fm_step_t TOUCH[] = {
-    AIM(LP_EDIT, 2, P(2, VEL), 112, "Hold SEL and turn KNOB 4: OP 2's VELOCITY. Then play softly, and hard.",
-        "Harder is brighter, not just louder. No sample can do this so smoothly.",
+    AIM(LP_EDIT, 2, P(2, VEL), 112, "Hold SEL and turn KNOB 4: OP 2's VELOCITY. Then tap a key lightly, and press one firmly.",
+        "Firmer is brighter, not just louder. A MIDI keyboard gives you finer control still.",
         {P_ALGO, 1}, {P(1, LEVEL), 118}, {P(1, D), 92}, {P(1, S), 0}, {P(1, R), 44}, {P(2, RATIO), X1}, {P(2, LEVEL), 92}, {P(2, D), 70}, {P(2, S), 20}),
     AIM(LP_EDIT, 1, P(1, VEL), 64, "The same for OP 1, the one you hear.",
         "Now loudness follows too. Together they feel like an instrument.", END),
