@@ -1,8 +1,22 @@
 <!-- What this release has, what was tried on a real FM-1 and with which build, and what was not. The release workflow
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
-# FM 101 0.6-beta
+# FM 101 0.6.1-beta
 
-The first beta. FM 101 turns the M-VAVE FM-1 into a three-operator FM synthesizer you can learn on: every control says what
+New web pages for the controls. **The FM-1 itself plays and works exactly as in 0.6-beta:** if you have that, there is no need
+to install this one. The new Controls tab works with it.
+
+### New in 0.6.1
+
+* **The Controls tab fits on one screen:** the main controls, a map of the sound that is also the menu, and an editor for the
+  part you choose, with the live teacher's words beside it. **All controls** shows every one of them at once.
+* **Undo, Compare and reset** on that page, envelopes you can drag, and everything by keyboard.
+* **The emulator has the same controls beside it:** press Show controls. Change the sound from either side.
+* After a save, the page says when it is really written.
+* Fixed: before connecting, the sound picker did not match the values shown.
+
+### About FM 101
+
+FM 101 turns the M-VAVE FM-1 into a three-operator FM synthesizer you can learn on: every control says what
 is happening to the sound as you turn it.
 
 **[Try it in your browser](https://bestchickcorea.github.io/fm-101/emu/)** ·
@@ -18,7 +32,7 @@ is happening to the sound as you turn it.
 * **24 factory sounds,** eight of them new keyboards: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ,
   Chapel and Soft Grand. 64 places for your own.
 * **A rhythm generator:** arpeggio, chords, Euclid and Turing. It keeps your chord, so both hands are free for the knobs.
-* **Every control on one page,** live over USB: the installer page's Controls tab.
+* **Every control on one page,** live over USB: the installer page's Controls tab, and beside the emulator.
 * **An assistant** for the Claude desktop app, `FM-101.mcpb`, that knows the lessons and helps when you are stuck.
 * Saving never clicks: it waits for silence. Wait for SAVED before you switch off.
 
@@ -26,10 +40,10 @@ is happening to the sound as you turn it.
 
 | File | What |
 | --- | --- |
-| `FM-101-0.6-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
-| `FM-101-0.6-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
+| `FM-101-0.6.1-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
+| `FM-101-0.6.1-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
 | `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
-| `fm-101-0.6-beta.fwsc` | The firmware by itself |
+| `fm-101-0.6.1-beta.fwsc` | The firmware by itself |
 
 ### Tested on an FM-1
 
@@ -55,9 +69,11 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Not yet tested on an FM-1
 
-* **0.6 itself.** It has passed every test on a computer. The eight new sounds were liked in a recording, but not yet played
+* **0.6 and 0.6.1.** The firmware has passed every test on a computer. The eight new sounds were liked in a recording, but not yet played
   on an FM-1.
-* The Controls tab over USB, and a MIDI keyboard in a lesson or feeding the rhythm generator.
+* The Controls tab over USB, old or new. It has been tested in Chrome against the firmware in the emulator. Not with a screen
+  reader, a touchscreen or another browser.
+* A MIDI keyboard in a lesson or feeding the rhythm generator.
 * The newer FM-1s with the second kind of flash chip or screen. The firmware supports both.
 
 ### Coming from a development build

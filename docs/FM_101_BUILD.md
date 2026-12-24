@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 23 December 2026.** Released: 0.6-beta. Current build: 0.6.1-dev. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 24 December 2026.** Released: 0.6.1-beta (the web pages; the firmware is 0.6-beta's). It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
