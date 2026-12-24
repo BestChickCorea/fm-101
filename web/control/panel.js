@@ -22,12 +22,7 @@ const T = EMU ? {
   connect: 'Connect', off: 'Not connected.', start: 'Connect, then move something: the FM-1 says here what is happening to the sound.', wait: 'Looking for the FM-1…', on: 'Connected',
   where: 'on the FM-1', saved: 'Saved. You can switch off.', kept: 'Kept. The FM-1 writes it once the sound stops, and says SAVED: don’t switch off before that.' };
 const TEACH = teacher(Uint8Array.from(atob(/*TEACHER*/''), c => c.charCodeAt(0)), SNAP.controls);
-/* the settings have no words on the FM-1 */
-const SETTING = {
-  theme: 'The colors of the FM-1’s screen. Two themes are high contrast.', key_velocity: 'The keys only estimate how hard you press. EVEN smooths that out, FULL RANGE leaves it, FIXED ignores it.',
-  midi_channel: 'The channel it listens to from a MIDI keyboard.', tune: 'Tunes everything, in hundredths of a semitone.',
-  ear_comfort: 'Softens the harshest highs, for long sessions.', low_motion: 'Slows the moving pictures on the FM-1’s screen.' };
-const words_ = key => TEACH.words(key) || SETTING[key.replace('settings.', '')] || '';
+const words_ = key => TEACH.words(key);
 /* where a control is: its knob, for beside its name; and the whole way to it */
 const knobOf = key => { const p = SNAP.places[key]; return !p ? '' : typeof p.knob === 'string' ? p.knob : p.line ? `LINE ${p.line}` : `${p.sel ? 'SEL + ' : ''}KNOB ${p.knob}`; };
 const wayTo = key => { const p = SNAP.places[key]; return !p ? '' : typeof p.knob === 'string' ? `On the FM-1: the ${p.knob} ${p.button ? 'button' : 'knob'}` : `On the FM-1: press ${p.button}${p.presses > 1 ? ` until ${p.page} shows` : ''}, ${p.op ? `PRESETS to operator ${p.op}, ` : p.line ? `SELECT to line ${p.line}, ` : ''}${p.sel ? 'hold SEL and ' : ''}turn KNOB ${p.knob}`; };

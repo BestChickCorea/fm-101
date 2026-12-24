@@ -24,6 +24,7 @@ the sound as you turn it, and the screen jumps to a live picture of what you are
 * **Both cores** share the voices and the reverb
 * **Saving never clicks:** sounds are kept at once and written when it is silent. Wait for SAVED before you switch off
 * **Velocity** from the FM-1's own keys is an estimate, evened out by default. A MIDI keyboard gives finer control
+* **Zoom:** hold GLO for large print, one thing at a time
 * Six color themes, two of them high contrast, and a screen reader's text
 
 ## Try it

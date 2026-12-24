@@ -313,10 +313,14 @@ static int hub_press(uint32_t b, int sh)         /* 1: taken */
 }
 
 /* ---- the screen ---- */
-static void draw_hub(void)               /* the menu: a full page, drawn in bands as the settings are */
+static const char *hub_about(uint32_t item)
 {
     static const char *const WHAT[FM_EAR_TIERS] = {"By ear: one change from a simple sound.", "By ear: two or three changes, from one part of the synth.",
                                                    "By ear: a factory sound from one plain sine."};
+    return item < FM_CHAPTERS ? fm_chapter(item)->about : WHAT[item - FM_CHAPTERS];
+}
+static void draw_hub(void)               /* the menu: a full page, drawn in bands as the settings are */
+{
     const uint32_t rows = 7u, top = hub.item < 3u ? 0u : hub.item > HUB_ITEMS - 4u ? HUB_ITEMS - rows : hub.item - 3u;
     uint32_t i, k, n;
     char t[20];
@@ -343,7 +347,7 @@ static void draw_hub(void)               /* the menu: a full page, drawn in band
     }
     cv_rect(235, 2, 2, 152, C_LINE);
     cv_rect(235, 2 + (int32_t)(top * 152u / HUB_ITEMS), 2, (int32_t)(rows * 152u / HUB_ITEMS), C_GRAY);
-    wrap(8, 162, 224, &FONT_T, 12, 2, hub.item < FM_CHAPTERS ? fm_chapter(hub.item)->about : WHAT[hub.item - FM_CHAPTERS], C_WHITE);
+    wrap(8, 162, 224, &FONT_T, 12, 2, hub_about(hub.item), C_WHITE);
     cv_text(8, 190, &FONT_T, "SELECT PICK   OCT+ START   HOME LEAVE", C_GRAY);
 }
 static void draw_cover(void)             /* over the pictures while the target plays */

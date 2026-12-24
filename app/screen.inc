@@ -481,17 +481,16 @@ static void draw_save(void)
     wrap(8, 104, 224, &FONT_T, 12, 3, "SELECT: which place. KNOB 1: which letter. KNOB 2: change it. SAVE again keeps it, HOME leaves.", C_GRAY);
     wrap(8, 150, 224, &FONT_T, 12, 3, "It plays from memory at once. The permanent copy is written when the sound stops, so it never clicks.", C_GRAY);
 }
-static const char *const GLO_HELP[G_N] = {"The screen's colours.", "EVEN smooths the FM-1's rough sense of touch. FULL RANGE is as it comes. FIXED: all alike.", "Which channel is heard and sent.",
-                                          "Match other instruments.", "For long sessions: a softer top, a little quieter.", "The pictures move four times a second."};
+_Static_assert(sizeof GLO_HELP / sizeof GLO_HELP[0] == G_N, "words for each setting");
 static void draw_glo(void)
 {
     uint32_t i;
     char t[24];
     cv_text(8, 2, &FONT_T, "SETTINGS   SELECT: WHICH   KNOB 1: CHANGE", C_AMB);
     for (i = 0; i < G_N; i++) {
-        const int32_t y = 20 + (int32_t)i * 22;
+        const int32_t lh = 142 / G_N, y = 17 + (int32_t)i * lh;
         if (i == ui.glo)
-            cv_rect(4, y - 3, 232, 20, C_LINE);
+            cv_rect(4, y - 1, 232, lh, C_LINE);
         glo_text(i, t);
         cv_text(10, y, &FONT_S, G_NAME[i], i == ui.glo ? C_WHITE : C_GRAY);
         cv_text(230 - text_w(&FONT_S, t), y, &FONT_S, t, i == ui.glo ? C_HI : C_GRAY);
@@ -512,7 +511,10 @@ static void draw(uint32_t now)
     char t[FM_COACH_MAX + 1u];
     uint32_t i;
     cv_begin(240, 30, C_BLACK);
-    if (now < ui.msg_until) {
+    if (now < ui.msg_until && set.zoom) {
+        z_line(6, 0, 204, 1, ui.msg[0], C_WHITE, 0);
+        z_line(6, 15, 204, 1, ui.msg[1], C_HI, 0);
+    } else if (now < ui.msg_until) {
         cv_text(6, 2, &FONT_T, ui.msg[0], C_WHITE);
         cv_text(6, 15, &FONT_T, ui.msg[1], C_HI);
     } else {
@@ -542,6 +544,10 @@ static void draw(uint32_t now)
         }
     }
     cv_blit(0, 0);
+    if (set.zoom) {
+        z_draw(now);
+        return;
+    }
     if (hub.mode == HUB_MENU || ui.saving || ui.page == PG_GLO) {   /* a full page: three bands of 70, the canvas is smaller than the screen */
         for (i = 0; i < 3u; i++) {
             cv_begin(240, 70, C_BLACK);

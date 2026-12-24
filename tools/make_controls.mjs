@@ -61,7 +61,7 @@ await press('SEQ'); await page('SEQ', 1);
 const gen = fm.control('rhythm.generator'); await fm.set([[gen, 0]]);
 for (let n = 1; n <= 4; n++) { const was = (await fm.read())[gen.i]; await press('ARP'); if ((await fm.read())[gen.i] !== was) note(gen.key, { button: 'ARP', knob: 'ARP' }); await page('ARP', n); }
 await press('HOME'); await press('GLO'); link.ex.web_enc(SELECT, -9); link.run(60);
-for (let line = 1; line <= 6; line++) { note(await what(K1), { page: 'Settings', button: 'GLO', presses: 1, line, knob: 1 }); link.ex.web_enc(SELECT, 1); link.run(60); }
+for (let line = 1; line <= fm.controls.filter(c => c.scope === 1).length; line++) { note(await what(K1), { page: 'Settings', button: 'GLO', presses: 1, line, knob: 1 }); link.ex.web_enc(SELECT, 1); link.run(60); }
 for (const c of fm.controls) if (places[c.key]) places[c.key].name = nice(c);
 const lost = fm.controls.filter(c => !places[c.key]).map(c => c.key);
 if (lost.length) { console.error(`no knob on the FM-1 moves ${lost.join(', ')}`); process.exit(1); }
