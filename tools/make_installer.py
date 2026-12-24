@@ -157,7 +157,8 @@ def controls_module():
     """web/control as one module, with its controls.json inside: for the installer's Controls tab and the emulator's page"""
     ctl = ROOT / "web" / "control"
     js = "\n".join(ms.strip_module(p.read_text(encoding="utf-8"))
-                   for p in (BASE / "web" / "fm1ports.js", ctl / "fm.js", ctl / "panel.js"))
+                   for p in (BASE / "web" / "fm1ports.js", ctl / "fm.js", ctl / "teacher.js", ctl / "panel.js"))
+    js = one(js, "web/control/panel.js", "/*TEACHER*/''", json.dumps(base64.b64encode((ctl / "teacher.wasm").read_bytes()).decode()))
     snap = json.loads((ctl / "controls.json").read_text(encoding="utf-8"))
     # as the firmware says it (a release's in capitals: base/tools/build.py)
     snap["version"] = os.environ.get("FM_VERSION", "").upper() or re.search(

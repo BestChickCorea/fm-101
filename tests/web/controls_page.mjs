@@ -97,6 +97,14 @@ check(!(await small()).length, `everything to press is at least 44 px (${await s
 await button('One screen'); await box('Operator 1');
 check(!(await small()).length, `on one screen too (${await small()})`);
 
+/* ---- every control says where it is on the FM-1, and what it is doing ---- */
+const SNAP = JSON.parse(readFileSync(new URL('../../web/control/controls.json', import.meta.url), 'utf8'));
+await button('All controls'); await sleep(400);
+const told = await p.$$eval('.fmc-all [data-key]', e => e.map(x => [x.dataset.key, x.querySelector('.fmc-at').textContent, x.querySelector('.fmc-ex').textContent]));
+const mute = told.filter(([k, at, ex]) => !(typeof SNAP.places[k].knob === 'string' ? at === SNAP.places[k].knob : /\d$/.test(at) && !!SNAP.places[k].sel === /^SEL/.test(at)) || ex.length < 6).map(x => x[0]);
+check(told.length === SPEC.length && !mute.length, `all of them say where they are on the FM-1 and what they are doing now${mute.length ? ` (not ${mute})` : ''}`);
+await button('One screen');
+
 /* ---- dragging: the right values, one step to undo, and the live teacher ---- */
 for (let n = 0; n < 40 && await enabled('Undo'); n++) { await button('Undo'); await sleep(150); }
 await settle();
@@ -107,6 +115,7 @@ const ratio0 = await inFM1('op2.ratio');
 await drag(`${row('op2.ratio')} input`, -160);
 const moves = sent.flat().filter(([i]) => i === SPEC.find(c => c.key === 'op2.ratio').i).map(x => x[1]), now = await inFM1('op2.ratio');
 check(moves.length > 1 && moves.at(-1) === now && now < ratio0 && moves.every((v, i) => !i || v < moves[i - 1]) && sent.flat().every(([i]) => SPEC[i].key === 'op2.ratio'), `a drag sends that control's values and no other (${ratio0} to ${moves.join(', ')})`);
+check(await p.$eval(`${row('op2.ratio')} .fmc-ex`, e => e.textContent) === await text('.fmc-says span'), 'under it are the very words the FM-1 says');
 check(new RegExp(`RATIO ${(await reads('op2.ratio')).replace('.', '\\.')}`).test(await text('.fmc-says b')) && (await text('.fmc-says span')).length > 25, `the live teacher speaks beside it ("${await text('.fmc-says span')}")`);
 check(/EDITED/.test(await text('.fmc-where')), 'the page says the sound is edited');
 check(await enabled('Undo'), 'Undo is there after a change');
@@ -197,6 +206,14 @@ check(/aren’t saved/.test(asked.at(-1)) && /U07/.test(await p.$eval('#fmc-slot
 yes = true; await p.select('#fmc-slot', '6'); await sleep(1500); await box('Operator 2');
 check(/F07 TUBE BELL/.test(await p.$eval('#fmc-slot', s => s.selectedOptions[0].textContent)) && await reads('op2.ratio') === 'x3.50' && !/EDITED/.test(await text('.fmc-where')) && !await enabled('Undo'), 'a sound chosen on the page loads, with nothing to undo');
 
+/* ---- one screen, whatever the sound and however long the words ---- */
+let most = 0, worst = '';
+for (let i = 0; i < SNAP.factory; i++) {
+  await p.select('#fmc-slot', String(i)); await sleep(900);
+  for (const n of [1, 2, 3]) { await box(`Operator ${n}`); const h = await height(); if (h > most) { most = h; worst = `${SNAP.names[i]}, operator ${n}`; } }
+}
+check(most <= 800, `every factory sound fits one screen (at most ${most} px: ${worst})`);
+
 /* ---- the rhythm generator ---- */
 await box('Rhythm'); await button('Play'); await sleep(1300);
 check(await enabled('Stop') && /Playing, 110 BPM/.test(await p.$eval('.fmc-box', e => e.textContent)), 'Play starts the rhythm generator, the button turns to Stop, and the map says so');
@@ -220,6 +237,7 @@ await p.setViewport({ width: 390, height: 750 }); await box('Operator 1'); await
 const tops = await p.evaluate(() => ['.fmc-main', '.fmc-map', '.fmc-editor'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top)));
 check(await wide() && tops[2] < 700 && !(await small()).length, `at 390 x 750 the main controls, the map and the start of the editor are on the first screen, all 44 px (${tops}; ${await small()})`);
 await shot('one-phone');
+await p.$eval('.fmc-env', e => e.scrollIntoView({ block: 'center' })); await sleep(200);
 await drag('.env-point:nth-of-type(1) .env-hit', 40, 0, .5);
 check(await inFM1('op1.attack') > 30, `the envelope works at this size too (attack ${await reads('op1.attack')})`);
 await button('Undo'); await settle(); await p.evaluate(() => scrollTo(0, 0));

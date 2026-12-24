@@ -29,7 +29,7 @@ def main():
         if version not in page:
             raise SystemExit(f"{src / name} is not version {version}")
         for other, there in PAGES.items():
-            page = page.replace(f'href="{other}"', f'href="../{there}/"')
+            page = re.sub(f'href="{re.escape(other)}(#[^"]*)?"', lambda m: f'href="../{there}/{m[1] or ""}"', page)
         page = page.replace('href="FM-101.mcpb"', 'href="../claude/FM-101.mcpb"')
         left = re.findall(r'href="(FM[ -]101[^"]*)"', page)
         if left:

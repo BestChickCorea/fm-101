@@ -77,49 +77,42 @@ h1 { font-size: 26px; letter-spacing: -.02em; margin: 0; }
 kbd { font: 12px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; color: var(--ink); }
 footer { margin-top: 28px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
 /*CONTROLS_CSS*/
-/* ---- the emulator and its controls together: the FM-1 and the map on the left, what they change on the right ---- */
-.tools button.main { background: var(--accent); border-color: var(--accent); color: var(--on); font-weight: 600; }
-.tools button.main[aria-expanded="true"] { background: none; color: var(--accent); }
-#fmc { --bg: var(--page); --fg: var(--ink); --bad: #c03a2b; }
+/* ---- the emulator, and under it every control it has ---- */
+main { max-width: 1440px; padding: 18px 20px 40px; }
+header.top, #stage, .said, .msg, .guide, footer, .ctl-head { max-width: 1000px; margin-left: auto; margin-right: auto; }
+.ctl-head { margin-top: 18px; scroll-margin-top: 8px; }
+.ctl-head h2 { font-size: 20px; margin: 0; }
+.ctl-head p { color: var(--dim); margin: 2px 0 6px; }
+.tools a { font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on); font-weight: 600; text-decoration: none; }
+#fmc { --bg: var(--page); --fg: var(--ink); --bad: #c03a2b; padding: 0; max-width: none; }
 #fmc button { border: 1px solid var(--accent); background: var(--accent); color: var(--on); }
 #both { min-width: 0; }
-body.with main { max-width: 1500px; padding: 8px 20px; }
-body.with .guide, body.with footer, body.with .sub, body.with .msg:empty { display: none; }
-body.with .said { position: absolute; top: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-body.with header.top { margin: 0; align-items: center; }
-body.with h1 { font-size: 20px; }
-body.with #both { display: grid; column-gap: 24px; grid-template-columns: max(540px, min(52%, calc((100vh - 372px) * 1.639))) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto; grid-template-areas: "bar bar" "fm1 main" "fm1 edit" "map edit"; }
-body.with #stage { grid-area: fm1; margin: 4px 0 14px; }
-body.with :is(#fmc, .fmc-one, .fmc-work) { display: contents; }
-body.with .fmc-bar { grid-area: bar; }
-body.with .fmc-main { grid-area: main; grid-template-columns: repeat(4, 1fr); gap: 2px 18px; border-top: 0; padding: 0 0 6px; margin: 0 0 12px; }
-body.with .fmc-main > :first-child { grid-column: 1 / -1; }
-body.with .fmc-editor { grid-area: edit; min-height: 0; padding: 10px 16px; }
-body.with .fmc-map { grid-area: map; min-height: 0; gap: 28px; padding: 6px 0 2px; }
-body.with #fmc .fmc-box { min-height: 58px; padding: 4px; gap: 0; }
-body.with .fmc-box .m { display: none; }
-body.with .fmc-box .ed { top: -16px; }
-body.with #screen { image-rendering: auto; }              /* (smaller than its 240 dots) */
-body.with .fmc-fields { gap: 6px 22px; }
-body.with .fmc-env, body.with .fmc-envw { min-width: 0; }
+@media (max-width: 1100px) { #sideBtn { display: none; } }
+/* side by side: all of it on one screen. The FM-1 and the map on the left, what they change on the right */
+body.side main { padding: 8px 20px; }
+body.side :is(.guide, footer, .sub, .msg, .ctl-head, .tools a) { display: none; }
+body.side .said { position: absolute; top: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.side header.top { max-width: none; margin: 0; align-items: center; }
+body.side h1 { font-size: 20px; }
+body.side #both { display: grid; column-gap: 24px; grid-template-columns: max(540px, min(52%, calc((100vh - 372px) * 1.639))) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr auto; grid-template-areas: "bar bar" "fm1 main" "fm1 says" "fm1 edit" "map edit"; }
+body.side #stage { grid-area: fm1; margin: 4px 0 14px; max-width: none; }
+body.side :is(#controls, #fmc, .fmc-one, .fmc-work, .fmc-left) { display: contents; }
+body.side .fmc-bar { grid-area: bar; }
+body.side .fmc-main { grid-area: main; grid-template-columns: repeat(4, 1fr); gap: 2px 18px; border-top: 0; padding: 0 0 4px; margin: 0 0 8px; }
+body.side .fmc-main > :first-child { grid-column: 1 / -1; }
+body.side .fmc-says { grid-area: says; }
+body.side .fmc-editor { grid-area: edit; min-height: 0; padding: 8px 16px; }
+body.side .fmc-map { grid-area: map; min-height: 0; gap: 28px; padding: 6px 0 2px; }
+body.side #fmc .fmc-box { min-height: 58px; padding: 4px; gap: 0; }
+body.side :is(.fmc-box .m, .fmc-box .k, .fmc-main .fmc-at, .fmc-way) { display: none; }
+body.side #fmc :is(.fmc-main, .fmc-fields) .fmc-ex { display: none; }       /* (the words beside the editor follow what moves) */
+body.side .fmc-box .ed { top: -16px; }
+body.side #screen { image-rendering: auto; }              /* (smaller than its 240 dots) */
 /* every control: the FM-1 stays where it is, they scroll past it */
-body.with.every #both { grid-template-rows: auto auto 1fr; grid-template-areas: "bar bar" "fm1 says" "fm1 every"; }
-body.with.every #stage { position: sticky; top: 72px; align-self: start; }
-body.with.every .fmc-says { grid-area: says; }
-body.with.every .fmc-all { grid-area: every; columns: 280px; padding-bottom: 30px; }
-@media (max-width: 1100px) {
-  body.with #both, body.with.every #both { display: flex; flex-direction: column; }
-  body.with #stage, body.with.every #stage { position: relative; top: 0; align-self: center; max-width: 1000px; }
-  body.with #both > #stage { order: -1; }
-  body.with .fmc-map { margin-bottom: 14px; }
-}
-@media (max-width: 560px) {
-  body.with main { padding: 8px 12px; }
-  body.with .fmc-main { grid-template-columns: 1fr 1fr; }
-  body.with .tools button:not(.main) { display: none; }
-  body.with .fmc-map { gap: 18px; }
-}
+body.side.every #both { grid-template-rows: auto auto 1fr; grid-template-areas: "bar bar" "fm1 says" "fm1 every"; }
+body.side.every #stage { position: sticky; top: 72px; align-self: start; }
+body.side.every .fmc-all { grid-area: every; columns: 280px; padding-bottom: 30px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
@@ -131,7 +124,8 @@ body.with.every .fmc-all { grid-area: every; columns: 280px; padding-bottom: 30p
       <p class="sub">The FM 101 firmware in your browser: the same C that runs on the M-VAVE FM-1 draws the screen, lights the buttons and keys, and makes the sound. <span id="build"></span> <a href="FM 101 Guide.html">Read the guide</a>.</p>
     </div>
     <div class="tools">
-      <button type="button" id="ctlBtn" class="main" aria-expanded="false" aria-controls="fmc">Show controls</button>
+      <a href="#controls">Controls ↓</a>
+      <button type="button" id="sideBtn" aria-pressed="false" title="The emulator and its controls together on one screen">Side by side</button>
       <button type="button" id="midiBtn">Connect MIDI keyboard</button>
       <button type="button" id="speakBtn" aria-pressed="false" title="Read the screen aloud with the browser's voice">Speak the screen</button>
       <button type="button" id="saveBtn">Back up</button>
@@ -142,16 +136,20 @@ body.with.every .fmc-all { grid-area: every; columns: 280px; padding-bottom: 30p
   </header>
   <div id="both">
   <div id="stage"><div id="dev" role="application" aria-label="FM 101 on the FM-1"></div></div>
-  <div id="fmc" role="group" aria-label="Controls" hidden></div>
-  </div>
   <p class="said" id="said" aria-live="polite"><span>The screen says:</span> <b id="saidText">(turn it on)</b></p>
   <p class="msg" id="msg" role="status"></p>
+  <section id="controls" aria-labelledby="ctl-h">
+  <div class="ctl-head"><h2 id="ctl-h">Controls</h2>
+  <p>Every control of the FM-1 above: where it is, and what it is doing to the sound now. Change it here or there: each follows the other. Nothing is kept until you save.</p></div>
+  <div id="fmc"></div>
+  </section>
+  </div>
   <div class="guide">
     <section>
       <h2>Playing</h2>
       <ul>
         <li>Click the screen to turn it on (the browser needs a click before it makes sound).</li>
-        <li><b>Show controls</b> puts every control beside the FM-1, with a map of the sound. Turn a knob here and it moves there; move it there and the screen here jumps to it.</li>
+        <li><a href="#controls">Controls</a>, under the FM-1, has every control with a map of the sound. Turn a knob here and it moves there; move it there and the screen here jumps to it. <b>Side by side</b> puts both on one screen.</li>
         <li><b>SELECT</b> chooses the sound: F01–F24 are the factory's, U01–U64 yours. Hold SEL and turn SELECT to jump between the two.</li>
         <li><b>OCT−</b> / <b>OCT+</b> shift the keys; both together go back to 0. <b>MASTER</b> is the volume.</li>
       </ul>
@@ -398,12 +396,14 @@ class Fm1Node extends AudioWorkletProcessor {
 }
 registerProcessor('fm101', Fm1Node);`;
 
-/* the controls beside the emulator (web/control/panel.js, as on the installer's page): it sets hear, alive and toggle */
-const EMU = window.fm101Emu = {
-  power: () => power(), send: b => send({ type: 'sx', b: Array.from(b) }), hear: null, alive: null, toggle: null,
-  shown(on) { document.body.classList.toggle('with', on); $('ctlBtn').setAttribute('aria-expanded', on); $('ctlBtn').textContent = on ? 'Hide controls' : 'Show controls'; fit(); },
-};
-$('ctlBtn').addEventListener('click', () => EMU.toggle && EMU.toggle());
+/* the controls under the emulator (web/control/panel.js, as on the installer's page): it sets hear and alive */
+const EMU = window.fm101Emu = { power: () => power(), send: b => send({ type: 'sx', b: Array.from(b) }), hear: null, alive: null };
+/* side by side, where there is room */
+const wide = matchMedia('(min-width: 1101px)');
+let side = store.get(KEYPFX + 'side') === '1';
+function sides() { document.body.classList.toggle('side', side && wide.matches); $('sideBtn').setAttribute('aria-pressed', side); fit(); }
+$('sideBtn').addEventListener('click', () => { side = !side; store.set(KEYPFX + 'side', side ? '1' : '0'); sides(); scrollTo(0, 0); });
+wide.addEventListener('change', sides); sides();
 let ctx = null, post = null, booting = false;
 const queue = [];
 function send(m) { if (post) post(m); else if (m.type !== 'master') queue.push(m); }
