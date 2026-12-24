@@ -118,7 +118,7 @@ body.fmc-on .tabs button { min-height: 44px; }
 .fmc-role.heard { color: var(--fg); font-weight: 700; }
 .fmc-grid { display: grid; gap: 10px; padding-top: 10px; }
 .fmc-all .fmc-opts label { padding: 2px 5px; font-size: 12px; white-space: normal; line-height: 1.15; }
-#fmc.all > .fmc-says { position: sticky; top: 66px; z-index: 2; background: var(--bg); padding: 4px 0 6px 12px; }
+#fmc.all > .fmc-says { position: sticky; top: 66px; z-index: 2; background: var(--bg); box-shadow: 0 -12px 0 var(--bg); padding: 4px 0 6px 12px; }
 
 .fmc-dialog { border: 1px solid var(--dim); border-radius: 14px; background: var(--bg); color: var(--fg); padding: 20px; width: min(360px, calc(100vw - 32px)); }
 .fmc-dialog::backdrop { background: rgb(0 0 0 / .5); }
