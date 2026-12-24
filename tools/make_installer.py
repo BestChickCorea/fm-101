@@ -11,7 +11,7 @@ No terminal, no web site, no internet. Like the emulator and the guide, it opens
                                         m-bootloader inside it (base64) and its scripts inlined; fm1-base's backup page
                                         (base/web/backup/index.html) inside it as the "Back up first" section, its
                                         element ids prefixed bk-, its script in a scope of its own, styled as the
-                                        installer
+                                        installer. And its Controls tab (web/control): every control live over USB
 
 The installer page asks for its packages with fetch(); a page opened from disk may not fetch files, so a small script
 at the top answers those requests from inside the page. Everything else is fm1-base's page as it is: it checks the
@@ -150,6 +150,24 @@ def with_backup(html, bak):
     return one(html, "web/installer.html", "</body>", "<script>\n(() => {\n" + js + "\n})();\n</script>" + close + "</body>")
 
 
+def with_controls(html):
+    """the Controls tab (web/control): every control live over USB, its scripts one module of their own"""
+    ctl = ROOT / "web" / "control"
+    js = "\n".join(ms.strip_module(p.read_text(encoding="utf-8"))
+                   for p in (BASE / "web" / "fm1ports.js", ctl / "fm.js", ctl / "panel.js"))
+    snap = json.loads((ctl / "controls.json").read_text(encoding="utf-8"))
+    snap["version"] = re.search(r'#define APP_VERSION "([^"]+)"', (APP / "app.h").read_text()).group(1)
+    js = one(js, "web/control/panel.js", "/*SNAP*/null", json.dumps(snap, separators=(",", ":")).replace("<", "\\u003c"))
+    html = one(html, "installer", "</style>\n</head>", (ctl / "panel.css").read_text(encoding="utf-8") + "</style>\n</head>")
+    html = one(html, "installer", "<body>\n", '<body>\n<div class="tabs" role="tablist" aria-label="This page">'
+               '<button type="button" role="tab" id="tab-install" aria-selected="true">Install</button>'
+               '<button type="button" role="tab" id="tab-controls" aria-selected="false" aria-controls="fmc">Controls</button>'
+               '</div>\n')
+    return one(html, "installer", "</body>",
+               '<div id="fmc" role="tabpanel" aria-labelledby="tab-controls" hidden></div>\n<script type="module">\n'
+               + js + "\n</script>\n</body>")
+
+
 def main():
     pkg = Path(sys.argv[1]) if len(sys.argv) > 1 else APP / "build" / "fm-101.fwsc"
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "site"
@@ -216,6 +234,7 @@ def main():
             raise SystemExit("web/installer.html: its colours changed (tools/make_installer.py)")
         html = html.replace(old, new)
 
+    html = with_controls(html)
     out.mkdir(parents=True, exist_ok=True)
     (out / INSTALLER).write_text(html, encoding="utf-8")
     if (out / OLD_BACKUP).exists():

@@ -345,11 +345,89 @@ async function checkLessons({ chapters } = {}, say) {
   }
   return { bad, text: `${want.length} lesson${want.length > 1 ? 's' : ''} opened from the Learning Hub's menu, ${steps} steps walked, ${good} of them finished exactly as they ask${trainer ? `, and a round of each of the Ear Trainer's ${trainer} levels opened` : ''}. The steps now count as done, as they do for a learner. ${last}` };
 }
+/* the Ear Trainer, played as a learner would. At each level, a round lost: three checks of the sound it began with, each a
+ * miss with a hint, then the answer. At the last level, rounds until one is won: the target there is a factory sound, so
+ * each is tried in turn, by its values. The answer must stay hidden until a round is over. */
+async function checkEarTrainer(_, say) {
+  const back = await keepSound(), bad = [], sounds = [], base = PLAN.length;
+  let last = '', rounds = 0, won = '', hints = 0;
+  const stars = async () => +(/STARS: (\d+)/.exec(await fm.screen())?.[1] ?? NaN);
+  const hidden = async name => { if (/\(TARGET|It was/.test(await fm.screen())) bad.push(`${name}: the screen gives the answer away before the round is over`); };
+  const dealt = async (name, how) => {
+    const st = await fm.state();
+    if (st.hub !== HUB.trainer || st.tries || st.done || !st.phrase) { bad.push(`${name}: ${how} did not deal a new round and play it`); return false; }
+    rounds++; await hidden(name);
+    return true;
+  };
+  try {
+    for (let i = 1; i < fm.factory; i++) { await fm.load(i); await wait(60); await fm.read(); sounds.push([fm.names_[i], patchControls().map(c => fm.get(c))]); }
+    await press('HOME');
+    await press('HOME', { held: 'SEL' });
+    if ((await fm.state()).hub !== HUB.menu) { bad.push('SEL + HOME did not open the Learning Hub'); return { bad, text: 'Stopped there.' }; }
+    for (let k = 0; k < TIERS.length; k++) {
+      const name = `Ear Trainer, ${TIERS[k]}`, lost = await toLesson(base + k);
+      say?.(k, TIERS.length + 1, name);
+      if (lost) { bad.push(`${name}: ${lost}`); continue; }
+      const had = await stars();
+      await press('OCT+');
+      if (!await dealt(name, 'OCT+')) continue;
+      if (!k && !await until(x => !x.phrase, 8000)) bad.push(`${name}: the target and then yours never finished playing`);
+      if (!(await fm.state()).phrase) { await press('PLAY'); if (!(await fm.state()).phrase) bad.push(`${name}: PLAY did not play the target`); }
+      await sound([60], 150);
+      if ((await fm.state()).phrase) bad.push(`${name}: a note did not stop the target`);
+      for (let t = 1; t <= 3; t++) {
+        await press('OCT+');
+        const st = await fm.state();
+        if (st.tries !== t) { bad.push(`${name}: check ${t} counted as ${st.tries}`); break; }
+        if (st.score >= 85) bad.push(`${name}: the sound it began with scored ${st.score}%, so the round was over before it began`);
+        if (st.done !== (t === 3)) bad.push(`${name}: after ${t} misses the round is ${st.done ? 'over' : 'not over'}`);
+        const text = await fm.screen();
+        if (t < 3) { await hidden(name); if (!/One thing is different|Two or three things differ|A whole factory sound|They sound the same/.test(text)) hints++; else bad.push(`${name}: miss ${t} gave no hint`); }
+        else {
+          if (!/It was /.test(text)) bad.push(`${name}: after three misses the screen doesn't say what it was`);
+          if (!/\(TARGET /.test(text)) bad.push(`${name}: after three misses no knob shows its target`);
+        }
+      }
+      await press('OCT+');
+      await dealt(name, 'OCT+ after a round');
+      await fm.turn('K1', 5); await wait(60);
+      if (!(await fm.state()).edited) bad.push(`${name}: KNOB 1 changed nothing`);
+      await press('SAVE', { held: 'SEL' });
+      if ((await fm.state()).edited) bad.push(`${name}: SEL + SAVE did not start the round again`);
+      await press('OCT-');
+      await dealt(name, 'OCT-');
+      if (k === TIERS.length - 1) {
+        /* three guesses a round. The factory sounds are in the FM-1's own order, so a different three each time */
+        for (let n = 0; n < 60 && !won; n++) {
+          for (let t = 0; t < 3 && !won; t++) {
+            const [guess, vals] = sounds[(n * 3 + t) % sounds.length], pc = patchControls();
+            await fm.set(pc.map((c, i) => [c, vals[i]]));
+            await press('OCT+');
+            const st = await fm.state();
+            if (st.score >= 85) {
+              won = guess;
+              if (!st.done || !(await fm.screen()).includes(guess)) bad.push(`${name}: ${guess} scored ${st.score}% but the round didn't end by naming it`);
+            }
+          }
+          if (!won) { await press('OCT+'); if (!await dealt(name, 'OCT+ after a round')) break; }
+        }
+        if (!won) bad.push(`${name}: no round could be won with the factory sounds' own values`);
+      }
+      for (let h = 0; h < 3 && (await fm.state()).hub === HUB.trainer; h++) await press('HOME');
+      const now = (await fm.state()).item === base + k ? await stars() : NaN, due = had + (k === TIERS.length - 1 && won ? 1 : 0);
+      if (now !== due) bad.push(`${name}: the menu shows ${now} stars, expected ${due}`);
+    }
+  } finally {
+    for (let k = 0; k < 4 && (await fm.state()).hub; k++) await press('HOME');
+    last = await back();
+  }
+  return { bad, text: `${rounds} rounds dealt over the Ear Trainer's ${TIERS.length} levels. At each, one was lost on purpose, with ${hints} hints in all and the answer after three misses${won ? `, and at the last level one was won with ${won}'s values, for one star` : ''}. ${last}` };
+}
 const report = f => async (args, say) => { const r = await f(args, say); return `${r.text}\n${verdict(r.bad)}`; };
 async function checkEverything(_, say) {
   const out = [];
   let n = 0;
-  for (const [title, f] of [['Pages', checkPages], ['Controls', checkControls], ['Patches', checkPatches], ['Lessons', checkLessons]]) {
+  for (const [title, f] of [['Pages', checkPages], ['Controls', checkControls], ['Patches', checkPatches], ['Lessons', checkLessons], ['Ear Trainer', checkEarTrainer]]) {
     try { const r = await f({}, (i, of, what) => say?.(i, of, `${title}: ${what}`)); n += r.bad.length; out.push(`## ${title}\n${r.text}\n${r.bad.length ? verdict(r.bad) : 'All good.'}`); }
     catch (e) { n++; out.push(`## ${title}\nIt could not finish: ${e.message}`); }
   }
@@ -470,7 +548,8 @@ const TOOLS = [
     props: { seconds: { type: 'number', minimum: 0.2, maximum: 4 } }, run: report(checkPatches) },
   { name: 'check_lessons', title: 'Check that every lesson can be finished', description: `Walks the whole Learning Hub (or the lessons given) as a learner would and checks that every step opens, reads out, and is done by exactly what it asks for. ${SAVES} A few minutes on an FM-1.`,
     props: { chapters: { type: 'array', items: { type: 'integer', minimum: 1, maximum: PLAN.length } } }, run: report(checkLessons) },
-  { name: 'check_everything', title: 'Check that everything works', description: `Checks that every page, control, patch and lesson works, one after another. ${SAVES} Several minutes on an FM-1: if it is moved to the background, wait for its result rather than starting it again.`, props: {}, run: checkEverything },
+  { name: 'check_ear_trainer', title: 'Check that the Ear Trainer works', description: 'Plays the Ear Trainer as a learner would: at each level a round lost, with its hints and its answer, and at the last a round won. It loads patches and adds one star to the last level, so tell the person that first and get their yes. A few minutes on an FM-1.', props: {}, run: report(checkEarTrainer) },
+  { name: 'check_everything', title: 'Check that everything works', description: `Checks that every page, control, patch and lesson and the Ear Trainer work, one after another. ${SAVES} It also adds one Ear Trainer star. Several minutes on an FM-1: if it is moved to the background, wait for its result rather than starting it again.`, props: {}, run: checkEverything },
 ];
 const toolList = () => TOOLS.map(t => ({ name: t.name, title: t.title, description: t.description,
   inputSchema: { type: 'object', properties: t.props, ...(t.need ? { required: t.need } : {}), additionalProperties: false },
@@ -480,7 +559,7 @@ const toolList = () => TOOLS.map(t => ({ name: t.name, title: t.title, descripti
 const INSTRUCTIONS = `FM 101 is a three-operator FM synth with a course built in, on an M-VAVE FM-1 plugged in over USB. You are its assistant: you know this synth and its Learning Hub.
 Helping someone learn comes first. lesson_guide explains the lesson they are in, lesson_hint helps when a step is stuck, glossary explains words, and read_screen and describe_sound show what they have in front of them. Teach rather than do: let them turn the knobs, and set values for them only when they ask. You can't hear the FM-1, so say what to listen for, then ask what they hear and go on from their answer. Keep it to one idea at a time.
 You can work the FM-1 with them too: controls, buttons, knobs, notes and patches. Never save a patch unless they ask. Ask before loading over a sound that is EDITED.
-If they want to know that their FM-1 is working, check_everything checks that every page, control, patch and lesson works. It and check_lessons load patches and mark lesson steps as done, so say so before you run them. They can take minutes: if one is moved to the background, wait for its result rather than starting it again.`;
+If they want to know that their FM-1 is working, check_everything checks that every page, control, patch and lesson works. It and check_lessons load patches and mark lesson steps as done, and it and check_ear_trainer add a star, so say so before you run them. They can take minutes: if one is moved to the background, wait for its result rather than starting it again.`;
 const out = m => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
 let chain = Promise.resolve();
 async function call(id, { name, arguments: args = {}, _meta }) {

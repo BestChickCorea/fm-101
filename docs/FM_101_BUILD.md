@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 23 December 2026.** Current build: 0.4-dev. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 23 December 2026.** Current build: 0.4.1-dev. It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -9,7 +9,7 @@
 * **Compiler & Base:** the open LLVM toolchain (`pi32v2-llvm`) on `fm1-base` (`felucca-bsp`).
 * **Web Suite:** single-file offline pages, same sites and layouts as before, in FM 101's own colours:
   * **Installer:** Web MIDI flasher with backup and restore.
-  * **USB Control Page:** live controls for every parameter (from Hivegrind FM1's design). Not built yet, but its messages are (section 10).
+  * **USB Control Page:** live controls for every parameter (from Hivegrind FM1's design). It is the installer page's Controls tab (`web/control/`), and shows the live teacher's words.
   * **Browser Emulator:** the firmware's own C99, compiled to WebAssembly.
   * **How-To Guide:** screenshots taken by the simulator.
 
@@ -154,6 +154,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 * **A miss teaches.** It says how the target differs in what you hear ("The target is brighter: it has more harmonics than yours."), never the answer.
 * **The answer explains.** After a star or three tries, target values show in yellow on the knobs, envelopes and harmonics, with the live teacher's line for that value.
 * **It scores the sound, not the knob.** An index matched with Brightness counts, and so do operators that swapped places in a wiring where they sound the same. Silent settings, velocity and output level are ignored. A stray change costs points.
+* **At the last level the wiring and every part's pitch must be right,** or it stops at 80%. Without that, one wrong ratio hardly shows among 49 settings, and Glass EP passed for Warm Tines. Tested: no factory sound passes for another.
 * **85% earns a star.** Stars are saved in the settings, by the same wait-for-silence rule.
 * **Covered while the target plays:** pictures and scope, so the ears do the work.
 * **Tested:** 1,200 dealt rounds each begin under 70%, and following the hints always reaches the target. In the engine, every kind of round can be told apart from its starting sound.
@@ -175,7 +176,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 9 | Rhythm generator (ARP, PLAY) | |
 | 10 | Zoom, earcons, sonification | |
 | 11 | The controls over USB, and the assistant | Done. All its checks passed on an FM-1 with 0.4-dev (section 10) |
-| 12 | USB Control Page | The messages are done |
+| 12 | USB Control Page | Done, as the installer's Controls tab. Tested in Chrome, not yet on an FM-1 |
 | 13 | GitHub build and tests on every push | Done: 0.4-dev built and passed on GitHub |
 | 14 | Releases, web site | |
 

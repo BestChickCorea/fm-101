@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 // FM 101 from a computer: the messages (app/remote.inc). One copy, for everything that talks to it: the assistant
-// (tools/fm101-mcp) now, a web page later.
+// (tools/fm101-mcp), the installer page's Controls tab (panel.js) and tools/make_controls.mjs.
 //
 // A link is { send(bytes), onmessage }: send takes a whole SysEx, F0 .. F7; onmessage is set here and called with each
 // frame received.
 
 export const PROTO = 1;
 const HEAD = [0xF0, 0x7D, 0x46, 0x4D];
-const CMD = { hello: 1, describe: 2, dump: 3, set: 4, state: 5, act: 6, names: 7, text: 8, screen: 9 };
+const CMD = { hello: 1, describe: 2, dump: 3, set: 4, state: 5, act: 6, names: 7, text: 8, screen: 9, says: 10 };
 export const ACT = { load: 1, save: 2, note: 3, panic: 4, button: 5, turn: 6 };
 export const BUTTONS = ['FX', 'SEL', 'ENV', 'LFO', 'EDIT', 'GLO', 'HOME', 'SAVE', 'ARP', 'SEQ', 'PLAY', 'REC', 'OCT-', 'OCT+'];
 export const ENCODERS = ['SELECT', 'ALGORITHM', 'PRESETS', 'K1', 'K2', 'K3', 'K4'];
@@ -85,6 +85,8 @@ export class FM {
       unwritten: !!(f & 64), page: d[3], op: d[4] + 1, hub: d[5], item: d[6], chapter: d[7], step: d[8], tries: d[9], score: d[10], voices: d[11],
       cpu: d[12], octave: d[13] - 64, name: s[0], message: [s[1] || '', s[2] || ''].filter(Boolean).join(': ') };
   }
+  /* the live teacher: { control: 'RATIO x3.50' or '', text } */
+  async says() { const s = cstrs(await this.ask(CMD.says)); return { control: s[0], text: s[1] }; }
   async screen() { return str(await this.ask(CMD.screen)); }
   /* every slot's name: "F01 INIT SINE" .. "U64 ..." */
   async names() {

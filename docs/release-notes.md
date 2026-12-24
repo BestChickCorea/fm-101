@@ -1,7 +1,16 @@
 <!-- What changed, what was tried on a real FM-1 and with which build, and what was not. Update it before each release. -->
-# FM 101 0.4-dev
+# FM 101 0.4.1-dev
 
-### New
+### New in 0.4.1-dev
+
+* **Controls on the installer page.** A new tab with every control, live over USB, and the FM-1's own words about what you
+  change. Turn a knob on the FM-1 and the page follows.
+* **A wrong answer can no longer win in the Ear Trainer.** At its last level Glass EP passed for Warm Tines and the other way
+  round, and Marimba for Warm Tines, because one wrong ratio barely showed among 49 settings. The wiring and every part's
+  pitch must now be right.
+* **The assistant can check the Ear Trainer** too: a round lost at each level, with its hints and answer, and one won.
+
+### New in 0.4-dev
 
 * **An assistant.** `FM-101.mcpb` lets Claude, in the Claude desktop app, follow you through the Learning Hub: what the lesson
   is about, what to listen for, a hint when a step is stuck, and what the words of FM mean. It can work the FM-1 with you too,
@@ -10,8 +19,10 @@
 * **A MIDI keyboard counts as playing.** Lesson 1's first step counted only the FM-1's own keys, so with a MIDI keyboard it
   never finished. A note from a keyboard now also stops a playing phrase, moves the pictures and shows its velocity, as a key does.
 
-### Tested on a computer (0.4-dev)
+### Tested on a computer (0.4.1-dev)
 
+* The Ear Trainer played 60 times over by the assistant's check, and every factory sound scored against every other.
+* The Controls tab, in Chrome, against the firmware running in the emulator.
 * The engine, the coach, the lessons, the Ear Trainer, the panel, saving, and MIDI notes in lessons.
 * Through the assistant, on the firmware running in the emulator: 14 page button presses, 55 controls, 16 factory patches
   played and measured, and all 68 lesson steps done as a learner would. No problems.
@@ -32,6 +43,7 @@
 
 ### Not yet tested on an FM-1
 
+* 0.4.1-dev itself, its Controls tab, and the Ear Trainer beyond opening a round.
 * How the evened-out key velocity feels, and how the 16 patches sound beside each other.
 * The lessons with real hands: the check used the same buttons and knobs, pressed over USB.
 * A MIDI keyboard in a lesson.

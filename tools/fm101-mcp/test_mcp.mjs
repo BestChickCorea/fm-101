@@ -122,7 +122,8 @@ await tool('check_controls', {}, /^55 controls \(49 of the sound, 6 settings\)[^
 await tool('check_patches', { seconds: 0.3 }, /^16 factory patches[^]*F02 GLASS EP is back, with its unsaved changes[^]*Measured in the emulator[^]*\nNo problems\.$/);
 await tool('check_lessons', { chapters: [5, 15] }, /^2 lessons opened[^]*12 steps walked, 12 of them[^]*\nNo problems\.$/);
 await tool('check_lessons', { chapters: [0] }, /from 1 to 15/, { fails: true });
-await tool('check_everything', {}, /^## Pages[^]*## Controls[^]*## Patches[^]*## Lessons\n15 lessons[^]*68 steps walked, 68 of them[^]*3 levels[^]*\nNo problems\.$/, { _meta: { progressToken: 'x' } });
+await tool('check_ear_trainer', {}, /^\d+ rounds dealt[^]*6 hints[^]*one was won with F\d\d [^]*\nNo problems\.$/);
+await tool('check_everything', {}, /^## Pages[^]*## Controls[^]*## Patches[^]*## Lessons\n15 lessons[^]*68 steps walked, 68 of them[^]*3 levels[^]*## Ear Trainer\n\d+ rounds[^]*\nNo problems\.$/, { _meta: { progressToken: 'x' } });
 check(progress > 0, 'progress is told during a long check');
 await tool('list_parameters', { search: 'op2.level' }, /4\.86 now/);
 await tool('fm1_status', {}, /F02 GLASS EP, EDITED[^]*Page: Home[^]*Notes sounding: 0/);

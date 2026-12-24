@@ -32,6 +32,7 @@ jobs:
           sudo apt-get install -y -qq clang lld wasi-libc libclang-rt-18-dev-wasm32 python3-pil libfribidi0
           tools/setup_open_tc.sh >> "$GITHUB_ENV"
           base/tools/setup_toolchain.sh --only ac79-sdk
+          (cd tests/web && npm install --no-save --ignore-scripts --no-audit --no-fund --silent puppeteer-core@26.1.0)
       - name: Build
         run: |
           set -euo pipefail

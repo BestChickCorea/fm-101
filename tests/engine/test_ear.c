@@ -53,6 +53,14 @@ int main(void)
         q = r.target; q.reverb_mix = 100, q.reverb_size = 100; ok(fm_ear_score(&q, &r) < 100, "a stray change is not free", fm_ear_score(&q, &r));
         q = r.target; q.op[0].vel = 90; q.gain = 80; ok(fm_ear_score(&q, &r) == 100, "velocity and output level are", fm_ear_score(&q, &r));
     }
+    {   /* a factory sound is won with itself, never with another */
+        unsigned top = 0;
+        for (unsigned j = 1; j < FM_NFACTORY; j++) {
+            memset(&r, 0, sizeof r); fm_patch_init(&r.start); fm_patch_factory(j, &r.target); r.tier = 2, r.factory = (uint8_t)j, r.mask = (1ull << P_N) - 1u;
+            for (unsigned i = 0; i < FM_NFACTORY; i++) { patch_t q; fm_patch_factory(i, &q); if (i != j && fm_ear_score(&q, &r) > top) top = fm_ear_score(&q, &r); }
+        }
+        ok(top < FM_EAR_PASS, "no factory sound passes for another: the closest", top);
+    }
     printf(fails ? "ear: %d FAILED\n" : "ear: all passed\n", fails);
     return fails != 0;
 }

@@ -181,7 +181,14 @@ uint32_t fm_ear_score(const patch_t *me, const fm_round_t *r)
 {
     int32_t w;
     patch_t q;
-    return (uint32_t)(100.0f * (1.0f - best_order(me, r, &w, &q)) + 0.5f);
+    uint32_t id, s = (uint32_t)(100.0f * (1.0f - best_order(me, r, &w, &q)) + 0.5f);
+    /* what makes it that sound, and no other: the wiring, and the pitch of every part. In a whole sound they are a few
+     * among many, so one wrong would hardly show in the sum, though it is the first thing the ear hears */
+    if (s >= FM_EAR_PASS && r->tier == 2u)
+        for (id = 0; id < P_N; id++)
+            if ((id == P_ALGO || (id < P_ALGO && (id % OP_N == OP_RATIO || id % OP_N == OP_FIXED))) && apart(&q, &r->target, id) > 0.0f)
+                return FM_EAR_PASS - 5u;
+    return s;
 }
 int32_t fm_ear_worst(const patch_t *me, const fm_round_t *r)
 {

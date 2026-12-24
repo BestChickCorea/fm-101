@@ -4,7 +4,7 @@ A three-operator FM synthesizer firmware for the M-VAVE FM-1, made for learning:
 the sound as you turn it, and the screen jumps to a live picture of what you are changing. A companion to
 [Subtract 101](https://github.com/BestChickCorea/subtract-101). Unofficial: not made or endorsed by M-VAVE. MPL-2.0.
 
-> **Status: 0.4-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
+> **Status: 0.4.1-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
 > notes), and saving makes no click or flash. 0.4-dev's pages, controls, patches and lessons
 > were all checked on one too ([release notes](docs/release-notes.md)). Installing it is at
 > your own risk. Back up your FM-1 first, on the installer page.
@@ -30,7 +30,7 @@ Download a page from [`site/`](site/) (open it here, then *Download raw file*) a
 | --- | --- |
 | `FM 101 Emulator.html` | The firmware itself, in the browser, with sound. No FM-1 needed |
 | `FM 101 Guide.html` | How to use it |
-| `FM 101 Installer.html` | Back up, then install over USB (Chrome or Edge) |
+| `FM 101 Installer.html` | Back up, then install over USB. Its Controls tab has every control, live (Chrome or Edge) |
 | `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
 | `fm-101.fwsc` | The firmware package alone |
 

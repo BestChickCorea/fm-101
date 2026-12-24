@@ -16,6 +16,7 @@
  *   08 TEXT i:2 value:2              -> value:2, then how the screen writes it 0, the next value's 0 .., as many as fit
  *                                       (a LEVEL reads as a loudness or an index, by the wiring as it is now)
  *   09 SCREEN                        -> what the screen says, in words
+ *   0A SAYS                          -> "RATIO x3.50" (the control turned last, empty if none) 0, the words under the knobs 0
  *   7F                               -> not understood: the cmd */
 #define FMR_PROTO 1u
 #define FMR_MAX 340u                     /* what the FM-1's USB ring takes without a wait */
@@ -236,6 +237,23 @@ static void fmr_screen(void)
     }
 }
 
+static void fmr_says(void)               /* the live teacher alone, for a page that shows its own knobs */
+{
+    char t[FM_COACH_MAX + 1u];
+    const char *say = hub_words(plat_ms());
+    if (!say && ui.touched != NONE) {
+        fmr_s(fm_param((uint32_t)ui.touched)->name);
+        fmr_1(' ');
+        fm_param_text(&cur, (uint32_t)ui.touched, t);
+        fmr_s(t);
+        fm_coach(&cur, (uint32_t)ui.touched, t);
+        say = t;
+    }
+    fmr_1(0);
+    fmr_s(say ? say : page_says());
+    fmr_1(0);
+}
+
 static void fmr_note(int32_t note, int32_t vel)
 {
     const uint32_t bit = 1u << (note & 31);
@@ -397,6 +415,8 @@ int app_sysex(const uint8_t *p, uint32_t n)
         }
     } else if (cmd == 9u) {
         fmr_screen();
+    } else if (cmd == 10u) {
+        fmr_says();
     } else {
         fmr_begin(0x3F);
         fmr_1(cmd);

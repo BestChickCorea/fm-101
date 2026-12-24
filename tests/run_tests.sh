@@ -14,6 +14,14 @@ for t in basic quiet trainer lessons midi; do
 done
 if command -v node >/dev/null 2>&1 && [ -f app/build/emu/app.wasm ]; then
     node tests/emu_smoke.mjs app/build/emu/app.wasm | tail -1
+    node tools/make_controls.mjs app/build/emu/app.wasm --check
+    # the installer's Controls tab, in Chrome (npm install --no-save puppeteer-core in tests/web)
+    if [ -d tests/web/node_modules/puppeteer-core ] && [ -f "site/FM 101 Installer.html" ]; then
+        out=$(node tests/web/controls_page.mjs "site/FM 101 Installer.html" app/build/emu/app.wasm) || { echo "$out"; exit 1; }
+        echo "$out" | tail -1
+    elif [ -n "$CI" ]; then
+        echo "no puppeteer-core: the Controls tab was not tested"; exit 1
+    fi
     # the assistant: every tool, over the real protocol, against the firmware itself, and all of its checks clean
     out=$(node tools/fm101-mcp/test_mcp.mjs app/build/emu/app.wasm) || { echo "$out"; exit 1; }
     echo "$out" | tail -1
