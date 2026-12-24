@@ -62,6 +62,7 @@ static void ph_start(void)
     hub.ph_part = hub.ph_one;            /* (nothing to compare with: yours alone) */
     if (hub.ph_one)
         hub.ph_at -= PHR_PART;
+    phrase_on = 1;
     fm_hush(&eng);
     fm_post_patch(&eng, hub.ph_one ? &cur : &hub.r.target);
     ui.redraw = 1;

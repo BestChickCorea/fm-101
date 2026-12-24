@@ -4,8 +4,9 @@ A three-operator FM synthesizer firmware for the M-VAVE FM-1, made for learning:
 the sound as you turn it, and the screen jumps to a live picture of what you are changing. A companion to
 [Subtract 101](https://github.com/BestChickCorea/subtract-101). Unofficial: not made or endorsed by M-VAVE. MPL-2.0.
 
-> **Status: 0.3.1-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
-> notes), and saving makes no click or flash. 0.3.1-dev has passed only its tests on a computer so far. Installing it is at
+> **Status: 0.4-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
+> notes), and saving makes no click or flash. 0.4-dev has passed only its tests on a computer so far
+> ([release notes](docs/release-notes.md)). Installing it is at
 > your own risk. Back up your FM-1 first, on the installer page.
 
 <img src="docs/img/screen-home.png" width="240" height="240" alt="Home: three operators wired together, glowing as they sound"> <img src="docs/img/screen-ratio.png" width="240" height="240" alt="Editing a ratio: the harmonics, live, and what this ratio does to the sound"> <img src="docs/img/screen-lesson.png" width="240" height="240" alt="A lesson: the target in yellow on the knob and over the harmonics">
@@ -14,6 +15,8 @@ the sound as you turn it, and the screen jumps to a live picture of what you are
   factory sounds and 64 of your own
 * **A live teacher:** the words describe the sound at this value, in this wiring. The pictures move with it
 * **The Learning Hub** (SEL + HOME): 15 lessons in 68 short steps, and a three-level Ear Trainer
+* **An assistant** for the Claude desktop app that knows this synth and its lessons: it explains the one you're in, helps when
+  a step is stuck, and works the FM-1 with you ([more](tools/fm101-mcp/README.md))
 * **Both cores** share the voices and the reverb
 * **Saving never clicks:** sounds are kept at once and written when it is silent. Wait for SAVED before you switch off
 * **Velocity** from the FM-1's own keys is an estimate, evened out by default. A MIDI keyboard gives finer control
@@ -28,6 +31,7 @@ Download a page from [`site/`](site/) (open it here, then *Download raw file*) a
 | `FM 101 Emulator.html` | The firmware itself, in the browser, with sound. No FM-1 needed |
 | `FM 101 Guide.html` | How to use it |
 | `FM 101 Installer.html` | Back up, then install over USB (Chrome or Edge) |
+| `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
 | `fm-101.fwsc` | The firmware package alone |
 
 **Saved sounds:** the FM-1's firmwares share one place for what they save, so changing firmware can lose what another one
@@ -37,10 +41,11 @@ saved. Back up first.
 
     git clone --recursive https://github.com/BestChickCorea/fm-101
     ./build.sh            # everything, into site/
-    tests/run_tests.sh    # the engine, the coach, the lessons, the Ear Trainer, the panel, saving
+    tests/run_tests.sh    # the engine, the coach, the lessons, the Ear Trainer, the panel, saving, the assistant
 
 It needs Python with Pillow, a C compiler, and Julius Vitkauskas's [pi32v2-llvm](https://github.com/jvitkauskas/pi32v2-llvm)
 (`FM1B_OPEN_TC` is its `bin/`; tested with 23.1.8-4). The emulator needs Emscripten, or clang with a WASI C library.
+The assistant needs Node.js.
 
 | Path | What |
 | --- | --- |
@@ -53,6 +58,8 @@ It needs Python with Pillow, a C compiler, and Julius Vitkauskas's [pi32v2-llvm]
 | `app/app.c` | The two-core render, what is stored, the saver that waits for silence |
 | `app/screen.inc`, `panel.inc` | The live pictures; keys, knobs, buttons, lights |
 | `app/trainer.inc`, `lessons.inc` | The Learning Hub on the panel |
+| `app/remote.inc`, `web/control/` | The controls over USB: the firmware's side and the computer's |
+| `tools/fm101-mcp/` | The assistant |
 | `web/`, `docs/guide.html`, `tools/` | The pages and what builds them |
 | `base/` | fm1-base, a submodule |
 

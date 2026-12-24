@@ -1,0 +1,49 @@
+# Notes from a MIDI keyboard count exactly as the FM-1's own keys do
+wait 700
+expect texts_too_wide 0
+press SEL
+tap HOME
+release SEL
+wait 60
+tap OCT+
+wait 60
+expect chapter 1
+expect step 1
+expect done 0
+# PLAY plays a phrase: that is not the player playing
+tap PLAY
+wait 200
+expect phrase 2
+expect done 0
+# a note from the keyboard ends the phrase, sounds, and finishes the step
+midi USB 90 45 50
+wait 60
+expect phrase 0
+expect voices 1
+expect vel 80
+expect done 1
+midi USB 80 45 00
+wait 5000
+expect voices 0
+# with no phrase playing it goes straight to the sound, and lets go
+midi USB 90 40 64
+wait 60
+expect voices 1
+expect vel 100
+midi USB 90 40 00
+wait 5000
+expect voices 0
+# the Ear Trainer: a note stops the target, as a key does
+tap HOME
+wait 60
+turn SELECT 20
+tap OCT+
+wait 300
+expect hub 2
+expect phrase 1
+midi USB 90 3C 40
+midi USB 80 3C 00
+wait 60
+expect phrase 0
+wait 9000
+expect voices 0

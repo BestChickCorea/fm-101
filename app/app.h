@@ -6,7 +6,7 @@
 
 #define APP_NAME "FM 101"
 #ifndef APP_VERSION
-#define APP_VERSION "0.3.1-dev"
+#define APP_VERSION "0.4-dev"
 #endif
 #define APP_SPLASH_RGB RGB(242, 90, 196)
 #define APP_BLOCK 128u                   /* 2.9 ms, the engine's block */
@@ -16,6 +16,8 @@
 
 enum { OBJ_USER, OBJ_SETTINGS, OBJ_PANEL, OBJ_USER2, OBJ_NOBJ };   /* U01-U32, settings, the panel's own, U33-U64 */
 #define APP_STORE_MAP {0xD0000u, 0xD2000u, 0xDC000u, 0xD4000u}
+
+#define APP_SYSEX                        /* the controls over USB (remote.inc) */
 
 #define APP_BACKUP_OBJS {OBJ_USER, OBJ_SETTINGS, OBJ_USER2}
 #define APP_BACKUP_MAGIC 0x31304D46u     /* "FM01" */
@@ -35,5 +37,6 @@ void app_frame(void);
 void app_input_only(void);
 void app_say(const char *a, const char *b);
 void app_overload(void);
+int app_sysex(const uint8_t *p, uint32_t n);
 #define APP_HOST_EXPECT
 int app_expect(const char *what, int *got);

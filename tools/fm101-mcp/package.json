@@ -1,0 +1,11 @@
+{
+  "name": "fm-101-assistant",
+  "version": "0.1.0",
+  "description": "An assistant for FM 101 on an M-VAVE FM-1: it knows the synth and its lessons, helps when a step is stuck, explains the words of FM, and works the FM-1 with you over USB.",
+  "license": "MPL-2.0",
+  "type": "module",
+  "bin": { "fm-101-assistant": "server.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@julusian/midi": "^3.0.0" },
+  "scripts": { "test": "node test_mcp.mjs" }
+}

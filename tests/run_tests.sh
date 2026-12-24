@@ -4,12 +4,21 @@
 set -e
 cd "$(dirname "$0")/.."
 tests/engine/run.sh build/engine
+python3 tests/libc_check.py
+tools/make_lessons_json.sh --check
 FM1B_TOOLCHAIN= python3 base/tools/build.py app --host >build/host.log 2>&1 || { grep -E 'error|build:' build/host.log; exit 1; }
-for t in basic quiet trainer lessons; do
+for t in basic quiet trainer lessons midi; do
     mkdir -p "build/$t"
     out=$(app/build/host/fm-101_host "app/tests/$t.txt" "build/$t" 2>&1) || { echo "$out" | grep '^FAIL'; exit 1; }
     echo "simulator, $t: $(echo "$out" | grep -c '^  ok') checks passed"
 done
 if command -v node >/dev/null 2>&1 && [ -f app/build/emu/app.wasm ]; then
     node tests/emu_smoke.mjs app/build/emu/app.wasm | tail -1
+    # the assistant: every tool, over the real protocol, against the firmware itself, and all of its checks clean
+    out=$(node tools/fm101-mcp/test_mcp.mjs app/build/emu/app.wasm) || { echo "$out"; exit 1; }
+    echo "$out" | tail -1
+elif [ -n "$CI" ]; then
+    echo "no node, or no app.wasm: the emulator's and the assistant's tests did not run"; exit 1
+else
+    echo "skipped: the emulator's and the assistant's tests (they need node and app/build/emu/app.wasm: ./build.sh)"
 fi

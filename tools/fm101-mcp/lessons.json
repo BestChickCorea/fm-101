@@ -1,0 +1,85 @@
+{"chapters":[
+{"title":"GETTING AROUND","about":"The panel, and how this synth talks to you.","steps":[
+ {"type":"do","page":0,"op":0,"text":"Play a key. This electric piano is made of three sine waves and nothing else.","done":"Play as you turn things: the keys are how you hear a change.","act":"key","allow":null},
+ {"type":"target","page":0,"op":0,"text":"Turn KNOB 1 to the yellow mark. Keep playing while you turn.","done":"Brighter. As you turned, this line told you what was happening. It always will.","target":{"p":47,"v":100,"near":3,"from":64},"allow":[47]},
+ {"type":"do","page":0,"op":0,"text":"The boxes are operators: one sine wave each. Press EDIT to open one.","done":"Its pitch, tuning, level and shape. Press EDIT again for the next operator.","act":"edit","allow":null},
+ {"type":"do","page":1,"op":0,"text":"Turn PRESETS until you are on OPERATOR 3. It works from every page.","done":"ALGORITHM works everywhere too: it rewires the three.","act":"op3","allow":null},
+ {"type":"do","page":0,"op":0,"text":"Turn any knob a little. Then hold SEL and press FX to hear before and after.","done":"A is before, B is yours. Use it whenever you wonder if a change helped.","act":"compare","allow":null}]},
+{"title":"ADDING SINES","about":"Three plain waves, side by side.","steps":[
+ {"type":"look","page":1,"op":0,"text":"One sine wave: a single harmonic, the plainest sound there is. Play low and high.","done":"","allow":null},
+ {"type":"target","page":1,"op":1,"text":"OPERATOR 2 plays an octave higher, but it is silent. Turn up its LEVEL, KNOB 3.","done":"Two sines, yet you hear one brighter note. Your ear joins them.","target":{"p":15,"v":96,"near":3,"from":0},"allow":[15]},
+ {"type":"target","page":1,"op":1,"text":"Now its RATIO, KNOB 1: from x2 up to x3.","done":"Three times the pitch: an octave and a fifth. Whole numbers blend in.","target":{"p":11,"v":15,"near":0,"from":10},"allow":[11]},
+ {"type":"target","page":1,"op":2,"text":"Add OPERATOR 3 at x4 the same way: LEVEL up.","done":"Three drawbars of an organ. This is adding: three sines, three harmonics.","target":{"p":26,"v":84,"near":3,"from":0},"allow":[26]},
+ {"type":"target","page":1,"op":2,"text":"OPERATOR 3 now plays the key's own pitch. Move FINE, KNOB 2, to +8 and hold a note.","done":"It swells and fades: two pitches a hair apart drift in and out of step. That is beating.","target":{"p":25,"v":8,"near":1,"from":0},"allow":[25]}]},
+{"title":"THE INDEX","about":"One wave bends another: where FM begins.","steps":[
+ {"type":"target","page":0,"op":1,"text":"Two equal sines, added. Turn ALGORITHM to 2, so OP 2 bends OP 1 instead.","done":"Same two sines, but new harmonics appeared. That is FM: one wave bending another.","target":{"p":33,"v":1,"near":0,"from":0},"allow":[33]},
+ {"type":"target","page":1,"op":1,"text":"OP 2 is a modulator now. Its LEVEL is called the index. Turn it up to the mark.","done":"More index, more harmonics. It works like opening a filter, but from nothing.","target":{"p":15,"v":78,"near":3,"from":58},"allow":[15]},
+ {"type":"target","page":1,"op":1,"text":"Further. Watch the harmonics spread to the right as you go.","done":"Buzzing now. The low harmonics thinned out: their energy moved upwards.","target":{"p":15,"v":112,"near":3,"from":78},"allow":[15]},
+ {"type":"target","page":1,"op":1,"text":"And all the way back down, almost to nothing.","done":"Nearly a pure sine again. Index is FM's brightness control: remember this one.","target":{"p":15,"v":22,"near":3,"from":112},"allow":[15]}]},
+{"title":"RATIOS IN TUNE","about":"Brass, clarinet and tines, from one knob.","steps":[
+ {"type":"target","page":1,"op":1,"text":"RATIO decides which harmonics appear. Turn it down from x5 to x1.","done":"x1 makes every harmonic: full, like brass or a saw wave.","target":{"p":11,"v":3,"near":0,"from":22},"allow":[11]},
+ {"type":"target","page":1,"op":1,"text":"Now x2. Listen to the middle of the sound go missing.","done":"Only odd harmonics: hollow, like a clarinet or a square wave.","target":{"p":11,"v":10,"near":0,"from":3},"allow":[11]},
+ {"type":"target","page":1,"op":1,"text":"And x3.","done":"Every third harmonic is missing: thinner and more nasal.","target":{"p":11,"v":15,"near":0,"from":10},"allow":[11]},
+ {"type":"target","page":1,"op":1,"text":"With less index, go right up to x14.","done":"A few harmonics, very high up: the tine of an electric piano.","target":{"p":11,"v":43,"near":0,"from":15},"allow":[11]},
+ {"type":"target","page":1,"op":1,"text":"Last, all the way down to x0.50.","done":"New harmonics between the old ones: the note seems to drop an octave.","target":{"p":11,"v":0,"near":0,"from":43},"allow":[11]}]},
+{"title":"BELLS","about":"Ratios that clash on purpose.","steps":[
+ {"type":"target","page":1,"op":1,"text":"This rings, but it isn't a bell. Turn OP 2's RATIO to x3.50.","done":"Its harmonics fall between the key's. In tune, but already bell-like.","target":{"p":11,"v":17,"near":0,"from":10},"allow":[11]},
+ {"type":"target","page":1,"op":1,"text":"Now x2.76, a ratio measured from real metal bars.","done":"Nothing lines up with the key any more. That clash is what metal sounds like.","target":{"p":11,"v":13,"near":0,"from":17},"allow":[11]},
+ {"type":"target","page":1,"op":1,"text":"And x1.41.","done":"Darker and stranger: a gong or a temple bell.","target":{"p":11,"v":6,"near":0,"from":13},"allow":[11]},
+ {"type":"target","page":2,"op":0,"text":"Shorten it. This is OP 1's envelope: turn DECAY, KNOB 2, down.","done":"The same metal, now a block. How long it rings says how big it is.","target":{"p":8,"v":60,"near":3,"from":104},"allow":[8]}]},
+{"title":"LOUDNESS IN TIME","about":"Attack, decay, sustain, release.","steps":[
+ {"type":"target","page":2,"op":0,"text":"Hold a key: it holds, like an organ. Turn OP 1's SUSTAIN, KNOB 3, to zero.","done":"Now it dies away while you hold: struck, not blown.","target":{"p":9,"v":0,"near":3,"from":127},"allow":[9]},
+ {"type":"target","page":2,"op":0,"text":"Turn DECAY up. Hold a key and follow the dot.","done":"A longer fall: from a pluck towards a piano.","target":{"p":8,"v":96,"near":3,"from":62},"allow":[8]},
+ {"type":"target","page":2,"op":0,"text":"Sustain is back up. Now ATTACK, KNOB 1: make it swell in.","done":"No strike at all: strings or a pad. The start says most about what an instrument is.","target":{"p":7,"v":54,"near":3,"from":0},"allow":[7]},
+ {"type":"target","page":2,"op":0,"text":"Turn RELEASE up, KNOB 4. Listen after you let go.","done":"It rings on after your hand has left. That is all four: attack, decay, sustain, release.","target":{"p":10,"v":88,"near":3,"from":30},"allow":[10]}]},
+{"title":"BRIGHTNESS IN TIME","about":"The envelope that makes FM sound alive.","steps":[
+ {"type":"target","page":2,"op":1,"text":"OP 2 has an envelope too, and it moves the brightness. Turn its SUSTAIN to zero.","done":"It starts bright and mellows as it rings. Real strings do exactly this.","target":{"p":20,"v":0,"near":3,"from":127},"allow":[20]},
+ {"type":"target","page":2,"op":1,"text":"Now make the brightness fade fast: OP 2's DECAY down.","done":"Just a flash of brightness: a pick on a string.","target":{"p":19,"v":36,"near":3,"from":80},"allow":[19]},
+ {"type":"target","page":2,"op":1,"text":"Its sustain is up again. Turn OP 2's ATTACK up, so the brightness comes late.","done":"It blooms after the note starts. This is the secret of FM brass.","target":{"p":18,"v":50,"near":3,"from":0},"allow":[18]},
+ {"type":"target","page":0,"op":0,"text":"On Home, MOD DECAY, KNOB 3, stretches every modulator's fade at once. Turn it up.","done":"One knob from pluck to bow. Good for shaping a sound quickly.","target":{"p":48,"v":104,"near":3,"from":64},"allow":[48]}]},
+{"title":"TOUCH AND GLIDE","about":"Velocity, mono and sliding.","steps":[
+ {"type":"target","page":1,"op":1,"text":"Hold SEL and turn KNOB 4: OP 2's VELOCITY. Then tap a key lightly, and press one firmly.","done":"Firmer is brighter, not just louder. A MIDI keyboard gives you finer control still.","target":{"p":16,"v":112,"near":3,"from":0},"allow":[16]},
+ {"type":"target","page":1,"op":0,"text":"The same for OP 1, the one you hear.","done":"Now loudness follows too. Together they feel like an instrument.","target":{"p":5,"v":64,"near":3,"from":0},"allow":[5]},
+ {"type":"target","page":6,"op":0,"text":"Turn KNOB 1 to MONO. Hold one key and tap another.","done":"One note at a time, the last one. Most leads and basses are played this way.","target":{"p":39,"v":1,"near":0,"from":0},"allow":[39]},
+ {"type":"target","page":6,"op":0,"text":"Turn up GLIDE, KNOB 2, and play overlapping keys.","done":"The pitch slides from key to key, like a voice.","target":{"p":40,"v":84,"near":3,"from":0},"allow":[40]}]},
+{"title":"FEEDBACK AND WAVES","about":"One operator: sine, saw, then noise.","steps":[
+ {"type":"target","page":0,"op":2,"text":"Only OP 3 sounds, a sine. FEEDBACK, KNOB 2, lets it bend itself. Turn it up.","done":"The sine leans over. It is making its own harmonics.","target":{"p":34,"v":62,"near":3,"from":0},"allow":[34]},
+ {"type":"target","page":0,"op":2,"text":"On, to 80%.","done":"A saw wave, from a single operator.","target":{"p":34,"v":101,"near":3,"from":62},"allow":[34]},
+ {"type":"target","page":0,"op":2,"text":"And all the way.","done":"It never repeats itself now: noise. Wind, breath and snares start here.","target":{"p":34,"v":127,"near":3,"from":101},"allow":[34]},
+ {"type":"target","page":1,"op":0,"text":"Another way to start richer: OP 1's WAVE, KNOB 4. Try HALF.","done":"Half a sine, the rest cut flat: some harmonics before any FM.","target":{"p":6,"v":1,"near":0,"from":0},"allow":[6]},
+ {"type":"target","page":1,"op":0,"text":"Turn on past ABS, an octave up, to ODD.","done":"Hollow and reedy. A modulator can wear these shapes too.","target":{"p":6,"v":3,"near":0,"from":1},"allow":[6]}]},
+{"title":"TWO INTO ONE","about":"Algorithm 3: two modulators, one voice.","steps":[
+ {"type":"target","page":1,"op":2,"text":"OP 2 and OP 3 both point at OP 1 now. Turn up OP 3's LEVEL.","done":"A second set of harmonics on top of the first: body from one, edge from the other.","target":{"p":26,"v":56,"near":3,"from":0},"allow":[26]},
+ {"type":"target","page":1,"op":2,"text":"Turn OP 3's RATIO down to x1.41.","done":"Two sets that don't agree: a gong. OP 2 alone would still be in tune.","target":{"p":22,"v":6,"near":0,"from":27},"allow":[22]},
+ {"type":"target","page":2,"op":2,"text":"OP 3's sustain is now zero. Turn its DECAY down.","done":"The clash is only in the first instant: a mallet. Then the clean tone rings.","target":{"p":30,"v":34,"near":3,"from":90},"allow":[30]}]},
+{"title":"ONE INTO TWO","about":"Algorithm 4: one modulator, two voices.","steps":[
+ {"type":"target","page":0,"op":2,"text":"Turn ALGORITHM to 4: OP 3 bends both of the others.","done":"Two carriers with one modulator. They brighten and darken together.","target":{"p":33,"v":3,"near":0,"from":1},"allow":[33]},
+ {"type":"target","page":1,"op":1,"text":"Move the second one up: OP 2's RATIO to x5.","done":"A peak over the note, almost a vowel. Singers' voices have peaks like this.","target":{"p":11,"v":22,"near":0,"from":3},"allow":[11]},
+ {"type":"target","page":1,"op":0,"text":"OP 2 is back at x1. Turn OP 1's FINE to -7.","done":"Two voices slightly apart: one player became two.","target":{"p":3,"v":-7,"near":1,"from":0},"allow":[3]}]},
+{"title":"THE STACK","about":"Algorithm 5: harmonics of harmonics.","steps":[
+ {"type":"target","page":0,"op":0,"text":"Turn ALGORITHM to 5: OP 3 bends OP 2, which bends OP 1.","done":"Harmonics of harmonics. The richest wiring, and the easiest to overdo.","target":{"p":33,"v":4,"near":0,"from":1},"allow":[33]},
+ {"type":"target","page":1,"op":2,"text":"Turn up OP 3, at the top of the stack.","done":"A small change up there is a big change down here.","target":{"p":26,"v":92,"near":3,"from":48},"allow":[26]},
+ {"type":"target","page":1,"op":2,"text":"OP 3's RATIO to x2.","done":"The whole tone shifted, though OP 1 and OP 2 never moved.","target":{"p":22,"v":10,"near":0,"from":3},"allow":[22]},
+ {"type":"target","page":0,"op":0,"text":"Too much? On Home, turn BRIGHTNESS down: every index at once.","done":"Tamed, with its character kept. Start here whenever a patch gets harsh.","target":{"p":47,"v":34,"near":3,"from":64},"allow":[47]}]},
+{"title":"MOVEMENT","about":"Vibrato, wah, tremolo and a robot.","steps":[
+ {"type":"target","page":3,"op":0,"text":"The LFO is a slow wave that moves something for you. Turn up DEPTH, KNOB 4.","done":"The pitch wavers: vibrato.","target":{"p":38,"v":52,"near":3,"from":0},"allow":[38]},
+ {"type":"target","page":3,"op":0,"text":"Point it at the INDEX with KNOB 2.","done":"Harmonics come and go: FM's own wah.","target":{"p":36,"v":1,"near":0,"from":0},"allow":[36]},
+ {"type":"target","page":3,"op":0,"text":"Slow it right down: RATE, KNOB 3.","done":"One long sweep. Pads live on this.","target":{"p":37,"v":40,"near":3,"from":88},"allow":[37]},
+ {"type":"target","page":3,"op":0,"text":"It is faster again. Turn the WAVE, KNOB 1, to S&H.","done":"A new random place each time: a restless robot.","target":{"p":35,"v":3,"near":0,"from":0},"allow":[35]},
+ {"type":"target","page":3,"op":0,"text":"Back to a sine. Now point it at the LEVEL.","done":"The volume pulses: tremolo, as on an old electric piano.","target":{"p":36,"v":2,"near":0,"from":1},"allow":[36]}]},
+{"title":"DRUMS","about":"Fixed pitch, short envelopes, noise.","steps":[
+ {"type":"target","page":1,"op":0,"text":"A drum has its own pitch. Hold SEL and turn KNOB 1, so OP 1 is FIXED. Play up and down.","done":"Every key gives the same pitch now.","target":{"p":1,"v":1,"near":0,"from":0},"allow":[1]},
+ {"type":"target","page":1,"op":0,"text":"Turn KNOB 1 down to 76 Hz. Headphones help: a small speaker loses this.","done":"Low enough to feel: the body of a kick.","target":{"p":2,"v":32,"near":3,"from":62},"allow":[2]},
+ {"type":"target","page":2,"op":0,"text":"Shorten it: DECAY down.","done":"A thump. Now it needs a beater.","target":{"p":8,"v":58,"near":3,"from":88},"allow":[8]},
+ {"type":"target","page":1,"op":1,"text":"OP 2's envelope is over in a flash. Turn up its LEVEL.","done":"A click at the front, then the body. That is a kick drum.","target":{"p":15,"v":100,"near":3,"from":0},"allow":[15]},
+ {"type":"target","page":0,"op":2,"text":"OP 3 has joined in. Turn FEEDBACK all the way up.","done":"A burst of noise on top: you have made a snare.","target":{"p":34,"v":127,"near":3,"from":0},"allow":[34]}]},
+{"title":"FINISHING","about":"Space, level, and two sounds to mend by ear.","steps":[
+ {"type":"target","page":4,"op":0,"text":"Now the space around it. Turn up DELAY, KNOB 2, and play short notes.","done":"Echoes, left then right.","target":{"p":42,"v":58,"near":3,"from":0},"allow":[42]},
+ {"type":"target","page":4,"op":0,"text":"Move them apart: DLY TIME, KNOB 1.","done":"Slow echoes leave room to play between.","target":{"p":41,"v":120,"near":3,"from":64},"allow":[41]},
+ {"type":"target","page":4,"op":0,"text":"Set CHORUS, KNOB 3, to II.","done":"A moving copy beside the first: wide and lush.","target":{"p":45,"v":2,"near":0,"from":0},"allow":[45]},
+ {"type":"target","page":5,"op":0,"text":"Turn up REVERB, KNOB 2.","done":"The sound has a place to be.","target":{"p":44,"v":72,"near":3,"from":0},"allow":[44]},
+ {"type":"target","page":5,"op":0,"text":"Now REV SIZE, KNOB 1: from a room to a hall.","done":"Longer to fade. Big rooms suit few notes.","target":{"p":43,"v":116,"near":3,"from":30},"allow":[43]},
+ {"type":"target","page":0,"op":0,"text":"Last, OUTPUT, KNOB 4. Set your sounds to match each other's loudness.","done":"Quieter, same tone. An even bank is a pleasure to play.","target":{"p":46,"v":92,"near":3,"from":108},"allow":[46]},
+ {"type":"mend","page":0,"op":0,"text":"Someone broke TUBE BELL. PLAY has the real one. Mend it by ear, then OCT+ checks.","done":"Mended. You heard what was wrong, and knew where to go.","allow":null,"factory":6,"changed":[{"p":11,"v":17,"from":10},{"p":15,"v":72,"from":30}]},
+ {"type":"mend","page":0,"op":0,"text":"BRASS STACK lost its swell and its edge. PLAY, mend it, OCT+ checks.","done":"That is the course. Make something of your own now.","allow":null,"factory":9,"changed":[{"p":15,"v":66,"from":36},{"p":18,"v":38,"from":0},{"p":26,"v":44,"from":0}]}]}
+]}

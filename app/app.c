@@ -4,7 +4,8 @@
  *   panel.inc   keys, knobs, buttons, lights
  *   screen.inc  the pictures: each knob turned brings up the one that shows what it does
  *   trainer.inc the Learning Hub: its menu and the Ear Trainer
- *   lessons.inc the 15 lessons */
+ *   lessons.inc the 15 lessons
+ *   remote.inc  the controls over USB, for a computer */
 #include "fastmath.h"
 #include "fm_engine.h"
 #include "fm_coach.h"
@@ -20,6 +21,29 @@ _Static_assert(APP_BLOCK == FM_BLOCK, "one block");
 static PLAT_POOL fm_mem_t mem;
 static PLAT_POOL fm_t eng;
 static volatile uint8_t two_cores, midi_ch_in;
+
+/* Notes from a MIDI keyboard. They sound at once, from the interrupt, and the main loop is told, because a lesson, a
+ * picture or a playing phrase must take them exactly as it takes the FM-1's own keys (played(), panel.inc). While a phrase
+ * plays they go by way of the main loop, so that it can put the phrase out before they start. */
+#define MQ_LEN 64u
+static volatile uint32_t midi_last;      /* the last note begun: a count << 16, its note << 8, its velocity */
+static volatile uint8_t phrase_on, mq_w, mq_r;
+static uint8_t mq_note[MQ_LEN], mq_vel[MQ_LEN];
+static void midi_note(uint32_t note, uint32_t vel)      /* the audio interrupt */
+{
+    if (vel)
+        midi_last = ((midi_last >> 16) + 1u) << 16 | note << 8 | vel;
+    if ((phrase_on || mq_w != mq_r || eng.q_w != eng.q_r) && (uint8_t)(mq_w - mq_r) < MQ_LEN) {
+        mq_note[mq_w % MQ_LEN] = (uint8_t)note;  /* (and while any wait, so none passes another) */
+        mq_vel[mq_w % MQ_LEN] = (uint8_t)vel;
+        mq_w++;
+        return;
+    }
+    if (vel)
+        fm_note_on(&eng, (int32_t)note, (int32_t)vel);
+    else
+        fm_note_off(&eng, (int32_t)note);
+}
 
 static void cpu1_job(uint32_t what)      /* core 1: its voices, or the reverb's right side */
 {
@@ -50,9 +74,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)      /* the audio 
         if (st < 0x80u || st >= 0xF0u || (ch && (st & 15u) != ch - 1u))
             continue;
         if ((st & 0xF0u) == 0x90u)
-            fm_note_on(&eng, (int32_t)a, (int32_t)b);
+            midi_note(a, b);
         else if ((st & 0xF0u) == 0x80u)
-            fm_note_off(&eng, (int32_t)a);
+            midi_note(a, 0);
         else if ((st & 0xF0u) == 0xB0u && (a == 120u || a == 123u))
             fm_all_off(&eng);
     }
@@ -129,6 +153,10 @@ static void storage_load(void)
     user_load(1);
 }
 
+/* the computer at the panel (remote.inc): buttons it holds, and turns the next input() takes */
+static uint32_t remote_btn;
+static int32_t remote_enc[NE];
+
 /* ---- the saver ---- A flash write stops the whole chip for a moment: a click or a gap in the sound, and whichever row
  * of lights was on stays on, a flash. So nothing here writes when it is asked to. It is marked, and written when no key
  * is held, no note or echo sounds (fm_quiet) and the panel has been still, with the lights put out first. What was
@@ -141,7 +169,7 @@ static void save_ask(uint32_t obj) { sv.want |= (uint8_t)(1u << obj); }
 static void save_touch(void) { sv.touched = plat_ms(); sv.dark_at = 0; }
 static int save_may(uint32_t now)
 {
-    return sv.want && !sv.held && !plat_keys() && !plat_buttons() && fm_quiet(&eng) && now - sv.touched >= SAVE_STILL
+    return sv.want && !sv.held && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && now - sv.touched >= SAVE_STILL
            && (!sv.retry || (int32_t)(now - sv.retry) >= 0);
 }
 static void save_tick(uint32_t now)
@@ -219,6 +247,7 @@ enum { HUB_OFF, HUB_MENU, HUB_TRAIN, HUB_LESSON };
 static struct {
     uint8_t mode, tier, tries, reveal, pass, score, ph_part, ph_one;
     uint8_t item, ch, step, done;        /* the menu's row; the lesson, its step, and that step done */
+    uint8_t played;                      /* a note was played since the step began, on any keyboard */
     uint32_t hit_at;                     /* on the target since */
     uint32_t ph_at, ph_done, rng;        /* the phrase: begun at (0: not playing), its notes on and off */
     fm_round_t r;
@@ -337,6 +366,7 @@ static int les_locked(int32_t id);
 #include "panel.inc"
 #include "trainer.inc"
 #include "lessons.inc"
+#include "remote.inc"
 
 /* ---------------------------------------------------------------- backup --- */
 int app_backup_playing(void) { return !fm_quiet(&eng); }
@@ -373,8 +403,10 @@ void app_frame(void)
 {
     static uint32_t last;
     const uint32_t now = plat_ms();
+    fmr_tick(now);
     input();
     ph_tick(now);
+    phrase_on = hub.ph_at != 0;
     les_tick(now);
     save_tick(now);
     if (!sv.dark_at)
@@ -412,8 +444,32 @@ static int coach_fits(void)              /* every phrase the coach has, wrapped 
                 }
     return (int)bad;
 }
+static int texts_fit(void)               /* every value of every control in its cell, in every wiring: how many are too wide */
+{
+    uint32_t id, a;
+    int32_t v;
+    int bad = 0;
+    char t[24];
+    for (id = 0; id < P_N; id++) {
+        bad += text_w(&FONT_T, fm_param(id)->name) > 53;
+        for (a = 0; a < FM_ALGOS; a++)
+            for (v = fm_param(id)->min; v <= fm_param(id)->max; v++) {
+                patch_t p;
+                fm_patch_init(&p);
+                p.algo = (uint8_t)a;
+                fm_param_set(&p, id, v);
+                fm_param_text(&p, id, t);
+                if (id != P_ALGO && text_w(&FONT_T, t) > 53) {     /* (the algorithm has a line of its own) */
+                    printf("  %s \"%s\" is %d wide\n", fm_param(id)->name, t, (int)text_w(&FONT_T, t));
+                    bad++;
+                }
+            }
+    }
+    return bad;
+}
 int app_expect(const char *what, int *got)
 {
+    if (!strcmp(what, "texts_too_wide")) return *got = texts_fit(), 1;
     if (!strcmp(what, "slot")) *got = set.slot;
     else if (!strcmp(what, "page")) *got = ui.page;
     else if (!strcmp(what, "op")) *got = ui.op + 1;

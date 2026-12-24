@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 5 — 23 December 2026.** Current build: 0.3.1-dev. 0.3-dev has run on an FM-1. Status of every part is in section 9.
+**Version 6 — 23 December 2026.** Current build: 0.4-dev. 0.3-dev has run on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -9,7 +9,7 @@
 * **Compiler & Base:** the open LLVM toolchain (`pi32v2-llvm`) on `fm1-base` (`felucca-bsp`).
 * **Web Suite:** single-file offline pages, same sites and layouts as before, in FM 101's own colours:
   * **Installer:** Web MIDI flasher with backup and restore.
-  * **USB Control Page:** live controls for every parameter (from Hivegrind FM1's design).
+  * **USB Control Page:** live controls for every parameter (from Hivegrind FM1's design). Not built yet, but its messages are (section 10).
   * **Browser Emulator:** the firmware's own C99, compiled to WebAssembly.
   * **How-To Guide:** screenshots taken by the simulator.
 
@@ -174,8 +174,10 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 8 | The 15 lessons | Done, tested in the simulator |
 | 9 | Rhythm generator (ARP, PLAY) | |
 | 10 | Zoom, earcons, sonification | |
-| 11 | USB Control Page | |
-| 12 | GitHub build for the open toolchain, releases, web site | |
+| 11 | The controls over USB, and the assistant | Done, tested against the emulator (section 10). Not yet on an FM-1 |
+| 12 | USB Control Page | The messages are done |
+| 13 | GitHub build and tests on every push | Written, first run waits for a push |
+| 14 | Releases, web site | |
 
 ### First run on an FM-1 (0.3-dev, 23 December 2026)
 | Check | Result |
@@ -187,3 +189,22 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | Built-in speaker, the kick lesson | Just enough. Leave its level alone |
 
 **Still to check:** 8 keys held give VOICES 8 (they do in the simulator); how EVEN velocity feels.
+
+## 10. The assistant
+An extension for the Claude desktop app (`FM-101.mcpb`, from `tools/fm101-mcp/`) that knows this synth and its Learning Hub.
+
+* **Learning first:** `lesson_guide` explains the lesson, `lesson_hint` says which knob, which way and about how far, `glossary` has the words of FM.
+* **It teaches rather than does.** The learner turns the knobs. It can't hear the FM-1, so it says what to listen for and asks. It never saves unless asked.
+* **It works the FM-1 too:** every control by name, buttons, knobs, notes, patches, and the screen in words.
+* **It can check that everything works:** every page, control, patch and lesson. The lessons are walked as a learner would, from the lessons' own data.
+
+### How it talks to the firmware
+* `app/remote.inc` answers over USB SysEx (`F0 7D 46 4D`). The firmware describes its own controls, so nothing can drift from it.
+* A computer does what a hand does: the same locks in a lesson, the same live picture and words for each change.
+* If the computer goes quiet for 12 s, any button or note it holds is let go.
+
+### Rules it added
+* **Every note counts alike,** from the keys, a MIDI keyboard or a computer (`played()` in `panel.inc`). Lesson 1's first step had counted only the FM-1's own keys. PLAY's own phrase doesn't count.
+* **A changed lesson needs `tools/make_lessons_json.sh`.** The tests fail if the assistant's copy differs, and a new chapter needs a note in `reference.mjs`.
+* **The FM-1's C library is tiny** (no `strlen`): `tests/libc_check.py` finds what a computer's build would hide.
+* **The checks were themselves checked:** a build with six faults put in on purpose had all six reported.

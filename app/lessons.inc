@@ -36,7 +36,7 @@ static void les_start(uint32_t ch, uint32_t step)
     hub.mode = HUB_LESSON;
     hub.ch = (uint8_t)ch;
     hub.step = (uint8_t)step;
-    hub.done = hub.tries = hub.reveal = hub.pass = hub.score = 0;
+    hub.played = hub.done = hub.tries = hub.reveal = hub.pass = hub.score = 0;
     hub.hit_at = 0;
     s = les();
     fm_lesson_state(ch, step, &hub.r.start, &hub.r.target);
@@ -103,7 +103,7 @@ static void les_tick(uint32_t now)
         else
             hit = now - hub.hit_at >= HIT_MS;
     } else if (s->type == LS_DO) {
-        hit = s->act == DO_KEY ? ui.keys != 0u : s->act == DO_EDIT ? ui.page == PG_EDIT : s->act == DO_OP3 ? ui.op == 2u : ui.compare;
+        hit = s->act == DO_KEY ? hub.played : s->act == DO_EDIT ? ui.page == PG_EDIT : s->act == DO_OP3 ? ui.op == 2u : ui.compare;
     }
     if (hit)
         les_done();
@@ -157,25 +157,34 @@ static int les_press(uint32_t b, int sh)         /* 1: taken; the rest is as in 
     default: return 0;
     }
 }
-static void les_status(void)
+static uint16_t les_status_text(char *t)         /* what can be done now, and its colour */
 {
     static const char *const PG[] = {"HOME", "EDIT", "ENV", "LFO", "FX", "FX TWICE", "SEQ"};
     const fm_step_t *s = les();
-    char t[48];
-    int away = 0;                        /* the step's knob is on another page, or another operator's */
-    if (s->type == LS_TARGET && !hub.done && s->to.p != P_ALGO)
-        away = ui.page != s->page || (s->to.p < P_ALGO && ui.op != s->to.p / OP_N);
-    if (hub.done)
-        cv_text(6, 24, &FONT_T, "OCT+ NEXT   OCT- BACK", th_target);
-    else if (hub.ph_at)
-        cv_text(6, 24, &FONT_T, hub.ph_part ? "NOW YOURS" : "THE TARGET", hub.ph_part ? C_HI : th_target);
-    else if (away) {
+    /* the step's knob is on another page, or another operator's */
+    const int away = s->type == LS_TARGET && !hub.done && s->to.p != P_ALGO && (ui.page != s->page || (s->to.p < P_ALGO && ui.op != s->to.p / OP_N));
+    if (hub.done) {
+        put(t, "OCT+ NEXT   OCT- BACK");
+        return th_target;
+    }
+    if (hub.ph_at) {
+        put(t, hub.ph_part ? "NOW YOURS" : "THE TARGET");
+        return hub.ph_part ? C_HI : th_target;
+    }
+    if (away) {
         char *p = put(put(t, "IT IS ON "), PG[s->page]);
         if (s->to.p < P_ALGO)
             put_n(put(p, ", OPERATOR "), s->to.p / OP_N + 1);
-        cv_text(6, 24, &FONT_T, t, th_target);
-    } else
-        cv_text(6, 24, &FONT_T, s->type == LS_LOOK ? "OCT+ NEXT   OCT- BACK" : s->type == LS_FIX ? "PLAY LISTEN   OCT+ CHECK" : "PLAY LISTEN   OCT+ SKIP", C_GRAY);
+        return th_target;
+    }
+    put(t, s->type == LS_LOOK ? "OCT+ NEXT   OCT- BACK" : s->type == LS_FIX ? "PLAY LISTEN   OCT+ CHECK" : "PLAY LISTEN   OCT+ SKIP");
+    return C_GRAY;
+}
+static void les_status(void)
+{
+    char t[48];
+    const uint16_t col = les_status_text(t);
+    cv_text(6, 24, &FONT_T, t, col);
     put_n(put(put_n(put(t, "STEP "), hub.step + 1), "/"), fm_chapter(hub.ch)->n);
     cv_text(234 - text_w(&FONT_T, t), 24, &FONT_T, t, C_WHITE);
 }
@@ -223,12 +232,11 @@ static int les_walk(void)
                     les_tick(now += HIT_MS + 10u);
                 }
             } else if (t->type == LS_DO) {
-                if (t->act == DO_KEY) ui.keys = 1;
+                if (t->act == DO_KEY) played(60, 100);
                 else if (t->act == DO_EDIT) press(B_EDIT, 0);
                 else if (t->act == DO_OP3) turn(EN_PRESET, 1), turn(EN_PRESET, 1);
                 else turn(EN_K1, 5), ui.sel_down = 1, press(B_FX, 0), ui.sel_down = 0;
                 les_tick(now += 10u);
-                ui.keys = 0;
             } else if (t->type == LS_FIX) {
                 press(B_OCTUP, 0);
                 if (hub.done || !hub.tries)

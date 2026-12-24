@@ -396,10 +396,10 @@ static void draw_save(void)
     wrap(8, 104, 224, &FONT_T, 12, 3, "SELECT: which place. KNOB 1: which letter. KNOB 2: change it. SAVE again keeps it, HOME leaves.", C_GRAY);
     wrap(8, 150, 224, &FONT_T, 12, 3, "It plays from memory at once. The permanent copy is written when the sound stops, so it never clicks.", C_GRAY);
 }
+static const char *const GLO_HELP[G_N] = {"The screen's colours.", "EVEN smooths the FM-1's rough sense of touch. FULL RANGE is as it comes. FIXED: all alike.", "Which channel is heard and sent.",
+                                          "Match other instruments.", "For long sessions: a softer top, a little quieter.", "The pictures move four times a second."};
 static void draw_glo(void)
 {
-    static const char *const HELP[G_N] = {"The screen's colours.", "EVEN smooths the FM-1's rough sense of touch. FULL RANGE is as it comes. FIXED: all alike.", "Which channel is heard and sent.",
-                                          "Match other instruments.", "For long sessions: a softer top, a little quieter.", "The pictures move four times a second."};
     uint32_t i;
     char t[24];
     cv_text(8, 2, &FONT_T, "SETTINGS   SELECT: WHICH   KNOB 1: CHANGE", C_AMB);
@@ -411,12 +411,18 @@ static void draw_glo(void)
         cv_text(10, y, &FONT_S, G_NAME[i], i == ui.glo ? C_WHITE : C_GRAY);
         cv_text(230 - text_w(&FONT_S, t), y, &FONT_S, t, i == ui.glo ? C_HI : C_GRAY);
     }
-    wrap(8, 160, 224, &FONT_T, 12, 3, HELP[ui.glo], C_GRAY);
+    wrap(8, 160, 224, &FONT_T, 12, 3, GLO_HELP[ui.glo], C_GRAY);
 }
 
-static void draw(uint32_t now)
+static void page_name(char *t)
 {
     static const char *const PAGE[NPAGES] = {"HOME", "OPERATOR ", "ENVELOPE ", "LFO", "ECHO AND CHORUS", "REVERB", "VOICES", "SETTINGS"};
+    char *p = put(t, PAGE[ui.page]);
+    if (ui.page == PG_EDIT || ui.page == PG_ENV)
+        put(put_n(p, ui.op + 1), fm_is_carrier(cur.algo, ui.op) ? "  CARRIER" : "  MODULATOR");
+}
+static void draw(uint32_t now)
+{
     char t[FM_COACH_MAX + 1u];
     uint32_t i;
     cv_begin(240, 30, C_BLACK);
@@ -467,9 +473,7 @@ static void draw(uint32_t now)
     }
     cv_begin(240, 14, C_BLACK);
     {
-        char *p = put(t, PAGE[ui.page]);
-        if (ui.page == PG_EDIT || ui.page == PG_ENV)
-            put(put_n(p, ui.op + 1), fm_is_carrier(cur.algo, ui.op) ? "  CARRIER" : "  MODULATOR");
+        page_name(t);
         cv_text(6, 1, &FONT_T, t, ui.page == PG_EDIT || ui.page == PG_ENV ? op_col(ui.op) : C_AMB);
         fm_param_text(&cur, P_ALGO, t);
         cv_text(234 - text_w(&FONT_T, t), 1, &FONT_T, t, ui.touched == P_ALGO ? C_WHITE : C_GRAY);

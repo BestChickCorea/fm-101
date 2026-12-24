@@ -1,9 +1,10 @@
 #!/bin/sh
 # SPDX-License-Identifier: MPL-2.0
-# FM 101, all of it, into site/: the firmware package, the installer, the emulator and the guide.
+# FM 101, all of it, into site/: the firmware package, the installer, the emulator, the guide and the assistant.
 #   FM1B_OPEN_TC  pi32v2-llvm's bin/ (default ~/.pi32v2-llvm/current/bin)
 #   AC79_SDK      the three JieLi SDK files (default: base/.toolchain/ac79-sdk, fetched if missing)
 #   emcc          Emscripten, for the emulator; else clang with a WASI C library (tools/wasi/emcc)
+#   node and npm  for the assistant, FM-101.mcpb
 set -e
 cd "$(dirname "$0")"
 BASE_AT=cf3ad9c9e019ae550c8995db06b8b6182fc29bfb        # fm1-base, the commit Subtract 101 and Hivegrind FM1 use
@@ -38,4 +39,9 @@ if python3 base/tools/build.py app --web >build/web.log 2>&1; then
     python3 tools/make_emulator.py app/build/emu/app.wasm "$OUT/FM 101 Emulator.html"
 else
     echo "build.sh: the emulator was not rebuilt (build/web.log says why; it needs Emscripten: brew install emscripten)"
+fi
+if command -v npm >/dev/null 2>&1; then
+    tools/make_mcpb.sh "$OUT/FM-101.mcpb" || echo "build.sh: FM-101.mcpb was not rebuilt (npm could not fetch its USB MIDI package)"
+else
+    echo "build.sh: FM-101.mcpb was not rebuilt (it needs Node.js: brew install node)"
 fi

@@ -9,6 +9,7 @@ cpu2_fallback = true           # if the second core ever stops answering, the FM
 cpu2_stack = 4096
 o2 = ["dsp/fm_engine.c", "dsp/fm_fx.c", "dsp/fm_patch.c", "dsp/fm_coach.c", "dsp/fm_ear.c", "dsp/fm_lessons.c"]
 include = ["dsp"]
+emu = ["midi"]                 # the browser emulator takes the computer's messages (remote.inc), as an FM-1 does
 words = "words.tsv"
 tagline = "a three-operator FM synthesizer that explains itself"
 repo = "https://github.com/BestChickCorea/fm-101"
