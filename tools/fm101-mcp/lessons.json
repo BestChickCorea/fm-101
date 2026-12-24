@@ -21,12 +21,12 @@
  {"type":"target","page":1,"op":1,"text":"Now x2. Listen to the middle of the sound go missing.","done":"Only odd harmonics: hollow, like a clarinet or a square wave.","target":{"p":11,"v":10,"near":0,"from":3},"allow":[11]},
  {"type":"target","page":1,"op":1,"text":"And x3.","done":"Every third harmonic is missing: thinner and more nasal.","target":{"p":11,"v":15,"near":0,"from":10},"allow":[11]},
  {"type":"target","page":1,"op":1,"text":"With less index, go right up to x14.","done":"A few harmonics, very high up: the tine of an electric piano.","target":{"p":11,"v":43,"near":0,"from":15},"allow":[11]},
- {"type":"target","page":1,"op":1,"text":"Last, all the way down to x0.50.","done":"New harmonics between the old ones: the note seems to drop an octave.","target":{"p":11,"v":0,"near":0,"from":43},"allow":[11]}]},
+ {"type":"target","page":1,"op":1,"text":"Last, all the way down to x0.50.","done":"New harmonics between the old ones: it seems to drop an octave. For high whole ratios: F32 MUSIC BOX.","target":{"p":11,"v":0,"near":0,"from":43},"allow":[11]}]},
 {"title":"BELLS","about":"Ratios that clash on purpose.","steps":[
  {"type":"target","page":1,"op":1,"text":"This rings, but it isn't a bell. Turn OP 2's RATIO to x3.50.","done":"Its harmonics fall between the key's. In tune, but already bell-like.","target":{"p":11,"v":17,"near":0,"from":10},"allow":[11]},
  {"type":"target","page":1,"op":1,"text":"Now x2.76, a ratio measured from real metal bars.","done":"Nothing lines up with the key any more. That clash is what metal sounds like.","target":{"p":11,"v":13,"near":0,"from":17},"allow":[11]},
  {"type":"target","page":1,"op":1,"text":"And x1.41.","done":"Darker and stranger: a gong or a temple bell.","target":{"p":11,"v":6,"near":0,"from":13},"allow":[11]},
- {"type":"target","page":2,"op":0,"text":"Shorten it. This is OP 1's envelope: turn DECAY, KNOB 2, down.","done":"The same metal, now a block. How long it rings says how big it is.","target":{"p":8,"v":60,"near":3,"from":104},"allow":[8]}]},
+ {"type":"target","page":2,"op":0,"text":"Shorten it. This is OP 1's envelope: turn DECAY, KNOB 2, down.","done":"The same metal, now a block: how long it rings is its size. F30 GAMELAN clashes and rings on.","target":{"p":8,"v":60,"near":3,"from":104},"allow":[8]}]},
 {"title":"LOUDNESS IN TIME","about":"Attack, decay, sustain, release.","steps":[
  {"type":"target","page":2,"op":0,"text":"Hold a key: it holds, like an organ. Turn OP 1's SUSTAIN, KNOB 3, to zero.","done":"Now it dies away while you hold: struck, not blown.","target":{"p":9,"v":0,"near":3,"from":127},"allow":[9]},
  {"type":"target","page":2,"op":0,"text":"Turn DECAY up. Hold a key and follow the dot.","done":"A longer fall: from a pluck towards a piano.","target":{"p":8,"v":96,"near":3,"from":62},"allow":[8]},
@@ -51,7 +51,7 @@
 {"title":"TWO INTO ONE","about":"Algorithm 3: two modulators, one voice.","steps":[
  {"type":"target","page":1,"op":2,"text":"OP 2 and OP 3 both point at OP 1 now. Turn up OP 3's LEVEL.","done":"A second set of harmonics on top of the first: body from one, edge from the other.","target":{"p":26,"v":56,"near":3,"from":0},"allow":[26]},
  {"type":"target","page":1,"op":2,"text":"Turn OP 3's RATIO down to x1.41.","done":"Two sets that don't agree: a gong. OP 2 alone would still be in tune.","target":{"p":22,"v":6,"near":0,"from":27},"allow":[22]},
- {"type":"target","page":2,"op":2,"text":"OP 3's sustain is now zero. Turn its DECAY down.","done":"The clash is only in the first instant: a mallet. Then the clean tone rings.","target":{"p":30,"v":34,"near":3,"from":90},"allow":[30]}]},
+ {"type":"target","page":2,"op":2,"text":"OP 3's sustain is now zero. Turn its DECAY down.","done":"The clash is only the first instant, then the clean tone rings. F31 KALIMBA is made this way.","target":{"p":30,"v":34,"near":3,"from":90},"allow":[30]}]},
 {"title":"ONE INTO TWO","about":"Algorithm 4: one modulator, two voices.","steps":[
  {"type":"target","page":0,"op":2,"text":"Turn ALGORITHM to 4: OP 3 bends both of the others.","done":"Two carriers with one modulator. They brighten and darken together.","target":{"p":33,"v":3,"near":0,"from":1},"allow":[33]},
  {"type":"target","page":1,"op":1,"text":"Move the second one up: OP 2's RATIO to x5.","done":"A peak over the note, almost a vowel. Singers' voices have peaks like this.","target":{"p":11,"v":22,"near":0,"from":3},"allow":[11]},
@@ -66,7 +66,7 @@
  {"type":"target","page":3,"op":0,"text":"Point it at the INDEX with KNOB 2.","done":"Harmonics come and go: FM's own wah.","target":{"p":36,"v":1,"near":0,"from":0},"allow":[36]},
  {"type":"target","page":3,"op":0,"text":"Slow it right down: RATE, KNOB 3.","done":"One long sweep. Pads live on this.","target":{"p":37,"v":40,"near":3,"from":88},"allow":[37]},
  {"type":"target","page":3,"op":0,"text":"It is faster again. Turn the WAVE, KNOB 1, to S&H.","done":"A new random place each time: a restless robot.","target":{"p":35,"v":3,"near":0,"from":0},"allow":[35]},
- {"type":"target","page":3,"op":0,"text":"Back to a sine. Now point it at the LEVEL.","done":"The volume pulses: tremolo, as on an old electric piano.","target":{"p":36,"v":2,"near":0,"from":1},"allow":[36]}]},
+ {"type":"target","page":3,"op":0,"text":"Back to a sine. Now point it at the LEVEL.","done":"The volume pulses: tremolo. F29 VIBRAPHONE has it, as the real one does.","target":{"p":36,"v":2,"near":0,"from":1},"allow":[36]}]},
 {"title":"DRUMS","about":"Fixed pitch, short envelopes, noise.","steps":[
  {"type":"target","page":1,"op":0,"text":"A drum has its own pitch. Hold SEL and turn KNOB 1, so OP 1 is FIXED. Play up and down.","done":"Every key gives the same pitch now.","target":{"p":1,"v":1,"near":0,"from":0},"allow":[1]},
  {"type":"target","page":1,"op":0,"text":"Turn KNOB 1 down to 76 Hz. Headphones help: a small speaker loses this.","done":"Low enough to feel: the body of a kick.","target":{"p":2,"v":32,"near":3,"from":62},"allow":[2]},

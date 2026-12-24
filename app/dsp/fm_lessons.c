@@ -53,7 +53,7 @@ static const fm_step_t TUNED[] = {
     AIM(LP_EDIT, 2, P(2, RATIO), X14, "With less index, go right up to x14.",
         "A few harmonics, very high up: the tine of an electric piano.", {P(2, LEVEL), 44}, END),
     AIM(LP_EDIT, 2, P(2, RATIO), X05, "Last, all the way down to x0.50.",
-        "New harmonics between the old ones: the note seems to drop an octave.", {P(2, LEVEL), 74}, END)};
+        "New harmonics between the old ones: it seems to drop an octave. For high whole ratios: F32 MUSIC BOX.", {P(2, LEVEL), 74}, END)};
 static const fm_step_t BELLS[] = {
     AIM(LP_EDIT, 2, P(2, RATIO), X35, "This rings, but it isn't a bell. Turn OP 2's RATIO to x3.50.",
         "Its harmonics fall between the key's. In tune, but already bell-like.",
@@ -63,7 +63,7 @@ static const fm_step_t BELLS[] = {
         "Nothing lines up with the key any more. That clash is what metal sounds like.", END),
     AIM(LP_EDIT, 2, P(2, RATIO), X141, "And x1.41.", "Darker and stranger: a gong or a temple bell.", END),
     AIM(LP_ENV, 1, P(1, D), 60, "Shorten it. This is OP 1's envelope: turn DECAY, KNOB 2, down.",
-        "The same metal, now a block. How long it rings says how big it is.", END)};
+        "The same metal, now a block: how long it rings is its size. F30 GAMELAN clashes and rings on.", END)};
 static const fm_step_t LOUD[] = {
     AIM(LP_ENV, 1, P(1, S), 0, "Hold a key: it holds, like an organ. Turn OP 1's SUSTAIN, KNOB 3, to zero.",
         "Now it dies away while you hold: struck, not blown.",
@@ -111,7 +111,7 @@ static const fm_step_t YSUM[] = {
     AIM(LP_EDIT, 3, P(3, RATIO), X141, "Turn OP 3's RATIO down to x1.41.",
         "Two sets that don't agree: a gong. OP 2 alone would still be in tune.", END),
     AIM(LP_ENV, 3, P(3, D), 34, "OP 3's sustain is now zero. Turn its DECAY down.",
-        "The clash is only in the first instant: a mallet. Then the clean tone rings.", {P(3, S), 0}, {P(3, D), 90}, END)};
+        "The clash is only the first instant, then the clean tone rings. F31 KALIMBA is made this way.", {P(3, S), 0}, {P(3, D), 90}, END)};
 static const fm_step_t SPLIT[] = {
     AIM(LP_HOME, 3, P_ALGO, 3, "Turn ALGORITHM to 4: OP 3 bends both of the others.",
         "Two carriers with one modulator. They brighten and darken together.",
@@ -139,7 +139,7 @@ static const fm_step_t MOVING[] = {
     AIM(LP_LFO, 1, P_LFO_WAVE, LFO_SH, "It is faster again. Turn the WAVE, KNOB 1, to S&H.",
         "A new random place each time: a restless robot.", {P_LFO_RATE, 96}, END),
     AIM(LP_LFO, 1, P_LFO_DEST, DEST_LEVEL, "Back to a sine. Now point it at the LEVEL.",
-        "The volume pulses: tremolo, as on an old electric piano.", {P_LFO_WAVE, 0}, {P_LFO_DEPTH, 110}, {P_LFO_RATE, 90}, END)};
+        "The volume pulses: tremolo. F29 VIBRAPHONE has it, as the real one does.", {P_LFO_WAVE, 0}, {P_LFO_DEPTH, 110}, {P_LFO_RATE, 90}, END)};
 static const fm_step_t DRUMS[] = {
     AIM(LP_EDIT, 1, P(1, FIXED), 1, "A drum has its own pitch. Hold SEL and turn KNOB 1, so OP 1 is FIXED. Play up and down.",
         "Every key gives the same pitch now.",
