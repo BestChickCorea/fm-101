@@ -14,6 +14,10 @@ export const ENCODERS = ['SELECT', 'ALGORITHM', 'PRESETS', 'K1', 'K2', 'K3', 'K4
 export const PAGES = ['Home', 'Operator', 'Envelope', 'LFO', 'Echo & chorus', 'Reverb', 'Voices', 'Settings',
   'Arpeggio', 'Chords', 'Euclid', 'Turing'];
 export const HUB = { off: 0, menu: 1, trainer: 2, lesson: 3 };
+/* (the screen has room for "DLY TIME"; the page for the word) */
+const LONG = { 'delay.time': 'Echo time', 'delay.mix': 'Echo amount', 'reverb.size': 'Room size', 'reverb.mix': 'Reverb amount', 'lfo.target': 'What it moves', 'voice.mono': 'Chords or one note', 'rhythm.generator': 'What PLAY starts', 'chords.progression': 'Progression' };
+const NAMES = { op: 'OP', lfo: 'LFO', midi: 'MIDI', hz: 'Hz' };
+export const nice = c => LONG[c.key] ?? c.label.replace(/^OP \d /, '').toLowerCase().split(' ').map((w, n) => NAMES[w] ?? (n ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 const two = v => [(v >> 7) & 127, v & 127], val = v => two(v + 8192), num = (d, i) => (d[i] << 7) | d[i + 1];
 const str = d => String.fromCharCode(...d);
 const cstrs = d => str(d).split('\0');

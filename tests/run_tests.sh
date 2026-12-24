@@ -15,6 +15,9 @@ done
 if command -v node >/dev/null 2>&1 && [ -f app/build/emu/app.wasm ]; then
     node tests/emu_smoke.mjs app/build/emu/app.wasm | tail -1
     node tools/make_controls.mjs app/build/emu/app.wasm --check
+    # the words and the places on the page of controls, and what the guide, the README and the assistant say of them
+    node tests/teacher_check.mjs app/build/emu/app.wasm
+    python3 tools/facts.py --check
     # the installer's Controls tab, in Chrome (npm install --no-save puppeteer-core in tests/web)
     if [ -d tests/web/node_modules/puppeteer-core ] && [ -f "site/FM 101 Installer.html" ]; then
         out=$(node tests/web/controls_page.mjs "site/FM 101 Installer.html" app/build/emu/app.wasm) || { echo "$out"; exit 1; }

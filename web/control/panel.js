@@ -3,25 +3,36 @@
 // its menu, and an editor for the part chosen there. "All controls" is the other layout: every one of them at once.
 // The controls are the FM-1's own (fm.js asks it). Before one is connected the page shows controls.json, the firmware
 // inside this page with its first sound. Nothing is kept on the FM-1 until Save.
-// The emulator's page has it too (web/emulator.html, its Show controls button): there window.fm101Emu is the FM-1.
-import { FM, HUB, PAGES } from './fm.js';
+// Each control says where it is on the FM-1 and what it is doing to the sound now. Neither is written here: the places are
+// found by turning every knob of the firmware (tools/make_controls.mjs), the words are the firmware's (teacher.js).
+// The emulator's page has it too, under the emulator (web/emulator.html): there window.fm101Emu is the FM-1.
+import { FM, HUB, PAGES, nice } from './fm.js';
 import { askAll } from '../../base/web/fm1ports.js';
+import { teacher } from './teacher.js';
 
 const SNAP = /*SNAP*/null;                                     // controls.json
 const $ = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e ? (e[k] = v) : e.setAttribute(k, v); e.append(...kids); return e; };
 const S = (tag, props = {}, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-/* (the screen has room for "DLY TIME"; the page for the word) */
-const LONG = { 'delay.time': 'Echo time', 'delay.mix': 'Echo amount', 'reverb.size': 'Room size', 'reverb.mix': 'Reverb amount', 'lfo.target': 'What it moves', 'voice.mono': 'Chords or one note', 'rhythm.generator': 'What PLAY starts', 'chords.progression': 'Progression' };
-const NAMES = { op: 'OP', lfo: 'LFO', midi: 'MIDI', hz: 'Hz' };
-const nice = c => LONG[c.key] ?? c.label.replace(/^OP \d /, '').toLowerCase().split(' ').map((w, n) => NAMES[w] ?? (n ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 const root = document.getElementById('fmc');
-const EMU = window.fm101Emu ?? null;                           // { power(), send(bytes), shown(on) }, and hear, alive, toggle set here
+const EMU = window.fm101Emu ?? null;                           // { power(), send(bytes) }, and hear, alive set here
 const T = EMU ? {
   connect: 'Turn on', off: 'It is off.', start: 'Turn it on, then move something: here it says what is happening to the sound.', wait: 'Starting…', on: 'On',
   where: 'in this browser', saved: 'Saved. You can close this page.', kept: 'Kept. It is written once the sound stops, and says SAVED: don’t close this page before that.' } : {
   connect: 'Connect', off: 'Not connected.', start: 'Connect, then move something: the FM-1 says here what is happening to the sound.', wait: 'Looking for the FM-1…', on: 'Connected',
   where: 'on the FM-1', saved: 'Saved. You can switch off.', kept: 'Kept. The FM-1 writes it once the sound stops, and says SAVED: don’t switch off before that.' };
+const TEACH = teacher(Uint8Array.from(atob(/*TEACHER*/''), c => c.charCodeAt(0)), SNAP.controls);
+/* the settings have no words on the FM-1 */
+const SETTING = {
+  theme: 'The colors of the FM-1’s screen. Two themes are high contrast.', key_velocity: 'The keys only estimate how hard you press. EVEN smooths that out, FULL RANGE leaves it, FIXED ignores it.',
+  midi_channel: 'The channel it listens to from a MIDI keyboard.', tune: 'Tunes everything, in hundredths of a semitone.',
+  ear_comfort: 'Softens the harshest highs, for long sessions.', low_motion: 'Slows the moving pictures on the FM-1’s screen.' };
+const words_ = key => TEACH.words(key) || SETTING[key.replace('settings.', '')] || '';
+/* where a control is: its knob, for beside its name; and the whole way to it */
+const knobOf = key => { const p = SNAP.places[key]; return !p ? '' : typeof p.knob === 'string' ? p.knob : p.line ? `LINE ${p.line}` : `${p.sel ? 'SEL + ' : ''}KNOB ${p.knob}`; };
+const wayTo = key => { const p = SNAP.places[key]; return !p ? '' : typeof p.knob === 'string' ? `On the FM-1: the ${p.knob} ${p.button ? 'button' : 'knob'}` : `On the FM-1: press ${p.button}${p.presses > 1 ? ` until ${p.page} shows` : ''}, ${p.op ? `PRESETS to operator ${p.op}, ` : p.line ? `SELECT to line ${p.line}, ` : ''}${p.sel ? 'hold SEL and ' : ''}turn KNOB ${p.knob}`; };
+/* the buttons that open these controls, in order */
+const buttonsOf = keys => [...new Set(keys.map(k => { const p = SNAP.places[k]; return p?.button && (p.presses === 2 && p.button === 'FX' ? 'FX twice' : p.button); }).filter(Boolean))].join(', ');
 const STOPPED = 'The emulator stopped. Press Turn on.';
 const MAIN = ['algorithm', 'brightness', 'feedback', 'mod_decay', 'output'];      // the FM-1's Home screen, in its knobs' order
 const GENS = ['arp', 'chords', 'euclid', 'turing'];
@@ -59,6 +70,14 @@ let chosen = 'op1', view = 'one', st = null;                   // the part in th
 const at = key => { const c = byKey.get(key); return c && values[c.i]; };
 const has = key => byKey.has(key);
 
+/* every control's words, as things are now: one may change what another does */
+function explain() {
+  cancelAnimationFrame(explain.f);
+  explain.f = requestAnimationFrame(() => {
+    TEACH.at(at);
+    for (const e of cells) if (e.ex) { const t = words_(e.c.key); if (e.ex.textContent !== t) e.ex.textContent = t; }
+  });
+}
 const say = (t, bad) => { ui.status.lesson = ui.status.keeping = false; ui.status.textContent = t; ui.status.classList.toggle('bad', !!bad); };
 /* how a value reads. A LEVEL is a loudness or an index by the wiring, so its words are kept for each algorithm */
 const wordsKey = c => (/\.level$/.test(c.key) ? `${c.key} ${at('algorithm')}` : c.key);
@@ -192,7 +211,7 @@ function paint(c) {
   if (c.key === 'algorithm') cells.filter(e => /\.level$/.test(e.c.key)).forEach(e => e.show(values[e.c.i]));
   if (c.key === 'algorithm' || (c.key === 'rhythm.generator' && chosen === 'rhythm') || c.key === `${chosen}.pitch_mode`) edit();
   if (/pitch_mode$/.test(c.key)) inUse();
-  map();
+  map(); explain();
 }
 /* what depends on more than one control: the reset buttons, Undo, Compare */
 function marks() {
@@ -212,28 +231,29 @@ let ids = 0;
 function control(c, where) {
   const id = `fmc-${++ids}`, name = nice(c), back = $('button', { type: 'button', className: 'fmc-back', title: 'Back to the saved value' }, '↺');
   back.onclick = () => toSaved(c);
-  const cell = { c, where, back };
+  const ex = $('p', { className: 'fmc-ex', id: `${id}-x` }), tag = $('span', { className: 'fmc-at', title: wayTo(c.key) }, knobOf(c.key));
+  const cell = { c, where, back, ex };
   let row;
   if (c.choices && c.choices.length <= 5) {
     const radios = c.choices.map((t, n) => $('input', { type: 'radio', name: id, value: c.lo + n, id: `${id}-${n}` }));
     radios.forEach(r => { r.onchange = () => put(c, +r.value, true); });
-    row = $('div', { className: 'fmc-c pick', role: 'radiogroup', 'aria-labelledby': `${id}-l` },
-      $('span', { className: 'fmc-l', id: `${id}-l` }, name), back,
-      $('div', { className: 'fmc-opts' }, ...radios.map((r, n) => $('span', {}, r, $('label', { htmlFor: r.id }, c.choices[n])))));
+    row = $('div', { className: 'fmc-c pick', role: 'radiogroup', 'aria-labelledby': `${id}-l`, 'aria-describedby': ex.id },
+      $('span', { className: 'fmc-l', id: `${id}-l` }, name), tag, back,
+      $('div', { className: 'fmc-opts' }, ...radios.map((r, n) => $('span', {}, r, $('label', { htmlFor: r.id }, c.choices[n])))), ex);
     cell.show = v => radios.forEach(r => { r.checked = +r.value === v; r.tabIndex = 0; });
     cell.focus = { focus: () => (radios.find(r => r.checked) ?? radios[0]).focus() };
   } else if (c.choices) {
-    const s = $('select', { id }, ...c.choices.map((t, n) => $('option', { value: c.lo + n }, t)));
+    const s = $('select', { id, 'aria-describedby': ex.id }, ...c.choices.map((t, n) => $('option', { value: c.lo + n }, t)));
     s.onchange = () => put(c, +s.value, true);
-    row = $('div', { className: 'fmc-c' }, $('label', { className: 'fmc-l', htmlFor: id }, name), back, s);
+    row = $('div', { className: 'fmc-c' }, $('label', { className: 'fmc-l', htmlFor: id }, name), tag, back, s, ex);
     cell.show = v => { s.value = v; };
     cell.focus = s;
   } else {
-    const r = $('input', { type: 'range', id, min: c.lo, max: c.hi, step: 1 }), o = $('output', { htmlFor: id });
+    const r = $('input', { type: 'range', id, min: c.lo, max: c.hi, step: 1, 'aria-describedby': ex.id }), o = $('output', { htmlFor: id });
     r.onpointerdown = grip;
     r.oninput = () => put(c, +r.value);
     r.ondblclick = () => toSaved(c);
-    row = $('div', { className: 'fmc-c' }, $('label', { className: 'fmc-l', htmlFor: id }, name), back, o, r);
+    row = $('div', { className: 'fmc-c' }, $('label', { className: 'fmc-l', htmlFor: id }, name), tag, back, o, r, ex);
     cell.show = v => { r.value = v; o.textContent = reads(c, v); r.setAttribute('aria-valuetext', o.textContent); r.style.setProperty('--at', `${(v - c.lo) / (c.hi - c.lo) * 100}%`); };
     cell.focus = r;
   }
@@ -247,7 +267,7 @@ function control(c, where) {
 function envelope(op, where) {
   const cs = ['attack', 'decay', 'sustain', 'release'].map(k => byKey.get(`op${op}.${k}`));
   if (cs.some(c => !c)) return $('div');
-  const [A, D, Su, R] = cs, H = 150, L = 16, TOP = 22, FLOOR = 128;
+  const [A, D, Su, R] = cs, H = 104, L = 16, TOP = 18, FLOOR = 88;
   let W = 600, GAP, HOLD, LEN;                                  /* (one unit is one pixel, so a point is 44 of them on any screen) */
   const fit = w => { W = w; GAP = Math.min(34, W * .07); HOLD = W * .1; LEN = (W - L - 16 - GAP * 2 - HOLD) / 3; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); };
   const len = c => (values[c.i] - c.lo) / (c.hi - c.lo) * LEN;
@@ -280,9 +300,14 @@ function envelope(op, where) {
     };
     g.ondblclick = e => toSaved(...[[A], [D, Su], [R]][nearest(e)]);
   });
+  /* one line of words for the four: the one moved or chosen last */
+  const ex = $('p', { className: 'fmc-ex', id: 'fmc-envx' }), line_ = { c: cs.find(c => c === envelope.last) ?? D, where, ex }, was = new Map(cs.map(c => [c, values[c.i]]));
+  const about = c => { if (line_.c !== c) { line_.c = envelope.last = c; explain(); } };
+  cells.push(Object.assign(line_, { show: () => {} }));
   const fields = cs.map(c => {
     const o = $('b', {}), name = nice(c), back = $('button', { type: 'button', className: 'fmc-back', title: 'Back to the saved value' }, '↺');
-    const f = $('div', { className: 'fmc-val', role: 'slider', tabIndex: 0, 'aria-label': `${name}, operator ${op}`, 'aria-valuemin': c.lo, 'aria-valuemax': c.hi }, $('span', {}, name), o);
+    const f = $('div', { className: 'fmc-val', role: 'slider', tabIndex: 0, 'aria-label': `${name}, operator ${op}`, 'aria-valuemin': c.lo, 'aria-valuemax': c.hi, title: wayTo(c.key), 'aria-describedby': 'fmc-envx' }, $('span', {}, name, ' ', $('i', { className: 'fmc-at' }, knobOf(c.key))), o);
+    f.addEventListener('focus', () => about(c));
     f.onkeydown = e => {
       const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key], to = e.key === 'Home' ? c.lo : e.key === 'End' ? c.hi : by ? values[c.i] + by : null;
       if (to === null || st?.comparing) return;
@@ -290,7 +315,7 @@ function envelope(op, where) {
     };
     f.ondblclick = () => toSaved(c);
     back.onclick = () => toSaved(c);
-    cells.push({ c, where, back, focus: f, show: v => { o.textContent = reads(c, v); f.setAttribute('aria-valuenow', v); f.setAttribute('aria-valuetext', o.textContent); draw(); } });
+    cells.push({ c, where, back, focus: f, show: v => { if (values[c.i] !== was.get(c)) { was.set(c, values[c.i]); about(c); } o.textContent = reads(c, v); f.setAttribute('aria-valuenow', v); f.setAttribute('aria-valuetext', o.textContent); draw(); } });
     const w = $('div', { className: 'fmc-valw' }, f, back);
     w.dataset.key = c.key;
     return w;
@@ -298,13 +323,13 @@ function envelope(op, where) {
   fit(W); envelope.size?.disconnect();
   envelope.size = new ResizeObserver(([e]) => { if (e.contentRect.width) { fit(e.contentRect.width); draw(); } });
   envelope.size.observe(svg);
-  return $('div', { className: 'fmc-envw' }, svg, $('div', { className: 'fmc-vals' }, ...fields));
+  return $('div', { className: 'fmc-envw' }, svg, $('div', { className: 'fmc-vals' }, ...fields), ex);
 }
 
 /* ---- the map ---- */
 function box(id) {
-  const p = PARTS.find(x => x.id === id), name = $('span', { className: 'n' }, p.name), what = $('span', { className: 'w' }), more = $('span', { className: 'm' });
-  const b = $('button', { type: 'button', className: 'fmc-box', onclick: () => choose(id) }, name, what, more, $('span', { className: 'ed', 'aria-hidden': 'true' }, 'Editing'));
+  const p = PARTS.find(x => x.id === id), name = $('span', { className: 'n' }, p.name), what = $('span', { className: 'w' }), more = $('span', { className: 'm' }), key = $('span', { className: 'k', title: 'This part’s button on the FM-1' }, buttonsOf(p.keys().concat(/^op/.test(id) ? [`${id}.attack`] : [])));
+  const b = $('button', { type: 'button', className: 'fmc-box', onclick: () => choose(id) }, name, what, more, key, $('span', { className: 'ed', 'aria-hidden': 'true' }, 'Editing'));
   boxes.set(id, { b, what, more });
   return b;
 }
@@ -372,13 +397,14 @@ function edit() {
   if (view !== 'one') return;
   const p = PARTS.find(x => x.id === chosen), op = /^op(\d)$/.exec(chosen)?.[1], keep = ui.editor.contains(document.activeElement) ? document.activeElement.closest('[data-key]')?.dataset.key : null;
   drop('editor');
-  const about = op ? (role(+op) === 'Heard' ? 'You hear this one. Its envelope is the loudness.' : `You don’t hear it by itself: it ${role(+op).toLowerCase()}, and its level is how many harmonics it adds.`) : ABOUT[chosen];
+  const about = op ? (role(+op) === 'Heard' ? 'You hear this one. Its envelope is the loudness.' : `Not heard by itself: it ${role(+op).toLowerCase()}. Its level adds harmonics.`) : ABOUT[chosen];
   ui.title.textContent = p.name;
   ui.sub.textContent = about;
+  ui.way.textContent = op ? `On the FM-1: EDIT and ENV, and PRESETS picks the operator` : `On the FM-1: ${chosen === 'settings' ? 'GLO, and SELECT picks the line' : buttonsOf(p.keys())}`;
   ui.fields.className = `fmc-fields${op ? ' op' : ''}`;
   ui.fields.replaceChildren(...(op ? [envelope(op, 'editor')] : []), ...p.keys().filter(has).map(k => control(byKey.get(k), 'editor')));
   cells.filter(e => e.where === 'editor').forEach(e => e.show(values[e.c.i]));
-  lock(); marks();
+  lock(); marks(); explain();
   if (keep) {                                                   /* (changing RATIO to FIXED redraws it: stay on that control) */
     const row = ui.fields.querySelector(`[data-key="${keep}"]`);
     (row?.querySelector('input:checked, input[type=range], select, [role=slider]'))?.focus();
@@ -394,6 +420,7 @@ function buildAll() {
     cs.forEach(c => placed.add(c));
     if (!cs.length) return null;
     const card = $('section', { className: 'fmc-sec' }, h, $('div', { className: 'fmc-grid' }, ...cs.map(c => control(c, 'all'))));
+    const by = buttonsOf(cs.map(c => c.key)); if (by) h.append(' ', $('span', { className: 'fmc-by' }, by));
     if (op) card.dataset.op = op;
     if (gen !== undefined) card.dataset.gen = gen;
     if (op || gen !== undefined) h.append(' ', $('span', { className: 'fmc-role' }));
@@ -403,7 +430,7 @@ function buildAll() {
   if (rest.length) cards.push($('section', { className: 'fmc-sec' }, $('h2', {}, 'Other'), $('div', { className: 'fmc-grid' }, ...rest.map(c => control(c, 'all')))));
   ui.all.replaceChildren(...cards);
   cells.filter(e => e.where === 'all').forEach(e => e.show(values[e.c.i]));
-  inUse(); lock(); marks();
+  inUse(); lock(); marks(); explain();
 }
 function inUse() {
   if (view !== 'all') return;
@@ -444,14 +471,15 @@ function shell() {
     $('div', { className: 'fmc-row' }, $('button', { type: 'submit' }, 'Save'), plain('Cancel', () => ui.dialog.close()))));
   ui.main = $('section', { className: 'fmc-main', 'aria-label': 'Main controls' });
   ui.map = $('section', { className: 'fmc-map', role: 'group', 'aria-label': 'Map of the sound: choose a part to edit it' });
-  ui.title = $('h2', { id: 'fmc-title' }); ui.sub = $('p', { className: 'fmc-sub' });
+  ui.title = $('h2', { id: 'fmc-title' }); ui.sub = $('p', { className: 'fmc-sub' }); ui.way = $('p', { className: 'fmc-way' });
   ui.about = $('b', {});
   ui.words = $('span', {}, T.start);
   ui.says = $('p', { className: 'fmc-says' }, ui.about, ui.words);
   ui.fields = $('div', { className: 'fmc-fields' });
-  ui.editor = $('section', { className: 'fmc-editor', 'aria-labelledby': 'fmc-title' }, $('div', { className: 'fmc-head' }, ui.title, ui.sub), ui.says, ui.fields);
+  ui.editor = $('section', { className: 'fmc-editor', 'aria-labelledby': 'fmc-title' }, $('div', { className: 'fmc-head' }, ui.title, ui.sub, ui.way), ui.fields);
+  ui.left = $('div', { className: 'fmc-left' }, ui.says, ui.map);
   ui.all = $('div', { className: 'fmc-all' });
-  ui.one = $('div', { className: 'fmc-one' }, ui.main, $('div', { className: 'fmc-work' }, ui.map, ui.editor));
+  ui.one = $('div', { className: 'fmc-one' }, ui.main, $('div', { className: 'fmc-work' }, ui.left, ui.editor));
   ui.bar = $('div', { className: 'fmc-bar' },
     $('div', { className: 'fmc-link' }, ui.connect, $('div', {}, ui.status, ui.where)), ui.slot,
     $('div', { className: 'fmc-row' }, ui.play, ui.undo, ui.compare, ui.saveOpen, ui.panic),
@@ -461,6 +489,7 @@ function shell() {
 }
 /* which layout: this page's address says it (#controls/all), else the one used last */
 const KEPT = 'fm101-controls-layout';
+const kept = () => { try { return localStorage.getItem(KEPT) === 'all' ? 'all' : 'one'; } catch (_) { return 'one'; /* (a private window) */ } };
 function look(v, asked) {
   view = v; gear();
   if (asked) { try { localStorage.setItem(KEPT, v); } catch (_) { /* (a private window) */ } history.replaceState(null, '', v === 'all' ? '#controls/all' : '#controls'); }
@@ -468,7 +497,7 @@ function look(v, asked) {
   if (EMU) document.body.classList.toggle('every', v === 'all');
   ui.one.hidden = v === 'all'; ui.all.hidden = v !== 'all';
   ui.views.forEach((b, n) => b.setAttribute('aria-pressed', (n === 1) === (v === 'all')));
-  if (v === 'all') { drop('editor'); ui.bar.after(ui.says); buildAll(); } else { drop('all'); ui.all.replaceChildren(); ui.editor.insertBefore(ui.says, ui.fields); edit(); map(); }
+  if (v === 'all') { drop('editor'); ui.bar.after(ui.says); buildAll(); } else { drop('all'); ui.all.replaceChildren(); ui.left.prepend(ui.says); edit(); map(); }
 }
 function slots() {
   ui.slot.replaceChildren(...names.map((n, i) => $('option', { value: i }, n)));
@@ -481,7 +510,7 @@ function build() {
   buildMap(); slots(); look(view);
   if (!live) ui.slot.value = SNAP.slot;
   cells.forEach(e => e.show(values[e.c.i]));
-  map(); lock(); marks();
+  map(); lock(); marks(); explain();
 }
 /* nothing to turn without an FM-1, or while it plays the saved sound. The map and the layouts can be looked through always */
 function lock() {
@@ -629,13 +658,16 @@ function changed() {
 /* ---- the two tabs ---- */
 const tabs = EMU ? [] : ['install', 'controls'].map(n => document.getElementById(`tab-${n}`));
 function tab() {
+  if (EMU) {                                                   /* always there, under the emulator */
+    look(/^#controls\/all$/.test(location.hash) || (!/^#controls/.test(location.hash) && kept() === 'all') ? 'all' : 'one'); follow();
+    if (/^#controls/.test(location.hash)) document.getElementById('controls').scrollIntoView();
+    return;
+  }
   const on = /^#controls\b/.test(location.hash);
-  let kept = 'one'; try { kept = localStorage.getItem(KEPT) === 'all' ? 'all' : 'one'; } catch (_) { /* (a private window) */ }
-  document.body.classList.toggle('fmc-on', on && !EMU); root.hidden = !on;
-  if (on) look(/^#controls\/all$/.test(location.hash) ? 'all' : kept);
+  document.body.classList.toggle('fmc-on', on); root.hidden = !on;
+  if (on) look(/^#controls\/all$/.test(location.hash) ? 'all' : kept());
   tabs.forEach((t, n) => { const sel = !!n === on; t.setAttribute('aria-selected', sel); t.tabIndex = sel ? 0 : -1; });
   if (on) follow();
-  if (EMU) return EMU.shown(on);
   if (on && !live && navigator.permissions) navigator.permissions.query({ name: 'midi', sysex: true }).then(p => { if (p.state === 'granted') connect(); }, () => {});
 }
 tabs.forEach((t, n) => {
@@ -647,9 +679,8 @@ addEventListener('pagehide', () => { if (live) link.close(); });
 shell(); build();
 say(`${T.off} This is ${names[SNAP.slot]}.`);
 if (EMU) {
-  /* the page's button; and however the emulator was turned on, the controls are live by themselves */
+  /* however the emulator was turned on, the controls are live by themselves */
   let last = 0;
-  EMU.toggle = () => { history.replaceState(null, '', root.hidden ? '#controls' : location.pathname + location.search); tab(); };
-  EMU.alive = () => { const now = performance.now(); if (!live && !trying && !root.hidden && now - last > 1500) { last = now; connect(); } };
+  EMU.alive = () => { const now = performance.now(); if (!live && !trying && now - last > 1500) { last = now; connect(); } };
 }
 tab();

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// The emulator's page in Chrome, and the controls beside it (web/control/panel.js, as on the installer's page): one
+// The emulator's page in Chrome, and the controls under it (web/control/panel.js, as on the installer's page): one
 // firmware, changed from either side. What the controls can do is controls_page.mjs's; here it is the two together.
 //   node tests/web/emulator_page.mjs "site/FM 101 Emulator.html" [SHOTS_DIR]
 import puppeteer from 'puppeteer-core';
@@ -32,17 +32,21 @@ const inFM1 = async k => { await sleep(150); const i = SPEC.find(c => c.key === 
 const size = () => p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight, innerWidth, innerHeight]);
 const shot = async n => { if (shots) await p.screenshot({ path: `${shots}/${n}.png` }); };
 
-/* ---- the emulator by itself, as it was; then the controls beside it ---- */
-check(await p.$eval('#fmc', e => !e.offsetParent && e.hidden) && await p.$eval('#dev', e => Math.round(e.getBoundingClientRect().width)) === 1000 && await p.$eval('.guide', e => !!e.offsetHeight), 'the page opens with the emulator by itself, full size');
-await press('Show controls');
-check(/#controls$/.test(p.url()) && await p.$eval('#ctlBtn', e => e.getAttribute('aria-expanded') === 'true' && e.textContent === 'Hide controls'), 'Show controls puts them beside it, at an address of their own');
+/* ---- the emulator full size, and every control open under it ---- */
+check(await p.$eval('#dev', e => Math.round(e.getBoundingClientRect().width)) === 1000 && await p.$eval('.guide', e => !!e.offsetHeight), 'the page opens with the emulator full size');
+check(await p.evaluate(() => { const f = document.getElementById('dev').getBoundingClientRect(), c = document.querySelector('.fmc-main').getBoundingClientRect(); return c.height > 0 && c.top > f.bottom; }) && !await p.$('#ctlBtn'), 'and its controls under it, open, with nothing to press first');
+check(await p.$$eval('.fmc-main .fmc-ex', e => e.length === 5 && e.every(x => x.textContent.length > 12)) && await p.$$eval('.fmc-main .fmc-at', e => e.map(x => x.textContent).join()) === 'ALGORITHM,KNOB 1,KNOB 2,KNOB 3,KNOB 4', 'each says where it is on the FM-1 and what it is doing');
+await p.click('.tools a'); await sleep(300);
+check(await p.evaluate(() => { const t = document.getElementById('ctl-h').getBoundingClientRect().top; return t >= 0 && t < 200; }), 'the link at the top goes to them');
+check(await p.evaluate(() => { const b = document.querySelector('.fmc-bar').getBoundingClientRect(), e = document.querySelector('.fmc-editor').getBoundingClientRect(); return e.bottom - b.top <= innerHeight; }), 'and they fit one screen by themselves');
 check(/^It is off\. This is F02/.test(await text('#fmc-status')) && await p.$$eval('.fmc-main input', e => e.every(x => x.disabled)), 'they wait until it is on, and say so');
 await press('Turn on');
 check(await live() && !await p.$('.powered-off'), `Turn on there starts the emulator (${await text('#fmc-status')})`);
 await settle();
+await p.evaluate(() => scrollTo(0, 0)); await press('Side by side'); await sleep(400);
 { const [w, h, W, H] = await size(), r = await p.$$eval('#dev, .fmc-main, .fmc-map, .fmc-editor', e => e.map(x => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
   const apart = r.every((a, i) => r.every((c, j) => i >= j || a[2] <= c[0] + 1 || c[2] <= a[0] + 1 || a[3] <= c[1] + 1 || c[3] <= a[1] + 1));
-  check(w <= W && h <= H && apart, `the emulator, the map, the main controls and the editor share one screen (${h} px), none over another`); }
+  check(w <= W && h <= H && apart, `the emulator, the map, the main controls and the editor share one screen side by side (${h} px), none over another`); }
 
 /* ---- one sound, changed from both sides ---- */
 let pic = await screen();
@@ -83,14 +87,16 @@ await shot('emulator-all');
 await p.evaluate(() => scrollTo(0, 0)); await press('One screen');
 await p.setViewport({ width: 390, height: 750 }); await sleep(400);
 { const [w, , W] = await size(); check(w <= W, 'nothing runs off the side of a phone'); } await shot('emulator-phone');
-await p.setViewport({ width: 1440, height: 800 }); await sleep(300); await press('Hide controls'); await sleep(300);
-check(await p.$eval('#fmc', e => e.hidden) && await p.$eval('#dev', e => Math.round(e.getBoundingClientRect().width)) === 1000 && !/controls/.test(p.url()), 'Hide controls gives the emulator its size back, still running');
-await turn('SELECT', 1); await press('Show controls'); await sleep(1500);
-check(/^U03/.test(await p.$eval('#fmc-slot', s => s.selectedOptions[0].textContent)), 'opened again, they have what changed meanwhile');
+await p.setViewport({ width: 1440, height: 800 }); await sleep(300);
+check(await p.evaluate(() => document.body.classList.contains('side')), 'back on a wide screen they are side by side again');
+await press('Side by side'); await sleep(300);
+check(await p.$eval('#dev', e => Math.round(e.getBoundingClientRect().width)) === 1000 && await p.$eval('.guide', e => !!e.offsetHeight), 'Side by side again gives the emulator its size back, still running');
+await turn('SELECT', 1); await sleep(600);
+check(/^U03/.test(await p.$eval('#fmc-slot', s => s.selectedOptions[0].textContent)), 'and the controls still follow it');
 
 /* ---- from the address, turned on at the FM-1's own screen, with what was saved ---- */
 await p.close(); p = await open(null, '#controls');
-await p.click('.powered-off');
+check(await p.evaluate(() => scrollY > 300), 'its address goes to the controls'); await p.evaluate(() => scrollTo(0, 0)); await p.click('.powered-off');
 check(await live(), 'turned on at its screen, the controls come alive by themselves');
 check(await p.$$eval('#fmc-slot option', e => e.some(x => x.textContent === 'U01 ASK ME')), 'and the saved sound is there after a reload');
 /* ---- a browser that keeps the firmware on the page, with no audio thread ---- */

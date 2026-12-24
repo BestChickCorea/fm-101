@@ -36,6 +36,7 @@ figure img { width: 240px; height: 240px; image-rendering: pixelated; border-rad
 figcaption { flex: 1 1 260px; color: var(--dim); font-size: 14.5px; }
 figcaption ul { margin: 0; padding-left: 18px; }
 .flow { font: 13.5px/1.5 ui-monospace, "SF Mono", monospace; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+.scroll { overflow-x: auto; }
 .tag { display: inline-block; font-size: 12px; font-weight: 650; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
 footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
 </style>
@@ -44,7 +45,7 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <div class="wrap">
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#start">Quick start</a></li><li><a href="#teacher">The live teacher</a></li><li><a href="#algo">The five wirings</a></li>
-<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#rhythm">It plays by itself</a></li><li><a href="#controls">Controls on the page</a></li><li><a href="#claude">Learning with Claude</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
+<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#rhythm">It plays by itself</a></li><li><a href="#controls">Controls from a computer</a></li><li><a href="#claude">Learning with Claude</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
 </ol></nav>
 <main>
 <h1>FM 101</h1>
@@ -67,8 +68,9 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <h2 id="panel">The panel</h2>
 <table><tr><th>Control</th><th>What it does</th></tr>
 <tr><td><b>SELECT</b></td><td>The sound. With SEL: jumps between factory and yours</td></tr><tr><td><b>ALGORITHM</b></td><td>The wiring, from any page</td></tr><tr><td><b>PRESETS</b></td><td>Which operator, from any page</td></tr>
-<tr><td><b>HOME</b></td><td>Brightness, Feedback, Mod Decay, Output</td></tr><tr><td><b>EDIT</b></td><td>Ratio, Fine, Level, Wave. Again: the next operator. Hold SEL: Fixed pitch, Velocity</td></tr><tr><td><b>ENV</b></td><td>Attack, Decay, Sustain, Release. Again: the next operator</td></tr>
-<tr><td><b>LFO</b></td><td>Wave, what it moves, Rate, Depth</td></tr><tr><td><b>FX</b></td><td>Echo and chorus. Again: reverb</td></tr><tr><td><b>SEQ</b></td><td>Poly or mono, Glide</td></tr><tr><td><b>GLO</b></td><td>Theme, key velocity, MIDI channel, tuning, ear comfort, low motion</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr><tr><td><b>PLAY/STOP</b></td><td>The <a href="#rhythm">rhythm generator</a>, on and off. With SEL: tap the tempo</td></tr><tr><td><b>ARP</b></td><td>Its four pages</td></tr></table>
+<tr><td><b>KNOB 1–4</b></td><td>The page on the screen: see below</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr><tr><td><b>PLAY/STOP</b></td><td>The <a href="#rhythm">rhythm generator</a>, on and off. With SEL: tap the tempo</td></tr><tr><td><b>SEL + FX</b></td><td>The sound as saved, then yours</td></tr></table>
+<p>The other buttons open pages:</p>
+<div class="scroll">{{PANEL}}</div>
 <h2 id="lessons">The lessons</h2>
 <p>Press <b>SEL + HOME</b> for the Learning Hub. <b>SELECT</b> picks a lesson and <b>OCT+</b> starts it. Each step takes under a minute, on the same pages you play on.</p>
 <figure><img src="img/screen-hub.png" alt="The Learning Hub: a list of lessons with a square for each step" width="240" height="240"><figcaption>A square fills for each step you finish. It opens at the first lesson you have not finished.</figcaption></figure>
@@ -99,9 +101,27 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <tr><td><b>Euclid</b></td><td>Hits spread as evenly as they go over some steps</td><td>Steps, Hits, Rotate, Rate</td></tr>
 <tr><td><b>Turing</b></td><td>A melody that loops and slowly changes. Change at 0% locks it</td><td>Length, Change, Range, Rate</td></tr></table>
 <p><b>Tempo:</b> hold SEL and turn KNOB 4 on any of these pages, or tap SEL + PLAY in time. A MIDI keyboard feeds the generator as the FM-1's own keys do. Nothing is written to the FM-1's memory while it plays, so it never stutters: settings and sounds you save are written after you stop.</p>
-<h2 id="controls">Controls on the page</h2>
-<p>Open the <a href="FM 101 Installer.html">installer page</a> in Chrome or Edge, choose <b>Controls</b> at the top, and press Connect. Every control is there at once, live over USB. Move a slider and you hear it; turn a knob on the FM-1 and the page follows. The FM-1's own words about what you just changed show at the top.</p>
-<p>Each operator says whether it is heard or bends another, and that changes as you change the algorithm. You can load any sound and save to a U place, and the page asks before it saves over anything. In a lesson, it moves only what the step leaves free.</p>
+<h2 id="controls">Controls from a computer</h2>
+<p>Every control is also on a web page, in two places. They look and work the same:</p>
+<ul>
+  <li><b>With your FM-1:</b> open the <a href="FM 101 Installer.html#controls">installer page</a> in Chrome or Edge, choose <b>Controls</b> at the top, plug the FM-1 in by USB, and press <b>Connect</b>.</li>
+  <li><b>With no FM-1:</b> open the <a href="FM 101 Emulator.html#controls">emulator</a> and turn it on. The controls are under it. Its own knobs, buttons and keys still work, and <b>Side by side</b> puts both on one screen.</li>
+</ul>
+<p>Move a control and you hear it at once. Turn a knob on the FM-1, or on the emulator, and the page follows.</p>
+<ul>
+  <li><b>Where it is.</b> Beside each name is its knob on the FM-1, and each part of the picture names the button that opens it. What you find on the page, you can find with your hands.</li>
+  <li><b>What it is doing.</b> Under each control are the FM-1's own words for it, at this value and in this wiring. They change as you move it, or anything it depends on.</li>
+  <li><b>Along the top</b> are the wiring and Home's four knobs, always.</li>
+  <li><b>The picture</b> is the path of the sound. Each operator says whether you hear it or which one it bends, and the lines change with the algorithm. Choose a part to edit it.</li>
+  <li><b>Envelopes</b> can be dragged by their points. The points are A, D and R; D goes up and down for the sustain.</li>
+  <li><b>Undo</b> takes back the last thing you did on the page. A whole drag is one step. ↺ beside a control, or a double click, puts it back as it was saved.</li>
+  <li><b>Compare</b> is the FM-1's SEL + FX: the sound as saved, then yours again. Your changes are kept.</li>
+  <li><b>Save</b> asks which U place and which name, and says what it replaces. Wait until it says Saved.</li>
+  <li><b>All controls</b> shows every one at once. The gear has the FM-1's settings.</li>
+  <li>In a lesson, only what the step leaves free will move.</li>
+</ul>
+<h3 id="every">Every control</h3>
+<div class="scroll">{{CONTROLS}}</div>
 <h2 id="claude">Learning with Claude</h2>
 <p>FM 101 comes with an assistant that knows this synth and its lessons. Plug the FM-1 in over USB, double-click <a href="FM-101.mcpb">FM-101.mcpb</a> with the Claude desktop app installed, and choose Install. Then start a lesson and ask.</p>
 <table><tr><th>Ask</th><th>You get</th></tr>
@@ -115,7 +135,7 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <figure><img src="img/screen-kept.png" alt="The footer says: kept, writes when the sound stops" width="240" height="240"><figcaption>Press <b>SAVE</b>, pick a place with SELECT, name it with KNOB 1 and 2, press <b>SAVE</b> again. The sound is kept at once and plays from memory. It is written for good when everything is silent, so saving never clicks. <b>Wait for SAVED before you switch off.</b></figcaption></figure>
 <p><b>SEL + SAVE</b> starts again from one plain sine.</p>
 <h2 id="sounds">The sounds</h2>
-<p>F01 Init Sine, F02 Glass EP, F03 Warm Tines, F04 Drawbars, F05 Solid Bass, F06 Rubber Bass, F07 Tube Bell, F08 Temple, F09 Marimba, F10 Brass Stack, F11 Saw Lead, F12 Formants, F13 Slow Glass, F14 Deep Choir, F15 FM Kick, F16 Steel Hit, F17 Night Keys, F18 Reed Piano, F19 Clav Bite, F20 Toy Piano, F21 Harpsichord, F22 Jazz Organ, F23 Chapel, F24 Soft Grand.</p>
+{{SOUNDS}}
 <h2 id="install">Install</h2>
 <p>Open the <a href="FM 101 Installer.html">installer page</a> in Chrome or Edge, connect the FM-1 by USB, back up, then install.</p>
 <h2 id="next">Coming next</h2>

@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import facts
+
 root = Path(__file__).resolve().parent.parent
 src = Path(sys.argv[1] if len(sys.argv) > 1 else root / "docs/guide.html")
 out = Path(sys.argv[2] if len(sys.argv) > 2 else root / "site/FM 101 Guide.html")
@@ -19,7 +21,9 @@ install = os.environ.get("FM_INSTALL_URL", "https://bestchickcorea.github.io/fm-
 commit = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 build = f"built {datetime.date.today().strftime('%-d %b %Y')} from {commit}"
 page = src.read_text().replace("{{VERSION}}", version).replace("{{BUILD}}", build)
-page = page.replace('href="FM 101 Emulator.html"', f'href="{emu}"').replace("{{INSTALL}}", install)
+for mark, fill in facts.FILL.items():
+    page = page.replace(mark, fill())
+page = re.sub(r'href="FM 101 Emulator.html(#[a-z]+)?"', lambda m: f'href="{emu}{m[1] or ""}"', page).replace("{{INSTALL}}", install)
 
 
 def png_bytes(f):

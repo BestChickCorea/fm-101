@@ -36,8 +36,11 @@ body.fmc-on .tabs button { min-height: 44px; }
 #fmc .gear { font-size: 20px; padding: 0; }
 
 /* a control */
-.fmc-c { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "l b . o" "r r r r"; column-gap: 6px; align-items: center; position: relative; min-width: 0; }
+.fmc-c { display: grid; grid-template-columns: auto auto auto 1fr auto; grid-template-areas: "l t b . o" "r r r r r" "x x x x x"; align-content: start; column-gap: 6px; align-items: center; position: relative; min-width: 0; }
 .fmc-l { grid-area: l; }
+.fmc-at { grid-area: t; font-size: 11px; font-weight: 600; font-style: normal; letter-spacing: .03em; color: var(--accent); white-space: nowrap; }
+#fmc .fmc-ex { grid-area: x; font-size: 13px; line-height: 1.3; color: var(--dim); min-height: 2.6em; }
+#fmc .pick .fmc-ex, #fmc select + .fmc-ex { margin-top: 5px; }
 .fmc-c output { grid-area: o; font-weight: 600; font-variant-numeric: tabular-nums; }
 .fmc-c > select, .fmc-opts { grid-area: r; }
 .fmc-c input[type=range] { grid-area: r; width: 100%; height: 44px; margin: -6px 0; background: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
@@ -62,11 +65,12 @@ body.fmc-on .tabs button { min-height: 44px; }
 .locked .fmc-opts input, .locked input[type=range] { cursor: default; }
 
 /* the main controls */
-.fmc-main { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 6px 24px; padding: 8px 0 10px; border-block: 1px solid var(--edge); margin: 2px 0 12px; }
+.fmc-main { align-items: start; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 6px 24px; padding: 6px 0 4px; border-block: 1px solid var(--edge); margin: 0 0 10px; }
 
 /* the map: three lanes of boxes, and the lines between them */
-.fmc-work { display: grid; grid-template-columns: 5fr 6fr; gap: 24px; align-items: stretch; }
-.fmc-map { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; padding: 10px 0 4px; min-height: 420px; }
+.fmc-left { display: flex; flex-direction: column; min-width: 0; }
+.fmc-work { display: grid; grid-template-columns: 4fr 7fr; gap: 24px; align-items: stretch; }
+.fmc-map { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; padding: 8px 0 0; flex: 1; min-height: 360px; }
 .fmc-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .fmc-wires path { fill: none; stroke: var(--fg); stroke-width: 2; }
 .fmc-wires .tip { fill: var(--fg); stroke: none; }
@@ -82,20 +86,24 @@ body.fmc-on .tabs button { min-height: 44px; }
 #fmc .fmc-box[aria-pressed="true"] { border: 4px solid var(--accent); background: var(--soft); }
 .fmc-box .n { font-weight: 700; font-size: 15px; }
 .fmc-box .m { color: var(--dim); font-size: 13px; }
+.fmc-box .k { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--accent); }
 .fmc-box .ed { display: none; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 1px 10px; border-radius: 9px; background: var(--accent); color: var(--bg); font-size: 12px; font-weight: 700; line-height: 1.5; }
 .fmc-box[aria-pressed="true"] .ed { display: block; }
 #fmc .fmc-out { align-self: center; padding-left: 4px; font-weight: 600; }
 
 /* the editor */
-.fmc-editor { border: 1px solid var(--edge); border-radius: 14px; padding: 12px 18px; min-width: 0; min-height: 478px; }
+.fmc-editor { border: 1px solid var(--edge); border-radius: 14px; padding: 8px 18px 4px; min-width: 0; }
 .fmc-head { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
 .fmc-sub { color: var(--dim); }
+.fmc-way { font-size: 12px; font-weight: 600; color: var(--accent); margin-left: auto !important; }
+.fmc-by { font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--accent); margin-left: 4px; }
 .fmc-says { min-height: 42px; padding-left: 12px; border-left: 4px solid var(--accent); }
-#fmc .fmc-says { margin: 8px 0 12px; }
+#fmc .fmc-says { margin: 2px 0 8px; }
 .fmc-says b:not(:empty) { margin-right: .5em; }
-.fmc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; align-items: start; }
+#fmc .fmc-envw .fmc-ex { margin-top: 5px; min-height: 1.35em; }
+.fmc-fields { margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; align-items: start; }
 .fmc-envw { grid-column: 1 / -1; }
-.fmc-env { display: block; width: 100%; height: 150px; overflow: visible; }
+.fmc-env { display: block; width: 100%; height: 104px; overflow: visible; }
 .env-floor { stroke: var(--edge); }
 .env-shape { fill: var(--soft); }
 .env-line { fill: none; stroke: var(--accent); stroke-width: 3; }
@@ -149,6 +157,7 @@ body.fmc-on .tabs button { min-height: 44px; }
   #fmc .look button { padding: 2px 8px; font-size: 13px; }
   .fmc-main { gap: 0 16px; padding: 4px 0; margin: 0 0 6px; }
   .fmc-main .fmc-l, .fmc-main output { font-size: 13px; }
+  #fmc .fmc-main .fmc-ex, .fmc-main .fmc-at, .fmc-box .k { display: none; }      /* (the words above the map follow them) */
   .fmc-main .fmc-opts label { padding: 2px 4px; font-size: 12px; white-space: normal; line-height: 1.15; }
   .fmc-main input[type=range] { margin: -9px 0 !important; }
   .fmc-map { gap: 16px; padding: 8px 0 0; }
