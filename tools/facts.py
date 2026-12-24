@@ -68,8 +68,27 @@ def controls():
     return "\n".join(out) + "</table>"
 
 
+def nice(n):
+    return n.title().replace("Ep", "EP").replace("Fm ", "FM ")
+
+
+def by_lesson():
+    """the sounds the assistant's notes name for each lesson (tools/fm101-mcp/reference.mjs)"""
+    notes = re.findall(r"^    next: '(.*)' },$", (ROOT / "tools/fm101-mcp/reference.mjs").read_text(), flags=re.M)
+    if len(notes) != len(LESSONS):
+        raise SystemExit(f"reference.mjs: {len(notes)} notes for {len(LESSONS)} lessons")
+    return [sorted(set(re.findall(r"\bF\d\d\b", n))) for n in notes]
+
+
 def sounds():
-    return "<p>" + ", ".join(n[:4] + n[4:].title().replace("Ep", "EP").replace("Fm ", "FM ") for n in FACTORY) + ".</p>"
+    names = {n[:3]: nice(n[4:]) for n in FACTORY}
+    out = ["<p>" + ", ".join(f"{k} {n}" for k, n in names.items()) + ".</p>", "<h3>Sounds that show a lesson</h3>",
+           "<p>Load one after its lesson and find what the lesson was about.</p>", "<table><tr><th>Lesson</th><th>Hear it in</th></tr>"]
+    for i, (c, fs) in enumerate(zip(LESSONS, by_lesson())):
+        if fs:
+            title = re.sub(r"\b(In|Into|And)\b", lambda m: m[0].lower(), c["title"].title())
+            out.append(f"<tr><td>{i + 1} {title}</td><td>{', '.join(f + ' ' + names[f] for f in fs)}</td></tr>")
+    return "\n".join(out) + "</table>"
 
 
 FILL = {"{{PANEL}}": panel, "{{CONTROLS}}": controls, "{{SOUNDS}}": sounds}
@@ -98,6 +117,15 @@ def check():
             n = known.get(m[1], "")
             if m[2].isupper() and not m[2].strip().startswith(n):
                 bad.append(f"{f}: \"{m.group(0).strip()}\" is {m[1]} {n}")
+    said = {"the lessons": " ".join(s["done"] + " " + s["text"] for c in LESSONS for s in c["steps"]), "the assistant": (ROOT / "tools/fm101-mcp/reference.mjs").read_text()}
+    for f, t in said.items():
+        for m in re.finditer(r"\b(F\d\d) ([A-Z][A-Z ]+[A-Z])", t):
+            if not m[2].startswith(known.get(m[1], "?")):
+                bad.append(f"{f}: \"{m.group(0)}\" is {m[1]} {known.get(m[1])}")
+    shown = {f for fs in by_lesson() for f in fs}
+    alone = [n for n in FACTORY[1:] if n[:3] not in shown]
+    if alone:
+        bad.append(f"sounds that no lesson's notes name (tools/fm101-mcp/reference.mjs): {', '.join(alone)}")
     for k in FILL:
         if k not in guide:
             bad.append(f"docs/guide.html: no {k}")

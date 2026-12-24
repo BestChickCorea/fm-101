@@ -15,7 +15,7 @@
  {"type":"target","page":0,"op":1,"text":"Two equal sines, added. Turn ALGORITHM to 2, so OP 2 bends OP 1 instead.","done":"Same two sines, but new harmonics appeared. That is FM: one wave bending another.","target":{"p":33,"v":1,"near":0,"from":0},"allow":[33]},
  {"type":"target","page":1,"op":1,"text":"OP 2 is a modulator now. Its LEVEL is called the index. Turn it up to the mark.","done":"More index, more harmonics. It works like opening a filter, but from nothing.","target":{"p":15,"v":78,"near":3,"from":58},"allow":[15]},
  {"type":"target","page":1,"op":1,"text":"Further. Watch the harmonics spread to the right as you go.","done":"Buzzing now. The low harmonics thinned out: their energy moved upwards.","target":{"p":15,"v":112,"near":3,"from":78},"allow":[15]},
- {"type":"target","page":1,"op":1,"text":"And all the way back down, almost to nothing.","done":"Nearly a pure sine again. Index is FM's brightness control: remember this one.","target":{"p":15,"v":22,"near":3,"from":112},"allow":[15]}]},
+ {"type":"target","page":1,"op":1,"text":"And all the way back down, almost to nothing.","done":"Nearly a pure sine again. Index is FM's brightness control. F25 GROWL BASS moves it by itself.","target":{"p":15,"v":22,"near":3,"from":112},"allow":[15]}]},
 {"title":"RATIOS IN TUNE","about":"Brass, clarinet and tines, from one knob.","steps":[
  {"type":"target","page":1,"op":1,"text":"RATIO decides which harmonics appear. Turn it down from x5 to x1.","done":"x1 makes every harmonic: full, like brass or a saw wave.","target":{"p":11,"v":3,"near":0,"from":22},"allow":[11]},
  {"type":"target","page":1,"op":1,"text":"Now x2. Listen to the middle of the sound go missing.","done":"Only odd harmonics: hollow, like a clarinet or a square wave.","target":{"p":11,"v":10,"near":0,"from":3},"allow":[11]},
@@ -36,7 +36,7 @@
  {"type":"target","page":2,"op":1,"text":"OP 2 has an envelope too, and it moves the brightness. Turn its SUSTAIN to zero.","done":"It starts bright and mellows as it rings. Real strings do exactly this.","target":{"p":20,"v":0,"near":3,"from":127},"allow":[20]},
  {"type":"target","page":2,"op":1,"text":"Now make the brightness fade fast: OP 2's DECAY down.","done":"Just a flash of brightness: a pick on a string.","target":{"p":19,"v":36,"near":3,"from":80},"allow":[19]},
  {"type":"target","page":2,"op":1,"text":"Its sustain is up again. Turn OP 2's ATTACK up, so the brightness comes late.","done":"It blooms after the note starts. This is the secret of FM brass.","target":{"p":18,"v":50,"near":3,"from":0},"allow":[18]},
- {"type":"target","page":0,"op":0,"text":"On Home, MOD DECAY, KNOB 3, stretches every modulator's fade at once. Turn it up.","done":"One knob from pluck to bow. Good for shaping a sound quickly.","target":{"p":48,"v":104,"near":3,"from":64},"allow":[48]}]},
+ {"type":"target","page":0,"op":0,"text":"On Home, MOD DECAY, KNOB 3, stretches every modulator's fade at once. Turn it up.","done":"One knob from pluck to bow. F26 SLAP BASS is this lesson at full speed.","target":{"p":48,"v":104,"near":3,"from":64},"allow":[48]}]},
 {"title":"TOUCH AND GLIDE","about":"Velocity, mono and sliding.","steps":[
  {"type":"target","page":1,"op":1,"text":"Hold SEL and turn KNOB 4: OP 2's VELOCITY. Then tap a key lightly, and press one firmly.","done":"Firmer is brighter, not just louder. A MIDI keyboard gives you finer control still.","target":{"p":16,"v":112,"near":3,"from":0},"allow":[16]},
  {"type":"target","page":1,"op":0,"text":"The same for OP 1, the one you hear.","done":"Now loudness follows too. Together they feel like an instrument.","target":{"p":5,"v":64,"near":3,"from":0},"allow":[5]},
@@ -47,7 +47,7 @@
  {"type":"target","page":0,"op":2,"text":"On, to 80%.","done":"A saw wave, from a single operator.","target":{"p":34,"v":101,"near":3,"from":62},"allow":[34]},
  {"type":"target","page":0,"op":2,"text":"And all the way.","done":"It never repeats itself now: noise. Wind, breath and snares start here.","target":{"p":34,"v":127,"near":3,"from":101},"allow":[34]},
  {"type":"target","page":1,"op":0,"text":"Another way to start richer: OP 1's WAVE, KNOB 4. Try HALF.","done":"Half a sine, the rest cut flat: some harmonics before any FM.","target":{"p":6,"v":1,"near":0,"from":0},"allow":[6]},
- {"type":"target","page":1,"op":0,"text":"Turn on past ABS, an octave up, to ODD.","done":"Hollow and reedy. A modulator can wear these shapes too.","target":{"p":6,"v":3,"near":0,"from":1},"allow":[6]}]},
+ {"type":"target","page":1,"op":0,"text":"Turn on past ABS, an octave up, to ODD.","done":"Hollow and reedy. F27 GRIT BASS is this lesson: feedback, and ODD beneath it.","target":{"p":6,"v":3,"near":0,"from":1},"allow":[6]}]},
 {"title":"TWO INTO ONE","about":"Algorithm 3: two modulators, one voice.","steps":[
  {"type":"target","page":1,"op":2,"text":"OP 2 and OP 3 both point at OP 1 now. Turn up OP 3's LEVEL.","done":"A second set of harmonics on top of the first: body from one, edge from the other.","target":{"p":26,"v":56,"near":3,"from":0},"allow":[26]},
  {"type":"target","page":1,"op":2,"text":"Turn OP 3's RATIO down to x1.41.","done":"Two sets that don't agree: a gong. OP 2 alone would still be in tune.","target":{"p":22,"v":6,"near":0,"from":27},"allow":[22]},
@@ -60,7 +60,7 @@
  {"type":"target","page":0,"op":0,"text":"Turn ALGORITHM to 5: OP 3 bends OP 2, which bends OP 1.","done":"Harmonics of harmonics. The richest wiring, and the easiest to overdo.","target":{"p":33,"v":4,"near":0,"from":1},"allow":[33]},
  {"type":"target","page":1,"op":2,"text":"Turn up OP 3, at the top of the stack.","done":"A small change up there is a big change down here.","target":{"p":26,"v":92,"near":3,"from":48},"allow":[26]},
  {"type":"target","page":1,"op":2,"text":"OP 3's RATIO to x2.","done":"The whole tone shifted, though OP 1 and OP 2 never moved.","target":{"p":22,"v":10,"near":0,"from":3},"allow":[22]},
- {"type":"target","page":0,"op":0,"text":"Too much? On Home, turn BRIGHTNESS down: every index at once.","done":"Tamed, with its character kept. Start here whenever a patch gets harsh.","target":{"p":47,"v":34,"near":3,"from":64},"allow":[47]}]},
+ {"type":"target","page":0,"op":0,"text":"Too much? On Home, turn BRIGHTNESS down: every index at once.","done":"Tamed, with its character kept. F28 METAL BASS is a stack too: try it there.","target":{"p":47,"v":34,"near":3,"from":64},"allow":[47]}]},
 {"title":"MOVEMENT","about":"Vibrato, wah, tremolo and a robot.","steps":[
  {"type":"target","page":3,"op":0,"text":"The LFO is a slow wave that moves something for you. Turn up DEPTH, KNOB 4.","done":"The pitch wavers: vibrato.","target":{"p":38,"v":52,"near":3,"from":0},"allow":[38]},
  {"type":"target","page":3,"op":0,"text":"Point it at the INDEX with KNOB 2.","done":"Harmonics come and go: FM's own wah.","target":{"p":36,"v":1,"near":0,"from":0},"allow":[36]},
