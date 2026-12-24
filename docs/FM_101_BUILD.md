@@ -173,7 +173,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 6 | Factory sounds: 16 now, 64 planned | Started |
 | 7 | Ear Trainer | Done, tested in the simulator |
 | 8 | The 15 lessons | Done, tested in the simulator |
-| 9 | Rhythm generator (ARP, PLAY) | Done, tested on a computer (section 11) |
+| 9 | Rhythm generator (ARP, PLAY) | Done. In time on an FM-1 with 0.5-dev (section 11) |
 | 10 | Zoom, earcons, sonification | |
 | 11 | The controls over USB, and the assistant | Done. All its checks passed on an FM-1 with 0.4-dev (section 10) |
 | 12 | USB Control Page | Done, as the installer's Controls tab. Tested in Chrome, not yet on an FM-1 |

@@ -42,6 +42,9 @@
 
 | Check | Build | Result |
 | --- | --- | --- |
+| The rhythm generator, timed over USB at 120 and 180 BPM | 0.5-dev | All four in time, no note left sounding |
+| Every page, the four rhythm pages among them | 0.5-dev | No problems |
+| CPU with F10 playing chords by itself, 3 voices | 0.5-dev | 12 to 13% |
 | The Ear Trainer, played over USB by the assistant | 0.4.1-dev | 9 rounds, 3 lost and 1 won, no problems |
 | Starts, both cores at work | 0.4-dev | Yes |
 | Every page button, checked over USB by the assistant | 0.4-dev | 14 presses, no problems |
@@ -55,7 +58,8 @@
 
 ### Not yet tested on an FM-1
 
-* 0.5-dev itself, and its rhythm generator: how it feels, and the CPU with it running.
+* How the rhythm generator feels to play, tapping the tempo by hand, and a MIDI keyboard feeding it.
+* That settings and lesson progress came through the update to 0.5-dev.
 * The Controls tab.
 * How the evened-out key velocity feels, and how the 16 patches sound beside each other.
 * The lessons with real hands: the check used the same buttons and knobs, pressed over USB.
