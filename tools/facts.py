@@ -119,7 +119,7 @@ def check():
                 bad.append(f"{f}: \"{m.group(0).strip()}\" is {m[1]} {n}")
     said = {"the lessons": " ".join(s["done"] + " " + s["text"] for c in LESSONS for s in c["steps"]), "the assistant": (ROOT / "tools/fm101-mcp/reference.mjs").read_text()}
     for f, t in said.items():
-        for m in re.finditer(r"\b(F\d\d) ([A-Z][A-Z ]+[A-Z])", t):
+        for m in re.finditer(r"\b(F\d\d) ([A-Z][A-Z -]+[A-Z])", t):
             if not m[2].startswith(known.get(m[1], "?")):
                 bad.append(f"{f}: \"{m.group(0)}\" is {m[1]} {known.get(m[1])}")
     shown = {f for fs in by_lesson() for f in fs}
