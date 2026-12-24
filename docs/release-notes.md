@@ -14,6 +14,8 @@ Twenty new sounds, so that every lesson has sounds that show it, and large print
   * **Plucked, bowed and squeezed:** F45 Nylon Pluck, F46 Harp, F47 Accordion, F48 Cello.
 * **Zoom, large print.** Hold GLO from anywhere. The knob you turn fills the screen, with what it is doing, for as long as you need
   to read it. Lessons, the Ear Trainer, saving and the settings are in large print too.
+* **Sound cues,** off until you want them (GLO, SOUND CUES): quiet tones for a step done, a star, a miss and a finished save.
+* **Start the lessons again:** SEL + SAVE in the Learning Hub, twice. Your sounds are not touched.
 * **Lessons name the sounds they lead to,** in their last words. The guide lists the sounds for every lesson.
 
 ### About FM 101

@@ -1,0 +1,103 @@
+# Sound cues: off unless asked for, quiet, and nothing is written while one sounds. And the lessons from the start again
+wait 700
+expect cues 0
+# off: turning past an end says nothing
+turn K2 -3
+wait 30
+expect cue 0
+# MOMENTS: heard once when chosen, and quiet
+tap GLO
+turn SELECT 9
+peakreset
+turn K1 1
+wait 20
+expect cues 1
+expect cue 1
+wait 400
+expect cue 0
+expect peak_db_max -10
+expect peak_db_min -40
+tap HOME
+turn K1 -3
+wait 20
+expect cue 0
+# ALL: the middle of a knob, and its end, once however long you go on
+tap GLO
+turn K1 1
+wait 400
+expect cues 2
+tap HOME
+expect cue_count 2
+turn K1 3
+wait 20
+expect cue_last 6
+expect cue_count 3
+turn K1 1
+wait 20
+expect cue_count 3
+turn K2 -1
+wait 20
+expect cue_last 7
+expect cue_count 4
+turn K2 -2
+wait 20
+expect cue_count 4
+# the ticks are as quiet as the rest, and end
+wait 300
+peakreset
+turn K2 1
+turn K2 -1
+turn K2 -1
+wait 100
+expect cue_count 5
+expect peak_db_max -10
+expect peak_db_min -50
+expect cue 0
+# a step done
+press SEL
+tap HOME
+release SEL
+wait 60
+tap OCT+
+wait 60
+key 7 down 100 0
+wait 60
+expect done 1
+expect cue 1
+key 7 up
+expect learnt_all 1
+wait 3000
+tap HOME
+wait 60
+expect hub 1
+# start again: once asks, a different button calls it off, twice does it
+press SEL
+tap SAVE
+release SEL
+expect learnt_all 1
+tap OCT+
+tap HOME
+wait 60
+expect hub 1
+press SEL
+tap SAVE
+release SEL
+wait 100
+shot cues-ask.png
+expect learnt_all 1
+press SEL
+tap SAVE
+release SEL
+expect learnt_all 0
+expect hub 1
+wait 4500
+# asked, and left: it takes two again
+press SEL
+tap SAVE
+release SEL
+wait 4500
+press SEL
+tap SAVE
+release SEL
+expect learnt_all 0
+tap HOME

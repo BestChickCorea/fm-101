@@ -9,4 +9,5 @@ static const char *const GLO_HELP[] = {
     "Match other instruments.",
     "For long sessions: a softer top, a little quieter.",
     "The pictures move four times a second.",
-    "Large print, a few things at a time. Holding GLO turns it on and off from anywhere."};
+    "Large print, a few things at a time. Holding GLO turns it on and off from anywhere.",
+    "Short, quiet tones. MOMENTS: a step done, a star, a miss, saved. ALL: a knob's middle and its ends too."};

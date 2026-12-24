@@ -108,5 +108,6 @@ shot zoom-chords-knob.png
 tap HOME
 tap GLO
 turn SELECT 9
+turn SELECT -1
 turn K1 -1
 expect zoom 0

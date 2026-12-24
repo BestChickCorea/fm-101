@@ -170,6 +170,7 @@ static void tr_check(void)
     put(put_n(put(t, "MATCH "), hub.score), "%");
     ui.touched = NONE;                   /* the words belong to the answer now */
     ui.view_until = 0;
+    cue(hub.score >= FM_EAR_PASS ? CUE_STAR : CUE_MISS);
     if (hub.score >= FM_EAR_PASS) {
         hub.pass = hub.reveal = 1;
         if (set.stars[hub.tier] < 250u) {
@@ -264,6 +265,24 @@ static int hub_press(uint32_t b, int sh)         /* 1: taken */
     if (!hub.mode || b == B_SEL)
         return 0;
     if (hub.mode == HUB_MENU) {
+        if (b == B_SAVE && sh) {         /* the lessons from the start again: asked twice */
+            const uint32_t now = plat_ms();
+            if (!hub.clear_at || now - hub.clear_at > 4000u) {
+                hub.clear_at = now | 1u;
+                flash_msg("CLEAR ALL SQUARES AND STARS?", "SEL + SAVE AGAIN: YES", 4000u);
+                hub_say("CLEAR ALL SQUARES AND STARS?", "SEL and SAVE again for yes.");
+            } else {
+                hub.clear_at = 0;
+                memset(set.learnt, 0, sizeof set.learnt);
+                memset(set.stars, 0, sizeof set.stars);
+                save_ask(OBJ_SETTINGS);
+                hub.item = 0;
+                cue(CUE_DONE);
+                app_say("CLEARED", "THE LESSONS START AGAIN");
+            }
+            return 1;
+        }
+        hub.clear_at = 0;
         if (b == B_HOME) {
             hub_close();
         } else if (b == B_OCTUP || b == B_PLAY) {
