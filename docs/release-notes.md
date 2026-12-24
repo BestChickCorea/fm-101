@@ -20,6 +20,11 @@
 
 | Check | Build | Result |
 | --- | --- | --- |
+| Starts, both cores at work | 0.4-dev | Yes |
+| Every page button, checked over USB by the assistant | 0.4-dev | 14 presses, no problems |
+| Every control: lowest, highest, middle and past each end | 0.4-dev | 55 controls, no problems |
+| Every factory patch loads and is not EDITED | 0.4-dev | 16 patches, no problems. How they sounded: not reported |
+| Every lesson, walked over USB as a learner would | 0.4-dev | 68 of 68 steps finished |
 | Starts, both cores, CPU with 6 voices of F10 | 0.3-dev | Yes, 2 CORES, 15% |
 | Saving under a ringing sound | 0.3-dev | No click, no flash |
 | Key velocity | 0.3-dev | Works roughly, evened out since |
@@ -27,8 +32,8 @@
 
 ### Not yet tested on an FM-1
 
-* 0.4-dev itself: that it starts, and the evened-out velocity from 0.3.1-dev.
-* The assistant over USB: pages, controls, patches, lessons.
+* How the evened-out key velocity feels, and how the 16 patches sound beside each other.
+* The lessons with real hands: the check used the same buttons and knobs, pressed over USB.
 * A MIDI keyboard in a lesson.
 
 ### Your sounds and settings

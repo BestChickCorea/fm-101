@@ -5,8 +5,8 @@ the sound as you turn it, and the screen jumps to a live picture of what you are
 [Subtract 101](https://github.com/BestChickCorea/subtract-101). Unofficial: not made or endorsed by M-VAVE. MPL-2.0.
 
 > **Status: 0.4-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
-> notes), and saving makes no click or flash. 0.4-dev has passed only its tests on a computer so far
-> ([release notes](docs/release-notes.md)). Installing it is at
+> notes), and saving makes no click or flash. 0.4-dev's pages, controls, patches and lessons
+> were all checked on one too ([release notes](docs/release-notes.md)). Installing it is at
 > your own risk. Back up your FM-1 first, on the installer page.
 
 <img src="docs/img/screen-home.png" width="240" height="240" alt="Home: three operators wired together, glowing as they sound"> <img src="docs/img/screen-ratio.png" width="240" height="240" alt="Editing a ratio: the harmonics, live, and what this ratio does to the sound"> <img src="docs/img/screen-lesson.png" width="240" height="240" alt="A lesson: the target in yellow on the knob and over the harmonics">
