@@ -11,7 +11,8 @@ const CMD = { hello: 1, describe: 2, dump: 3, set: 4, state: 5, act: 6, names: 7
 export const ACT = { load: 1, save: 2, note: 3, panic: 4, button: 5, turn: 6 };
 export const BUTTONS = ['FX', 'SEL', 'ENV', 'LFO', 'EDIT', 'GLO', 'HOME', 'SAVE', 'ARP', 'SEQ', 'PLAY', 'REC', 'OCT-', 'OCT+'];
 export const ENCODERS = ['SELECT', 'ALGORITHM', 'PRESETS', 'K1', 'K2', 'K3', 'K4'];
-export const PAGES = ['Home', 'Operator', 'Envelope', 'LFO', 'Echo & chorus', 'Reverb', 'Voices', 'Settings'];
+export const PAGES = ['Home', 'Operator', 'Envelope', 'LFO', 'Echo & chorus', 'Reverb', 'Voices', 'Settings',
+  'Arpeggio', 'Chords', 'Euclid', 'Turing'];
 export const HUB = { off: 0, menu: 1, trainer: 2, lesson: 3 };
 const two = v => [(v >> 7) & 127, v & 127], val = v => two(v + 8192), num = (d, i) => (d[i] << 7) | d[i + 1];
 const str = d => String.fromCharCode(...d);
@@ -81,9 +82,10 @@ export class FM {
   }
   async state() {
     const d = await this.ask(CMD.state), s = cstrs(d.slice(14)), f = d[2];
+    let at = 14; for (let k = 0; k < 3 && at < d.length; at++) if (!d[at]) k++;      // (after the three texts)
     return { slot: num(d, 0), edited: !!(f & 1), comparing: !!(f & 2), saving: !!(f & 4), done: !!(f & 8), phrase: !!(f & 16), cores: f & 32 ? 2 : 1,
       unwritten: !!(f & 64), page: d[3], op: d[4] + 1, hub: d[5], item: d[6], chapter: d[7], step: d[8], tries: d[9], score: d[10], voices: d[11],
-      cpu: d[12], octave: d[13] - 64, name: s[0], message: [s[1] || '', s[2] || ''].filter(Boolean).join(': ') };
+      cpu: d[12], playing: !!d[at], notes: at + 2 < d.length ? num(d, at + 1) : 0, octave: d[13] - 64, name: s[0], message: [s[1] || '', s[2] || ''].filter(Boolean).join(': ') };
   }
   /* the live teacher: { control: 'RATIO x3.50' or '', text } */
   async says() { const s = cstrs(await this.ask(CMD.says)); return { control: s[0], text: s[1] }; }

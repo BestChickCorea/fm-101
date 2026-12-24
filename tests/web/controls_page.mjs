@@ -41,7 +41,7 @@ await sleep(500);
 check(await p.$eval('#fmc', e => e.hidden) && await p.$eval('main', e => !!e.offsetHeight), 'the page opens on Install, as before');
 await p.click('#tab-controls'); await sleep(200);
 check(await p.$eval('#fmc', e => !e.hidden) && await p.$eval('main', e => !e.offsetHeight), 'the Controls tab opens in its place');
-check(await p.$$eval('.fmc-c', r => r.length) === 55 && await p.$$eval('.fmc-body input, .fmc-body select', e => e.every(x => x.disabled)), 'all 55 controls are shown, and wait for an FM-1');
+check(await p.$$eval('.fmc-c', r => r.length) === 73 && await p.$$eval('.fmc-body input, .fmc-body select', e => e.every(x => x.disabled)), 'all 73 controls are shown, and wait for an FM-1');
 await shot('before');
 await p.click('.fmc-link button');
 await p.waitForFunction(() => /Connected/.test(document.getElementById('fmc-status').textContent), { timeout: 8000 }).catch(() => {});
@@ -66,6 +66,14 @@ await p.evaluate(() => [...document.querySelectorAll('.fmc-row button')].find(x 
 check(/Save the sound as U07 MY PAGE, over INIT SINE\?/.test(asked[0]) && /U07 MY PAGE/.test(await p.$eval('#fmc-slot', s => s.selectedOptions[0].textContent)), 'Save asks first, and then the sound is there');
 await p.select('#fmc-slot', '6'); await sleep(1200);
 check(/F07 TUBE BELL/.test(await p.$eval('#fmc-slot', s => s.selectedOptions[0].textContent)) && await words('Operator 2', 'Ratio') === 'x3.50' && !/EDITED/.test(await text('.fmc-where')), 'a sound chosen on the page loads');
+const play = () => p.evaluate(() => [...document.querySelectorAll('.fmc-row button')].find(x => /^(Play|Stop)$/.test(x.textContent)).click());
+await play(); await sleep(1300);
+check(await p.$$eval('.fmc-row button', b => b.some(x => x.textContent === 'Stop')) && (await words('Rhythm', 'PLAY starts')) === 'ARP', 'Play starts the rhythm generator, and the button turns to Stop');
+await move('Arpeggio', 'Pattern', 1);
+check(/PATTERN DOWN/.test(await text('.fmc-says b')) && /falling/.test(await text('.fmc-says span')), `its settings are explained too ("${await text('.fmc-says span')}")`);
+await shot('rhythm');
+await play(); await sleep(1300);
+check(await p.$$eval('.fmc-row button', b => b.some(x => x.textContent === 'Play')), 'and Stop stops it');
 /* in a lesson: the page says so, and can't move what the step locks */
 link.ex.web_buttons(1 << 1); await sleep(150); link.ex.web_buttons(1 << 1 | 1 << 6); await sleep(150); link.ex.web_buttons(0); await sleep(300);
 link.ex.web_buttons(1 << 13); await sleep(150); link.ex.web_buttons(0); await sleep(300); link.ex.web_buttons(1 << 13); await sleep(150); link.ex.web_buttons(0); await sleep(1200);

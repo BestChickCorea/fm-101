@@ -9,7 +9,7 @@ import { askAll } from '../../base/web/fm1ports.js';
 const SNAP = /*SNAP*/null;                                     // controls.json
 const $ = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e ? (e[k] = v) : e.setAttribute(k, v); e.append(...kids); return e; };
 /* (the screen has room for "DLY TIME"; the page for the word) */
-const LONG = { 'delay.time': 'Echo time', 'delay.mix': 'Echo', 'reverb.size': 'Room size', 'lfo.target': 'LFO moves', 'voice.mono': 'Chords or one note' };
+const LONG = { 'delay.time': 'Echo time', 'delay.mix': 'Echo', 'reverb.size': 'Room size', 'lfo.target': 'LFO moves', 'voice.mono': 'Chords or one note', 'rhythm.generator': 'PLAY starts' };
 const HOME = ['algorithm', 'brightness', 'feedback', 'mod_decay', 'output'];      // (its knobs' order)
 const NAMES = { op: 'OP', lfo: 'LFO', midi: 'MIDI', hz: 'Hz' };
 const nice = c => LONG[c.key] ?? c.label.replace(/^OP \d /, '').toLowerCase().split(' ').map((w, n) => NAMES[w] ?? (n ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
@@ -17,12 +17,12 @@ const root = document.getElementById('fmc');
 /* the FM-1's pages, as cards. An operator's card says what it does in this wiring */
 const GROUPS = [
   ['The whole sound', /^(algorithm|brightness|feedback|mod_decay|output)$/], ['Operator 1', /^op1\./, 0], ['Operator 2', /^op2\./, 1], ['Operator 3', /^op3\./, 2],
-  ['LFO', /^lfo\./], ['Echo and chorus', /^(delay\.|chorus$)/], ['Reverb', /^reverb\./], ['Voices', /^voice\./], ['Settings', /^settings\./]];
+  ['LFO', /^lfo\./], ['Echo and chorus', /^(delay\.|chorus$)/], ['Reverb', /^reverb\./], ['Voices', /^voice\./], ['Rhythm', /^rhythm\./], ['Arpeggio', /^arp\./, , 0], ['Chords', /^chords\./, , 1], ['Euclid', /^euclid\./, , 2], ['Turing', /^turing\./, , 3], ['Settings', /^settings\./]];
 const ROLE = [['heard', 'heard', 'heard'], ['heard', 'bends 1', 'heard'], ['heard', 'bends 1', 'bends 1'], ['heard', 'heard', 'bends 1 and 2'], ['heard', 'bends 1', 'bends 2']];
 
 let fm = null, link = null, access = null, live = false, spec = SNAP.controls, values = SNAP.values.slice(), names = SNAP.names;
 let timer = 0, busy = false, dragging = null, words = new Map(Object.entries(SNAP.texts));
-const cells = new Map(), rows = new Map(), roles = [];         // control -> fn(value) that shows it; its row; the cards' roles
+const cells = new Map(), rows = new Map(), roles = [], cards = [];         // control -> fn(value) that shows it; its row; the cards' roles
 const waiting = new Map();                                     // control -> newest value, until sent
 const ui = {}, asking = new Set();
 const at = key => values[spec.find(c => c.key === key).i];
@@ -67,6 +67,7 @@ async function pump() {
 const paint = c => {
   cells.get(c)?.(values[c.i]);
   if (c.key === 'algorithm') wiring();
+  if (c.key === 'rhythm.generator') cards.forEach((e, n) => e.classList.toggle('off', n !== values[c.i]));
   if (/pitch_mode$/.test(c.key)) pitch(c.key.slice(0, 3));
 };
 function wiring() {
@@ -108,6 +109,7 @@ function shell() {
   ui.saveTo = $('select', { 'aria-label': 'Save to' });
   ui.saveName = $('input', { type: 'text', maxLength: 11, placeholder: 'NAME', 'aria-label': 'Name to save under', autocapitalize: 'characters' });
   ui.save = $('button', { type: 'button', className: 'plain', onclick: save }, 'Save');
+  ui.play = $('button', { type: 'button', className: 'plain', onclick: async () => { await act(() => fm.button('PLAY', 1)); setTimeout(() => act(() => fm.button('PLAY', 0)), 80); } }, 'Play');
   ui.panic = $('button', { type: 'button', className: 'plain', onclick: () => act(() => fm.panic(), 'All notes off.') }, 'All notes off');
   ui.about = $('b', {});
   ui.words = $('span', {}, 'Connect, then move something: the FM-1 says here what is happening to the sound.');
@@ -117,7 +119,7 @@ function shell() {
       $('div', {}, $('h1', {}, 'Controls'), $('p', { className: 'fmc-dim' }, 'Every control of FM 101, live over USB. What you move here you hear at once, and the FM-1 shows it. A sound is only kept when you save it.')),
       $('div', { className: 'fmc-link' }, ui.connect, ui.status)),
     $('div', { className: 'fmc-bar' },
-      $('div', { className: 'fmc-row' }, $('label', { htmlFor: 'fmc-slot' }, 'Sound'), ui.slot, ui.where, $('span', { className: 'gap' }), ui.saveTo, ui.saveName, ui.save, ui.panic),
+      $('div', { className: 'fmc-row' }, $('label', { htmlFor: 'fmc-slot' }, 'Sound'), ui.slot, ui.play, ui.where, $('span', { className: 'gap' }), ui.saveTo, ui.saveName, ui.save, ui.panic),
       $('p', { className: 'fmc-says' }, ui.about, ui.words)),
     ui.body);
 }
@@ -126,12 +128,14 @@ function slots() {
   ui.saveTo.replaceChildren(...names.slice(SNAP.factory).map((n, i) => $('option', { value: i }, n)));
 }
 function build() {
-  cells.clear(); rows.clear(); roles.length = 0;
-  ui.body.replaceChildren(...GROUPS.map(([title, re, op]) => {
+  cells.clear(); rows.clear(); roles.length = cards.length = 0;
+  ui.body.replaceChildren(...GROUPS.map(([title, re, op, gen]) => {
     const h = $('h2', {}, title);
     if (op !== undefined) { roles[op] = $('span', { className: 'fmc-role' }); h.append(' ', roles[op]); }
-    return $('section', { className: `fmc-sec${op !== undefined ? ' fmc-op' : ''}` }, h, $('div', { className: 'fmc-grid' }, ...spec.filter(c => re.test(c.key)).sort((a, b) => HOME.indexOf(a.key) - HOME.indexOf(b.key)).map(control)));
-  }));
+    const card = $('section', { className: `fmc-sec${op !== undefined ? ' fmc-op' : ''}` }, h, $('div', { className: 'fmc-grid' }, ...spec.filter(c => re.test(c.key)).sort((a, b) => HOME.indexOf(a.key) - HOME.indexOf(b.key)).map(control)));
+    if (gen !== undefined) cards[gen] = card;
+    return card;
+  }).filter(e => spec.length > 60 || e.querySelector('.fmc-c')));
   spec.forEach(paint);
   slots(); lock();
 }
@@ -168,7 +172,7 @@ async function follow() {
       const st = await fm.state();
       edited = st.edited && !st.hub;
       if (document.activeElement !== ui.slot) ui.slot.value = st.slot;
-      ui.slot.disabled = !!st.hub; ui.save.disabled = !!st.hub;
+      ui.slot.disabled = !!st.hub; ui.save.disabled = !!st.hub; ui.play.disabled = !!st.hub; ui.play.textContent = st.playing ? 'Stop' : 'Play';
       ui.where.textContent = [st.hub === HUB.lesson ? `Lesson ${st.chapter + 1}, step ${st.step + 1}${st.done ? ', done' : ''}` : st.hub === HUB.menu ? 'Learning Hub' : st.hub ? 'Ear Trainer' : edited ? 'EDITED' : '',
         `${PAGES[st.page] ?? ''} page`, st.unwritten ? 'waiting to save' : ''].filter(Boolean).join(' · ');
       if (!waiting.size && !busy && dragging === null) {

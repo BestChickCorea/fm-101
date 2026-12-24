@@ -1,5 +1,13 @@
 <!-- What changed, what was tried on a real FM-1 and with which build, and what was not. Update it before each release. -->
-# FM 101 0.4.1-dev
+# FM 101 0.5-dev
+
+### New in 0.5-dev
+
+* **A rhythm generator.** PLAY starts it, ARP shows its four pages: Arpeggio, Chords, Euclid and Turing. It keeps your chord
+  after you let go, so you can turn knobs with both hands and hear what they do. The live teacher explains its settings too.
+* **Tempo** by knob (SEL + KNOB 4) or by tapping SEL + PLAY. Nothing is written to memory while it plays.
+* The Controls page has all of it, with a Play button. The assistant can work it, and check that it keeps time.
+* The teacher's decimals no longer use a 64-bit multiply beside memory loads, which this chip can get wrong now and then.
 
 ### New in 0.4.1-dev
 
@@ -19,8 +27,11 @@
 * **A MIDI keyboard counts as playing.** Lesson 1's first step counted only the FM-1's own keys, so with a MIDI keyboard it
   never finished. A note from a keyboard now also stops a playing phrase, moves the pictures and shows its velocity, as a key does.
 
-### Tested on a computer (0.4.1-dev)
+### Tested on a computer (0.5-dev)
 
+* The rhythm generator: a minute at each of 54 speeds, less than a fiftieth of a note out; every value of every setting; no
+  note left sounding; nothing written while it plays.
+* Settings and lesson progress saved by 0.4.1-dev, brought over by an update and by a backup.
 * The Ear Trainer played 60 times over by the assistant's check, and every factory sound scored against every other.
 * The Controls tab, in Chrome, against the firmware running in the emulator.
 * The engine, the coach, the lessons, the Ear Trainer, the panel, saving, and MIDI notes in lessons.
@@ -31,6 +42,7 @@
 
 | Check | Build | Result |
 | --- | --- | --- |
+| The Ear Trainer, played over USB by the assistant | 0.4.1-dev | 9 rounds, 3 lost and 1 won, no problems |
 | Starts, both cores at work | 0.4-dev | Yes |
 | Every page button, checked over USB by the assistant | 0.4-dev | 14 presses, no problems |
 | Every control: lowest, highest, middle and past each end | 0.4-dev | 55 controls, no problems |
@@ -43,11 +55,13 @@
 
 ### Not yet tested on an FM-1
 
-* 0.4.1-dev itself, its Controls tab, and the Ear Trainer beyond opening a round.
+* 0.5-dev itself, and its rhythm generator: how it feels, and the CPU with it running.
+* The Controls tab.
 * How the evened-out key velocity feels, and how the 16 patches sound beside each other.
 * The lessons with real hands: the check used the same buttons and knobs, pressed over USB.
 * A MIDI keyboard in a lesson.
 
 ### Your sounds and settings
 
-They stay through the update from 0.3-dev or 0.3.1-dev: nothing stored has changed. Back up first all the same.
+They stay through the update from any earlier build. Going back from 0.5 to an earlier build loses settings and lesson
+progress, but not sounds. Back up first all the same.

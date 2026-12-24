@@ -4,7 +4,7 @@ A three-operator FM synthesizer firmware for the M-VAVE FM-1, made for learning:
 the sound as you turn it, and the screen jumps to a live picture of what you are changing. A companion to
 [Subtract 101](https://github.com/BestChickCorea/subtract-101). Unofficial: not made or endorsed by M-VAVE. MPL-2.0.
 
-> **Status: 0.4.1-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
+> **Status: 0.5-dev, a development build.** 0.3-dev was tried on a real FM-1: it starts, both cores run (15% CPU with 6
 > notes), and saving makes no click or flash. 0.4-dev's pages, controls, patches and lessons
 > were all checked on one too ([release notes](docs/release-notes.md)). Installing it is at
 > your own risk. Back up your FM-1 first, on the installer page.
@@ -17,6 +17,8 @@ the sound as you turn it, and the screen jumps to a live picture of what you are
 * **The Learning Hub** (SEL + HOME): 15 lessons in 68 short steps, and a three-level Ear Trainer
 * **An assistant** for the Claude desktop app that knows this synth and its lessons: it explains the one you're in, helps when
   a step is stuck, and works the FM-1 with you ([more](tools/fm101-mcp/README.md))
+* **A rhythm generator:** arpeggios, chord progressions, Euclidean rhythms and a slowly changing melody. It keeps your chord, so
+  both hands are free for the knobs
 * **Both cores** share the voices and the reverb
 * **Saving never clicks:** sounds are kept at once and written when it is silent. Wait for SAVED before you switch off
 * **Velocity** from the FM-1's own keys is an estimate, evened out by default. A MIDI keyboard gives finer control

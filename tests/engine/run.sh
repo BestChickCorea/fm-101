@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../.."
 OUT="${1:-build/engine}"; mkdir -p "$OUT"
 F="-O2 -ffp-contract=off -Wall -Wextra -Ibase/include -Iapp/dsp"
-for f in fm_patch fm_engine fm_fx fm_coach fm_ear fm_lessons; do
+for f in fm_patch fm_engine fm_fx fm_coach fm_ear fm_lessons fm_gen; do
     [ -f app/dsp/$f.c ] && ${CC:-cc} -std=c99 $F -Werror -Wdouble-promotion -Wno-unused-function -c app/dsp/$f.c -o "$OUT/$f.o"
 done
 ${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_engine" tests/engine/test_engine.c "$OUT"/fm_*.o -lm -lpthread
@@ -16,3 +16,5 @@ ${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_ear" tests/eng
 "$OUT/test_ear"
 ${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_lessons" tests/engine/test_lessons.c "$OUT"/fm_*.o -lm
 "$OUT/test_lessons"
+${CC:-cc} -std=gnu11 $F -Wno-misleading-indentation -o "$OUT/test_gen" tests/engine/test_gen.c "$OUT"/fm_*.o -lm
+"$OUT/test_gen"

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* FM 101: keys, knobs, buttons, lights. Part of app.c, main loop only. */
 
+static void go(uint8_t page);
 static void set_param(int32_t id, int32_t v)     /* the edit, and the engine's copies, a byte at a time */
 {
     fm_param_set(&cur, (uint32_t)id, v);
@@ -36,10 +37,77 @@ static void show(int32_t id)             /* the screen jumps to what this parame
     ui.view = view_for(id);
     ui.view_until = now + JUMP_MS;
     if (ann_on()) {
-        fm_param_text(&cur, (uint32_t)id, v);
-        fm_coach(&cur, (uint32_t)id, c);
-        put(put(put(put(put(t, fm_param((uint32_t)id)->name), " "), v), ". "), c);
+        ctl_text(id, v);
+        ctl_coach(id, c);
+        put(put(put(put(put(t, ctl_name(id)), " "), v), ". "), c);
         ann_later(t, 0, 350u, now);
+    }
+}
+
+/* ---- the rhythm generator ---- */
+static uint32_t down_[4];                /* the player's notes held down, on any keyboard: a bit each */
+static int gen_set(uint32_t k, int32_t v)        /* 1: it changed. Kept, and written once it is all quiet, as everything is */
+{
+    v = clamp(v, gen_param(k)->lo, gen_param(k)->hi);
+    if (v == set.gen[k])
+        return 0;
+    set.gen[k] = gen_p[k] = (uint8_t)v;
+    save_ask(OBJ_SETTINGS);
+    ui.redraw = 1;
+    return 1;
+}
+static void gen_stop(void)
+{
+    if (gen.run)
+        ui.redraw = 1;
+    gen.run = 0;
+}
+static void gen_play(void)               /* PLAY: on with the page last shown, or off */
+{
+    char t[16];
+    uint32_t i, n = 0;
+    if (gen.run) {
+        gen_stop();
+        gen_text(GEN_MODE, set.gen[GEN_MODE], t);
+        app_say(t, "STOPPED");
+        return;
+    }
+    for (i = 0; i < 128u; i++)           /* what is held becomes its chord, and stops sounding by itself */
+        if (down_[i >> 5] >> (i & 31u) & 1u) {
+            gen_chord(&gen, (int32_t)i, !n++);
+            fm_post_note(&eng, (int32_t)i, 0);
+        }
+    gen_start(&gen);
+    gen_text(GEN_MODE, set.gen[GEN_MODE], t);
+    app_say(t, n ? "PLAYING WHAT YOU HOLD" : "PLAYING. TURN THE KNOBS");
+}
+static void gen_tap(void)                /* SEL + PLAY, in time: the tempo, from the last taps */
+{
+    static uint32_t at[4], n;
+    const uint32_t now = plat_ms();
+    uint32_t bpm = 0;
+    char t[16];
+    if (n && now - at[(n - 1u) % 4u] > 1600u)
+        n = 0;                           /* (a new count) */
+    at[n++ % 4u] = now;
+    if (n > 1u) {
+        const uint32_t k = n < 4u ? n : 4u, first = at[(n - k) % 4u];
+        bpm = (60000u * (k - 1u) + (now - first) / 2u) / (now - first ? now - first : 1u);
+        gen_set(GEN_TEMPO, (int32_t)bpm);
+    }
+    gen_text(GEN_TEMPO, set.gen[GEN_TEMPO], t);
+    app_say(t, bpm ? "SEL + PLAY: KEEP TAPPING" : "SEL + PLAY AGAIN, IN TIME");
+}
+static void gen_page(void)               /* ARP: its page last shown, then the next, and round */
+{
+    static const char *const HOW[GEN_MODES] = {"PLAY STARTS IT. HOLD A CHORD", "PLAY STARTS IT. A KEY SETS THE KEY", "PLAY STARTS IT. HOLD A CHORD", "PLAY STARTS IT. A KEY MOVES IT"};
+    char t[16];
+    if (ui.page >= PG_ARP && !ui.saving)
+        gen_set(GEN_MODE, (set.gen[GEN_MODE] + 1) % GEN_MODES);
+    go((uint8_t)(PG_ARP + set.gen[GEN_MODE]));
+    if (!gen.run) {
+        gen_text(GEN_MODE, set.gen[GEN_MODE], t);
+        app_say(t, HOW[set.gen[GEN_MODE]]);
     }
 }
 
@@ -190,6 +258,12 @@ static void turn(uint32_t enc, int32_t e)
     id = enc == EN_ALGO ? (int32_t)P_ALGO : knob_param(enc - EN_K1, ui.sel_down);
     if (id == NONE)
         return;
+    if (IS_GEN(id)) {
+        const uint32_t k = (uint32_t)(id - GEN_ID);
+        gen_set(k, set.gen[k] + (k == GEN_TEMPO ? e : e > 0 ? 1 : -1));
+        show(id);
+        return;
+    }
     if (les_locked(id)) {
         app_say("NOT IN THIS STEP", "FOLLOW THE YELLOW");
         return;
@@ -275,7 +349,12 @@ static void press(uint32_t b, uint32_t held)
         save_ask(OBJ_SETTINGS);
         break;
     }
-    default: app_say(b == B_REC ? "RECORD" : "RHYTHM GENERATOR", "COMES IN A LATER BUILD"); break;
+    case B_ARP: gen_page(); break;
+    case B_PLAY:
+        if (sh) gen_tap();
+        else gen_play();
+        break;
+    default: app_say("RECORD", "COMES IN A LATER BUILD"); break;
     }
 }
 
@@ -288,6 +367,26 @@ static void played(int32_t note, int32_t vel)
     ui.vel = (uint8_t)vel;
     hub.played = 1;
 }
+/* a note of the player's, down or up, from anywhere: to the engine, or while the generator runs, to it */
+static void note_in(int32_t note, int32_t vel)
+{
+    const uint32_t w = (uint32_t)note >> 5 & 3u, bit = 1u << (note & 31);
+    const int first = !(down_[0] | down_[1] | down_[2] | down_[3]);
+    if (vel)
+        down_[w] |= bit;
+    else
+        down_[w] &= ~bit;
+    if (!gen.run) {
+        fm_post_note(&eng, note, vel);
+        return;
+    }
+    if (!vel)                            /* its chord stays until the next one, so both hands are free */
+        return;
+    gen_chord(&gen, note, first);
+    if (set.gen[GEN_MODE] == GEN_CHORDS)
+        gen_set(GC_KEY, note % 12);
+    ui.redraw = 1;
+}
 static void midi_heard(void)             /* what the interrupt took from a MIDI keyboard */
 {
     static uint32_t seen;
@@ -297,14 +396,14 @@ static void midi_heard(void)             /* what the interrupt took from a MIDI 
         played((int32_t)(last >> 8 & 127u), (int32_t)(last & 127u));
     }
     while (mq_r != mq_w) {               /* (posted before it leaves the queue: the interrupt looks at both) */
-        fm_post_note(&eng, mq_note[mq_r % MQ_LEN], mq_vel[mq_r % MQ_LEN]);
+        note_in(mq_note[mq_r % MQ_LEN], mq_vel[mq_r % MQ_LEN]);
         mq_r++;
     }
 }
 static void note_send(int32_t note, int32_t vel)
 {
     const uint32_t ch = set.midi_ch ? set.midi_ch - 1u : 0u;
-    fm_post_note(&eng, note, vel);
+    note_in(note, vel);
     plat_midi_send((vel ? 0x09u | (0x90u | ch) << 8 : 0x08u | (0x80u | ch) << 8) | (uint32_t)note << 16 | (uint32_t)vel << 24, TO_USB);
 }
 static void keys_in(void)
@@ -360,12 +459,14 @@ static void input(void)
 
 static void lights(void)
 {
-    static const uint8_t B[NPAGES] = {B_HOME, B_EDIT, B_ENV, B_LFO, B_FX, B_FX, B_SEQ, B_GLO};
+    static const uint8_t B[NPAGES] = {B_HOME, B_EDIT, B_ENV, B_LFO, B_FX, B_FX, B_SEQ, B_GLO, B_ARP, B_ARP, B_ARP, B_ARP};
     uint32_t lit = ui.btn | 1u << B[ui.page];
     if (hub.mode)                        /* what works here: check or next, another or back, listen */
         lit |= hub.mode == HUB_LESSON ? (hub.done ? 1u << B_OCTUP : 0u) | (hub.ph_at ? 1u << B_PLAY : 0u) : hub.mode == HUB_MENU ? 1u << B_OCTUP : 1u << B_OCTUP | 1u << B_OCTDN | (hub.ph_at ? 1u << B_PLAY : 0u);
     else if (ui.saving || edited() || sv.want & ~(1u << OBJ_SETTINGS))
         lit |= 1u << B_SAVE;             /* unsaved, or kept and waiting to be written */
+    if (gen.run)
+        lit |= 1u << B_PLAY;
     plat_lights(lit, ui.keys, (1u << NB) - 1u, 0, 1);
 }
 static void speak(uint32_t now)

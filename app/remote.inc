@@ -5,7 +5,8 @@
  * a note counts as played wherever it came from. As Subtract 101's app/remote.h, with FM 101's own state.
  *
  * SysEx: F0 7D 46 4D <cmd> .. F7 ("FM"); the answer is cmd | 0x40. A number is two 7-bit bytes, the high one first; a
- * value is sent + 8192. The controls: the patch's (scope 0, numbered as P_*), then the settings (scope 1).
+ * value is sent + 8192. The controls: the patch's (scope 0, numbered as P_*), the settings (scope 1), then
+ * the rhythm generator's (scope 2).
  *   01 HELLO                         -> proto, controls:2, slots:2, factory:2, chapters, "version"
  *   02 DESCRIBE i:2                  -> i:2, scope, list, lo:2, hi:2, "key" 0 "LABEL" 0 "choice" 10 "choice" .. (a list)
  *   03 DUMP                          -> every control's value:2, in order
@@ -28,14 +29,20 @@ static const char *const FMR_KEY[P_N - P_ALGO] = {
     "delay.mix", "reverb.size", "reverb.mix", "chorus", "output", "brightness", "mod_decay"};
 static const char *const FMR_SET[G_N] = {"settings.theme", "settings.key_velocity", "settings.midi_channel", "settings.tune",
                                          "settings.ear_comfort", "settings.low_motion"};
-#define FMR_N (P_N + G_N)
+static const char *const FMR_GEN[GEN_NP] = {
+    "rhythm.generator", "rhythm.tempo", "arp.pattern", "arp.rate", "arp.octaves", "arp.gate", "chords.progression", "chords.voicing",
+    "chords.rhythm", "chords.key", "euclid.steps", "euclid.hits", "euclid.rotate", "euclid.rate", "turing.length", "turing.change",
+    "turing.range", "turing.rate"};
+#define FMR_G0 (P_N + G_N)               /* the generator's come after the settings (scope 2) */
+#define FMR_N (FMR_G0 + GEN_NP)
 static uint32_t fmr_heard, fmr_down[4];  /* when it last spoke; the notes it holds, a bit each */
 
-static uint32_t fmr_len(const char *s) { uint32_t n = 0; while (s[n]) n++; return n; }   /* (the FM-1's C library has no strlen) */
 static void fmr_range(uint32_t i, int32_t *lo, int32_t *hi)
 {
     if (i < P_N)
         *lo = fm_param(i)->min, *hi = fm_param(i)->max;
+    else if (i >= FMR_G0)
+        ctl_range((int32_t)(i - FMR_G0) + GEN_ID, lo, hi);
     else
         glo_range(i - P_N, lo, hi);
 }
@@ -45,10 +52,14 @@ static int fmr_list(uint32_t i)          /* its values have names */
     fmr_range(i, &lo, &hi);
     return hi - lo < 8;
 }
-static int32_t fmr_get(uint32_t i) { return i < P_N ? fm_param_get(&cur, i) : glo_get(i - P_N); }
+static int32_t fmr_get(uint32_t i) { return i < P_N ? fm_param_get(&cur, i) : i < FMR_G0 ? glo_get(i - P_N) : set.gen[i - FMR_G0]; }
 static void fmr_text(uint32_t i, int32_t v, char *t)       /* t: 24 bytes */
 {
     patch_t p;
+    if (i >= FMR_G0) {
+        gen_text(i - FMR_G0, v, t);
+        return;
+    }
     if (i >= P_N) {
         glo_value(i - P_N, v, t);
         return;
@@ -62,6 +73,16 @@ static void fmr_set(uint32_t i, int32_t v)
     int32_t lo, hi;
     fmr_range(i, &lo, &hi);
     v = clamp(v, lo, hi);
+    if (i >= FMR_G0) {
+        const uint32_t k = i - FMR_G0;
+        if (!gen_set(k, v) || hub.mode)
+            return;
+        if (k == GEN_MODE && ui.page >= PG_ARP)
+            go((uint8_t)(PG_ARP + v));   /* (the page shows the one that plays) */
+        else if (k == GEN_MODE || k == GEN_TEMPO || (uint32_t)set.gen[GEN_MODE] == (k < GC_PROG ? 0u : k < GE_STEPS ? 1u : k < GT_LEN ? 2u : 3u))
+            show((int32_t)k + GEN_ID);
+        return;
+    }
     if (i >= P_N) {
         if (v != glo_get(i - P_N))
             glo_put(i - P_N, v);
@@ -96,7 +117,8 @@ static uint32_t fmr_in2(const uint8_t *p) { return (uint32_t)p[0] << 7 | p[1]; }
 /* STATE: slot:2, flags, page, operator (0 .. 2), hub mode (HUB_*), the menu's row, chapter, step (each from 0), tries,
  * match %, voices, CPU %, octave + 64, the patch's name 0, the message's two lines (0 after each).
  * flags: 1 edited, 2 comparing (A), 4 the save page open, 8 this step done, or this round over, 16 a phrase playing,
- * 32 both cores at work, 64 something saved and not yet written */
+ * 32 both cores at work, 64 something saved and not yet written. Then (from 0.5) the generator: 1 running, its notes
+ * begun since the start:2 */
 static void fmr_state(void)
 {
     const int over = hub.mode == HUB_LESSON ? hub.done : hub.mode == HUB_TRAIN && hub.reveal;
@@ -124,6 +146,8 @@ static void fmr_state(void)
         fmr_1(0);
     }
     fmr_1(0);
+    fmr_1(gen.run ? 1u : 0u);
+    fmr_2(gen.notes & 0x3FFFu);
 }
 
 /* the screen, in words: the same things in the same order as draw() puts them there */
@@ -211,9 +235,9 @@ static void fmr_screen(void)
         if (id == NONE)
             continue;
         fmr_s(KNOB[i]);
-        fmr_s(fm_param((uint32_t)id)->name);
+        fmr_s(ctl_name(id));
         fmr_1(' ');
-        fm_param_text(&cur, (uint32_t)id, t);
+        ctl_text(id, t);
         fmr_s(t);
         if (tr_shown(id)) {
             fm_param_text(&hub.r.target, (uint32_t)id, t);
@@ -225,8 +249,15 @@ static void fmr_screen(void)
     }
     say = hub_words(now);
     if (!say && ui.touched != NONE) {
-        fm_coach(&cur, (uint32_t)ui.touched, t);
+        ctl_coach(ui.touched, t);
         say = t;
+    }
+    if (gen.run) {
+        char b[16];
+        gen_text(GEN_TEMPO, set.gen[GEN_TEMPO], b);
+        fmr_s("PLAYING AT ");
+        fmr_s(b);
+        fmr_s(". ");
     }
     fmr_s(say ? say : page_says());
     if (hub.mode == HUB_LESSON) {
@@ -242,11 +273,11 @@ static void fmr_says(void)               /* the live teacher alone, for a page t
     char t[FM_COACH_MAX + 1u];
     const char *say = hub_words(plat_ms());
     if (!say && ui.touched != NONE) {
-        fmr_s(fm_param((uint32_t)ui.touched)->name);
+        fmr_s(ctl_name(ui.touched));
         fmr_1(' ');
-        fm_param_text(&cur, (uint32_t)ui.touched, t);
+        ctl_text(ui.touched, t);
         fmr_s(t);
-        fm_coach(&cur, (uint32_t)ui.touched, t);
+        ctl_coach(ui.touched, t);
         say = t;
     }
     fmr_1(0);
@@ -263,7 +294,7 @@ static void fmr_note(int32_t note, int32_t vel)
     } else {
         fmr_down[note >> 5 & 3] &= ~bit;
     }
-    fm_post_note(&eng, note, vel);       /* (not sent back to the computer it came from) */
+    note_in(note, vel);                  /* (not sent back to the computer it came from) */
 }
 static void fmr_tick(uint32_t now)       /* a computer that went away with a button or a note down lets go of it */
 {
@@ -345,7 +376,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
         i = fmr_in2(p);
         fmr_range(i, &lo, &hi);
         fmr_2(i);
-        fmr_1(i < P_N ? 0u : 1u);
+        fmr_1(i < P_N ? 0u : i < FMR_G0 ? 1u : 2u);
         fmr_1(fmr_list(i) ? 1u : 0u);
         fmr_v(lo);
         fmr_v(hi);
@@ -353,13 +384,13 @@ int app_sysex(const uint8_t *p, uint32_t n)
             put(put_n(put(t, "op"), (int32_t)(i / OP_N) + 1), ".");
             fmr_s(t);
         }
-        fmr_s(i < P_ALGO ? FMR_OP[i % OP_N] : i < P_N ? FMR_KEY[i - P_ALGO] : FMR_SET[i - P_N]);
+        fmr_s(i < P_ALGO ? FMR_OP[i % OP_N] : i < P_N ? FMR_KEY[i - P_ALGO] : i < FMR_G0 ? FMR_SET[i - P_N] : FMR_GEN[i - FMR_G0]);
         fmr_1(0);
         if (i < P_ALGO) {
             put(put_n(put(t, "OP "), (int32_t)(i / OP_N) + 1), " ");
             fmr_s(t);
         }
-        fmr_s(i < P_N ? fm_param(i)->name : G_NAME[i - P_N]);
+        fmr_s(i < P_N ? fm_param(i)->name : i < FMR_G0 ? G_NAME[i - P_N] : gen_param(i - FMR_G0)->name);
         fmr_1(0);
         if (fmr_list(i))
             for (v = lo; v <= hi; v++) {
@@ -394,7 +425,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
             patch_t q;
             slot_name(i, t);
             slot_patch(i, &q);
-            if (fmr_n + 4u + fmr_len(q.name) + 1u > FMR_MAX)
+            if (fmr_n + 4u + len_(q.name) + 1u > FMR_MAX)
                 break;
             fmr_s(t);
             fmr_1(' ');
@@ -408,7 +439,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
         fmr_v(v);
         for (; v <= hi; v++) {
             fmr_text(i, v, t);
-            if (fmr_n + fmr_len(t) + 1u > FMR_MAX)
+            if (fmr_n + len_(t) + 1u > FMR_MAX)
                 break;
             fmr_s(t);
             fmr_1(0);

@@ -44,7 +44,7 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <div class="wrap">
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#start">Quick start</a></li><li><a href="#teacher">The live teacher</a></li><li><a href="#algo">The five wirings</a></li>
-<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#controls">Controls on the page</a></li><li><a href="#claude">Learning with Claude</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
+<li><a href="#panel">The panel</a></li><li><a href="#lessons">The lessons</a></li><li><a href="#ear">The Ear Trainer</a></li><li><a href="#rhythm">It plays by itself</a></li><li><a href="#controls">Controls on the page</a></li><li><a href="#claude">Learning with Claude</a></li><li><a href="#save">Saving</a></li><li><a href="#sounds">The sounds</a></li><li><a href="#install">Install</a></li><li><a href="#next">Coming next</a></li>
 </ol></nav>
 <main>
 <h1>FM 101</h1>
@@ -68,7 +68,7 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <table><tr><th>Control</th><th>What it does</th></tr>
 <tr><td><b>SELECT</b></td><td>The sound. With SEL: jumps between factory and yours</td></tr><tr><td><b>ALGORITHM</b></td><td>The wiring, from any page</td></tr><tr><td><b>PRESETS</b></td><td>Which operator, from any page</td></tr>
 <tr><td><b>HOME</b></td><td>Brightness, Feedback, Mod Decay, Output</td></tr><tr><td><b>EDIT</b></td><td>Ratio, Fine, Level, Wave. Again: the next operator. Hold SEL: Fixed pitch, Velocity</td></tr><tr><td><b>ENV</b></td><td>Attack, Decay, Sustain, Release. Again: the next operator</td></tr>
-<tr><td><b>LFO</b></td><td>Wave, what it moves, Rate, Depth</td></tr><tr><td><b>FX</b></td><td>Echo and chorus. Again: reverb</td></tr><tr><td><b>SEQ</b></td><td>Poly or mono, Glide</td></tr><tr><td><b>GLO</b></td><td>Theme, key velocity, MIDI channel, tuning, ear comfort, low motion</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr></table>
+<tr><td><b>LFO</b></td><td>Wave, what it moves, Rate, Depth</td></tr><tr><td><b>FX</b></td><td>Echo and chorus. Again: reverb</td></tr><tr><td><b>SEQ</b></td><td>Poly or mono, Glide</td></tr><tr><td><b>GLO</b></td><td>Theme, key velocity, MIDI channel, tuning, ear comfort, low motion</td></tr><tr><td><b>OCT− / OCT+</b></td><td>Octave. Both together: back to 0</td></tr><tr><td><b>PLAY/STOP</b></td><td>The <a href="#rhythm">rhythm generator</a>, on and off. With SEL: tap the tempo</td></tr><tr><td><b>ARP</b></td><td>Its four pages</td></tr></table>
 <h2 id="lessons">The lessons</h2>
 <p>Press <b>SEL + HOME</b> for the Learning Hub. <b>SELECT</b> picks a lesson and <b>OCT+</b> starts it. Each step takes under a minute, on the same pages you play on.</p>
 <figure><img src="img/screen-hub.png" alt="The Learning Hub: a list of lessons with a square for each step" width="240" height="240"><figcaption>A square fills for each step you finish. It opens at the first lesson you have not finished.</figcaption></figure>
@@ -89,6 +89,16 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <figure><img src="img/screen-hint.png" alt="A miss: match 0 percent, and how the target differs in words" width="240" height="240"><figcaption>A miss tells you <b>how the two differ</b>, in what you hear.</figcaption></figure>
 <figure><img src="img/screen-reveal.png" alt="The answer: the target value in yellow under yours, with an explanation" width="240" height="240"><figcaption>After a star, or three tries, the target is shown in yellow, with why it sounds that way.</figcaption></figure>
 <p>It judges the sound, not the knob. If you match the brightness with BRIGHTNESS instead of the operator's LEVEL, that counts.</p>
+<h2 id="rhythm">It plays by itself</h2>
+<figure><img src="img/screen-rhythm.png" alt="The Euclid page: eight steps, five of them hits, and words that say what this rhythm is"><figcaption>
+<ul><li><b>PLAY</b> starts the rhythm generator, and stops it.</li><li>Hold a chord, or don't. It <b>keeps your chord after you let go</b>, so both hands are free to turn knobs and listen.</li><li>The words say what each setting does to the rhythm, as they do for the sound.</li></ul></figcaption></figure>
+<p>Press <b>ARP</b> for its pages. Each press shows the next, and the one on the screen is the one that plays.</p>
+<table><tr><th>Page</th><th>What it does</th><th>Knobs</th></tr>
+<tr><td><b>Arpeggio</b></td><td>Your chord, one note at a time</td><td>Pattern, Rate, Octaves, Gate</td></tr>
+<tr><td><b>Chords</b></td><td>A progression by itself. A key changes the key</td><td>Chords, Voicing, Rhythm, Key</td></tr>
+<tr><td><b>Euclid</b></td><td>Hits spread as evenly as they go over some steps</td><td>Steps, Hits, Rotate, Rate</td></tr>
+<tr><td><b>Turing</b></td><td>A melody that loops and slowly changes. Change at 0% locks it</td><td>Length, Change, Range, Rate</td></tr></table>
+<p><b>Tempo:</b> hold SEL and turn KNOB 4 on any of these pages, or tap SEL + PLAY in time. A MIDI keyboard feeds the generator as the FM-1's own keys do. Nothing is written to the FM-1's memory while it plays, so it never stutters: settings and sounds you save are written after you stop.</p>
 <h2 id="controls">Controls on the page</h2>
 <p>Open <b>FM 101 Installer.html</b> in Chrome or Edge, choose <b>Controls</b> at the top, and press Connect. Every control is there at once, live over USB. Move a slider and you hear it; turn a knob on the FM-1 and the page follows. The FM-1's own words about what you just changed show at the top.</p>
 <p>Each operator says whether it is heard or bends another, and that changes as you change the algorithm. You can load any sound and save to a U place, and the page asks before it saves over anything. In a lesson, it moves only what the step leaves free.</p>
@@ -109,6 +119,6 @@ footer { margin-top: 48px; color: var(--dim); font-size: 13px; border-top: 1px s
 <h2 id="install">Install</h2>
 <p>Open <a href="FM 101 Installer.html">FM 101 Installer.html</a> in Chrome or Edge, connect the FM-1 by USB, back up, then install.</p>
 <h2 id="next">Coming next</h2>
-<p>The rhythm generator, 48 more sounds, and large-print Zoom.</p>
+<p>48 more sounds, and large-print Zoom.</p>
 <footer>FM 101 is an unofficial firmware, not made or endorsed by M-VAVE. MPL-2.0. Built on fm1-base and felucca-bsp.</footer>
 </main></div></body></html>

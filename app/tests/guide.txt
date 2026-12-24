@@ -55,3 +55,23 @@ tap OCT+
 tap OCT+
 wait 2500
 shot screen-reveal.png
+# the rhythm generator
+reboot
+wait 900
+tap ARP
+tap ARP
+tap ARP
+wait 60
+tap PLAY
+wait 100
+key 4 down 100 0
+key 7 down 100 0
+key 11 down 100 0
+wait 1700
+key 4 up
+key 7 up
+key 11 up
+turn K2 1
+turn K2 1
+wait 300
+shot screen-rhythm.png

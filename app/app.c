@@ -5,12 +5,15 @@
  *   screen.inc  the pictures: each knob turned brings up the one that shows what it does
  *   trainer.inc the Learning Hub: its menu and the Ear Trainer
  *   lessons.inc the 15 lessons
+ *   dsp/        the engine, the teacher, the Ear Trainer, the lessons and the rhythm generator, apart from the FM-1
  *   remote.inc  the controls over USB, for a computer */
+#include <stddef.h>
 #include "fastmath.h"
 #include "fm_engine.h"
 #include "fm_coach.h"
 #include "fm_ear.h"
 #include "fm_lessons.h"
+#include "fm_gen.h"
 
 _Static_assert(APP_BLOCK == FM_BLOCK, "one block");
 #define SR 44117.647f
@@ -20,11 +23,14 @@ _Static_assert(APP_BLOCK == FM_BLOCK, "one block");
 /* ------------------------------------------------------------------ sound --- */
 static PLAT_POOL fm_mem_t mem;
 static PLAT_POOL fm_t eng;
+static gen_t gen;                        /* the rhythm generator: its clock runs in the render */
+static uint8_t gen_p[GEN_NP];            /* its settings, as the render reads them (set.gen) */
 static volatile uint8_t two_cores, midi_ch_in;
 
 /* Notes from a MIDI keyboard. They sound at once, from the interrupt, and the main loop is told, because a lesson, a
  * picture or a playing phrase must take them exactly as it takes the FM-1's own keys (played(), panel.inc). While a phrase
- * plays they go by way of the main loop, so that it can put the phrase out before they start. */
+ * plays they go by way of the main loop, so that it can put the phrase out before they start; while the rhythm generator
+ * runs too, which takes them for its chord. */
 #define MQ_LEN 64u
 static volatile uint32_t midi_last;      /* the last note begun: a count << 16, its note << 8, its velocity */
 static volatile uint8_t phrase_on, mq_w, mq_r;
@@ -33,7 +39,7 @@ static void midi_note(uint32_t note, uint32_t vel)      /* the audio interrupt *
 {
     if (vel)
         midi_last = ((midi_last >> 16) + 1u) << 16 | note << 8 | vel;
-    if ((phrase_on || mq_w != mq_r || eng.q_w != eng.q_r) && (uint8_t)(mq_w - mq_r) < MQ_LEN) {
+    if ((phrase_on || gen.run || mq_w != mq_r || eng.q_w != eng.q_r) && (uint8_t)(mq_w - mq_r) < MQ_LEN) {
         mq_note[mq_w % MQ_LEN] = (uint8_t)note;  /* (and while any wait, so none passes another) */
         mq_vel[mq_w % MQ_LEN] = (uint8_t)vel;
         mq_w++;
@@ -81,6 +87,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)      /* the audio 
             fm_all_off(&eng);
     }
     for (done = 0; done + FM_BLOCK <= n; done += FM_BLOCK) {
+        gen_audio(&gen, &eng, gen_p, FM_BLOCK);
         fm_begin(&eng);
         both(0);
         if (fm_mix(&eng))
@@ -93,7 +100,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)      /* the audio 
         }
     }
 }
-void app_panic(void) { fm_panic(&eng); }
+void app_panic(void) { gen.run = 0; fm_panic(&eng); }
 void app_overload(void) { eng.shed = 1; }
 
 /* ----------------------------------------------------------------- stored --- */
@@ -106,8 +113,13 @@ typedef struct {
     uint8_t stars[FM_EAR_TIERS];         /* the Ear Trainer's, a tier each */
     uint8_t rsv0;
     uint8_t learnt[FM_CHAPTERS];         /* a bit for each step done */
+    /* ---- version 2, from 0.5: what version 1 had is above, unmoved ---- */
+    uint8_t gen[GEN_NP];                 /* the rhythm generator's */
+    uint8_t rsv1[6];
 } settings_t;
-_Static_assert(sizeof(settings_t) == 32u, "settings");
+#define SET_V1_SIZE 32u
+_Static_assert(sizeof(settings_t) == 56u, "settings");
+_Static_assert(offsetof(settings_t, gen) == SET_V1_SIZE, "version 1's settings are where they were");
 _Static_assert(32u * sizeof(patch_t) <= PLAT_STORE_MAX, "a bank fits an object");
 static settings_t set;
 
@@ -142,13 +154,18 @@ static void user_load(uint32_t half)
 }
 static void storage_load(void)
 {
-    if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC || set.slot >= NSLOTS
+    int n;
+    memset(&set, 0, sizeof set);
+    n = plat_store_load(OBJ_SETTINGS, &set, sizeof set);
+    if (!((n == (int)sizeof set && set.version == 2u) || (n == (int)SET_V1_SIZE && set.version == 1u)) || set.magic != SET_MAGIC || set.slot >= NSLOTS
         || set.vel_mode >= VEL_MODES || set.midi_ch > 16u || set.tune < -50 || set.tune > 50 || set.octave < -3 || set.octave > 3) {
         memset(&set, 0, sizeof set);
         set.magic = SET_MAGIC;
-        set.version = 1;
         set.slot = 1;                    /* the electric piano: it answers to touch at once */
     }
+    if (set.version != 2u || !gen_valid(set.gen))    /* new, or from before 0.5: the rest is kept as it is */
+        gen_defaults(set.gen);
+    set.version = 2;
     user_load(0);
     user_load(1);
 }
@@ -169,7 +186,7 @@ static void save_ask(uint32_t obj) { sv.want |= (uint8_t)(1u << obj); }
 static void save_touch(void) { sv.touched = plat_ms(); sv.dark_at = 0; }
 static int save_may(uint32_t now)
 {
-    return sv.want && !sv.held && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && now - sv.touched >= SAVE_STILL
+    return sv.want && !sv.held && !gen.run && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && now - sv.touched >= SAVE_STILL
            && (!sv.retry || (int32_t)(now - sv.retry) >= 0);
 }
 static void save_tick(uint32_t now)
@@ -212,6 +229,7 @@ static void settings_apply(void)
     midi_ch_in = set.midi_ch;
     eng.tune = (float)set.tune * 0.01f;
     eng.comfort = set.comfort;
+    memcpy(gen_p, set.gen, sizeof gen_p);
 }
 
 void app_init(void)
@@ -226,8 +244,11 @@ void app_init(void)
 }
 
 /* --------------------------------------------------------------------- UI --- */
-enum { PG_HOME, PG_EDIT, PG_ENV, PG_LFO, PG_DLY, PG_REV, PG_VOICE, PG_GLO, NPAGES };
-enum { V_NONE, V_WIRING, V_HARM, V_WAVE, V_ENV, V_LFO, V_ECHO, V_ROOM, V_GLIDE };
+enum { PG_HOME, PG_EDIT, PG_ENV, PG_LFO, PG_DLY, PG_REV, PG_VOICE, PG_GLO, PG_ARP, PG_CHORDS, PG_EUCLID, PG_TURING, NPAGES };
+enum { V_NONE, V_WIRING, V_HARM, V_WAVE, V_ENV, V_LFO, V_ECHO, V_ROOM, V_GLIDE, V_GEN };
+/* the generator's settings on the knobs: numbers after the patch's parameters, which they are not */
+#define GEN_ID 100
+#define IS_GEN(id) ((id) >= GEN_ID)
 #define NONE (-1)
 #define JUMP_MS 2200u                    /* how long a turned knob's picture stays */
 static struct {
@@ -255,6 +276,7 @@ static struct {
     char text[FM_COACH_MAX + 48u];       /* the clue, the hint or the answer; a lesson's words */
 } hub;
 
+static uint32_t len_(const char *s) { uint32_t n = 0; while (s[n]) n++; return n; }   /* (the FM-1's C library has no strlen) */
 static char *put(char *d, const char *s) { while (*s) *d++ = *s++; *d = 0; return d; }
 static char *put_n(char *d, int32_t v)
 {
@@ -305,7 +327,13 @@ static int32_t knob_param(uint32_t i, int sh)
         [PG_DLY] = {P_DLY_TIME, P_DLY_MIX, P_CHORUS, NONE},
         [PG_REV] = {P_REV_SIZE, P_REV_MIX, NONE, NONE},
         [PG_VOICE] = {P_MONO, P_GLIDE, P_GAIN, NONE},
-        [PG_GLO] = {NONE, NONE, NONE, NONE}};
+        [PG_GLO] = {NONE, NONE, NONE, NONE},
+        [PG_ARP] = {GEN_ID + GA_PAT, GEN_ID + GA_RATE, GEN_ID + GA_OCT, GEN_ID + GA_GATE},
+        [PG_CHORDS] = {GEN_ID + GC_PROG, GEN_ID + GC_VOICE, GEN_ID + GC_RHY, GEN_ID + GC_KEY},
+        [PG_EUCLID] = {GEN_ID + GE_STEPS, GEN_ID + GE_HITS, GEN_ID + GE_ROT, GEN_ID + GE_RATE},
+        [PG_TURING] = {GEN_ID + GT_LEN, GEN_ID + GT_CHANGE, GEN_ID + GT_RANGE, GEN_ID + GT_RATE}};
+    if (ui.page >= PG_ARP && sh && i == 3u)
+        return GEN_ID + GEN_TEMPO;
     if (ui.page == PG_EDIT)
         return i == 0u ? op_param(sh ? OP_FIXED : cur.op[ui.op].fixed ? OP_HZ : OP_RATIO)
                : i == 1u ? op_param(OP_FINE) : i == 2u ? op_param(OP_LEVEL) : op_param(sh ? OP_VEL : OP_WAVE);
@@ -313,11 +341,37 @@ static int32_t knob_param(uint32_t i, int sh)
         return op_param(OP_A + i);
     return K[ui.page][i];
 }
+/* a knob's name, range, value and words, whether it is the patch's or the generator's */
+static const char *ctl_name(int32_t id) { return IS_GEN(id) ? gen_param((uint32_t)(id - GEN_ID))->name : fm_param((uint32_t)id)->name; }
+static void ctl_range(int32_t id, int32_t *lo, int32_t *hi)
+{
+    if (IS_GEN(id))
+        *lo = gen_param((uint32_t)(id - GEN_ID))->lo, *hi = gen_param((uint32_t)(id - GEN_ID))->hi;
+    else
+        *lo = fm_param((uint32_t)id)->min, *hi = fm_param((uint32_t)id)->max;
+}
+static int32_t ctl_get(int32_t id) { return IS_GEN(id) ? set.gen[id - GEN_ID] : fm_param_get(&cur, (uint32_t)id); }
+static void ctl_text(int32_t id, char *t)
+{
+    if (IS_GEN(id))
+        gen_text((uint32_t)(id - GEN_ID), set.gen[id - GEN_ID], t);
+    else
+        fm_param_text(&cur, (uint32_t)id, t);
+}
+static void ctl_coach(int32_t id, char out[FM_COACH_MAX + 1u])
+{
+    if (IS_GEN(id))
+        gen_coach(set.gen, (uint32_t)(id - GEN_ID), out);
+    else
+        fm_coach(&cur, (uint32_t)id, out);
+}
 /* the picture that shows what a parameter does */
 static uint8_t view_for(int32_t id)
 {
     if (id < 0)
         return V_NONE;
+    if (IS_GEN(id))
+        return V_GEN;
     if (id < P_ALGO)
         switch ((uint32_t)id % OP_N) {
         case OP_WAVE: return V_WAVE;
@@ -336,7 +390,7 @@ static uint8_t view_for(int32_t id)
 }
 static uint8_t view_now(uint32_t now)
 {
-    static const uint8_t HOME_VIEW[NPAGES] = {V_WIRING, V_HARM, V_ENV, V_LFO, V_ECHO, V_ROOM, V_GLIDE, V_NONE};
+    static const uint8_t HOME_VIEW[NPAGES] = {V_WIRING, V_HARM, V_ENV, V_LFO, V_ECHO, V_ROOM, V_GLIDE, V_NONE, V_GEN, V_GEN, V_GEN, V_GEN};
     return now < ui.view_until ? ui.view : HOME_VIEW[ui.page];
 }
 
@@ -369,7 +423,7 @@ static int les_locked(int32_t id);
 #include "remote.inc"
 
 /* ---------------------------------------------------------------- backup --- */
-int app_backup_playing(void) { return !fm_quiet(&eng); }
+int app_backup_playing(void) { return gen.run || !fm_quiet(&eng); }
 void app_backup_flush(void)              /* a backup reads the flash: what waits is written first (it asks only when quiet) */
 {
     if (sv.want & 1u << OBJ_USER) (void)plat_store_save(OBJ_USER, user, 32u * sizeof user[0]);
@@ -393,6 +447,7 @@ void app_ui_init(void)
 {
     ui.touched = NONE;
     ui.note = 60;
+    gen.last = 60;
     theme_set(set.theme);
     touch_on(1);
     lcd_fill(0, 0, 240, 240, C_BLACK);
@@ -407,6 +462,8 @@ void app_frame(void)
     input();
     ph_tick(now);
     phrase_on = hub.ph_at != 0;
+    if (gen.run)                         /* the pictures follow its notes */
+        ui.note = gen.last;
     les_tick(now);
     save_tick(now);
     if (!sv.dark_at)
@@ -428,6 +485,15 @@ static int coach_fits(void)              /* every phrase the coach has, wrapped 
     int32_t v;
     char t[FM_COACH_MAX + 1u];
     cv_begin(240, 38, C_BLACK);
+    for (id = 0; id < GEN_NP; id++)
+        for (v = gen_param(id)->lo; v <= gen_param(id)->hi; v++)
+            for (a = 0; a < 16u; a++) {
+                uint8_t p[GEN_NP];
+                gen_defaults(p);
+                p[GE_STEPS] = (uint8_t)(a + 1u), p[GC_KEY] = (uint8_t)(a % 12u), p[id] = (uint8_t)v;
+                gen_coach(p, id, t);
+                bad += wrap(6, 1, 228, &FONT_T, 12, 3, t, C_WHITE) > 3u;
+            }
     for (id = 0; id < P_N; id++)
         for (a = 0; a < FM_ALGOS; a++)
             for (lv = 0; lv < 2u; lv++)
@@ -450,6 +516,14 @@ static int texts_fit(void)               /* every value of every control in its 
     int32_t v;
     int bad = 0;
     char t[24];
+    for (id = 0; id < GEN_NP; id++)
+        for (v = gen_param(id)->lo; v <= gen_param(id)->hi; v++) {
+            gen_text(id, v, t);
+            if (text_w(&FONT_T, t) > 53 || text_w(&FONT_T, gen_param(id)->name) > 53) {
+                printf("  %s \"%s\" is %d wide\n", gen_param(id)->name, t, (int)text_w(&FONT_T, t));
+                bad++;
+            }
+        }
     for (id = 0; id < P_N; id++) {
         bad += text_w(&FONT_T, fm_param(id)->name) > 53;
         for (a = 0; a < FM_ALGOS; a++)
@@ -469,6 +543,12 @@ static int texts_fit(void)               /* every value of every control in its 
 }
 int app_expect(const char *what, int *got)
 {
+    if (!strcmp(what, "gen_run")) return *got = gen.run, 1;
+    if (!strcmp(what, "gen_mode")) return *got = set.gen[GEN_MODE], 1;
+    if (!strcmp(what, "gen_notes")) return *got = (int)gen.notes, 1;
+    if (!strcmp(what, "gen_tempo")) return *got = gen_p[GEN_TEMPO], 1;
+    if (!strcmp(what, "gen_held")) return *got = gen.nheld, 1;
+    if (!strcmp(what, "gen_key")) return *got = set.gen[GC_KEY], 1;
     if (!strcmp(what, "texts_too_wide")) return *got = texts_fit(), 1;
     if (!strcmp(what, "slot")) *got = set.slot;
     else if (!strcmp(what, "page")) *got = ui.page;

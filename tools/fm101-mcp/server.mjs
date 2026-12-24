@@ -97,6 +97,7 @@ const status = async () => {
     st.hub === HUB.lesson ? `In ${lessonName(st.chapter)}, step ${st.step + 1} of ${PLAN[st.chapter].steps.length}${st.done ? ', done' : ''}.` : '',
     st.hub === HUB.trainer ? `In the Ear Trainer, ${TIERS[st.chapter]}${st.done ? ', this round over' : `, ${3 - st.tries} tries left`}.` : '',
     `Notes sounding: ${st.voices}. CPU ${st.cpu}%, ${st.cores === 2 ? 'both cores' : 'one core'}. Octave ${st.octave > 0 ? '+' : ''}${st.octave}.`,
+    st.playing ? `The rhythm generator is playing: ${await reads(fm.control('rhythm.generator'))}, ${await reads(fm.control('rhythm.tempo'))}. PLAY stops it.` : '',
     st.unwritten ? 'Something saved is waiting for silence before it is written: don\'t switch off yet.' : '',
     st.message ? `On screen: ${st.message}` : ''].filter(Boolean).join('\n');
 };
@@ -123,6 +124,7 @@ const verdict = bad => (bad.length ? `${bad.length} problem${bad.length > 1 ? 's
 async function outOfHub() {
   const st = await fm.state();
   if (st.hub) throw new Error('The FM-1 is in the Learning Hub, where a step locks most controls and patches can\'t be loaded. Leave it with HOME first (your place is kept).');
+  if (st.playing) await press('PLAY');
   if (st.saving) await press('HOME');
   if (st.comparing) await press('FX', { held: 'SEL' });
 }
@@ -166,16 +168,28 @@ async function checkPages() {
   await press('HOME');
   st = await fm.state();
   if (st.saving || st.page) bad.push('HOME did not leave the save page');
-  for (const b of ['ARP', 'PLAY', 'REC']) {
-    await press(b);
-    st = await fm.state();
-    if (st.page || !/LATER BUILD/.test(st.message)) bad.push(`${b} should say it comes in a later build, and stay on Home`);
+  /* ARP opens the page it showed last, then goes round the four: followed from wherever it starts */
+  const four = PAGES.slice(8, 12), was = fm.get('rhythm.generator');
+  await press('ARP');
+  let g = four.indexOf(PAGES[(await fm.state()).page]);
+  if (g !== was) bad.push(`ARP opened ${four[g] ?? 'another page'}, expected ${four[was]}, the one shown last`);
+  for (let k = 0; k < 4 && g >= 0; k++) {
+    const text = await fm.screen();
+    seen.push(`ARP ${four[g]}`);
+    if (text.length < 60 || text.length > 330 || !text.includes(four[g].toUpperCase())) bad.push(`${four[g]}: the screen doesn't read out as it should`);
+    g = (g + 1) % 4;
+    await press('ARP');
+    const now = PAGES[(await fm.state()).page];
+    if (now !== four[g]) { bad.push(`ARP opened ${now}, expected ${four[g]}`); break; }
   }
+  await press('HOME'); await press('REC');
+  st = await fm.state();
+  if (st.page || !/LATER BUILD/.test(st.message)) bad.push('REC should say it comes in a later build, and stay on Home');
   await press('HOME', { held: 'SEL' });
   st = await fm.state();
   if (st.hub !== HUB.menu) bad.push('SEL + HOME did not open the Learning Hub');
   else { await press('HOME'); if ((await fm.state()).hub) bad.push('HOME did not leave the Learning Hub'); }
-  return { bad, text: `Every page button pressed in turn from Home, each page's screen read: ${seen.join(', ')}. Then the save page (opened, nothing saved), the three buttons with nothing on them yet, and the Learning Hub's menu.` };
+  return { bad, text: `Every page button pressed in turn from Home, each page's screen read: ${seen.join(', ')}. Then the save page (opened, nothing saved), REC, which has nothing on it yet, and the Learning Hub's menu.` };
 }
 
 async function checkControls(_, say) {
@@ -205,7 +219,7 @@ async function checkControls(_, say) {
     }
   } finally { await fm.set(fm.controls.map((c, i) => [c, all[i]])); }
   if ((await fm.state()).edited !== before) bad.push(`the patch reads ${before ? 'as saved' : 'EDITED'} after everything was put back`);
-  return { bad, text: `${fm.controls.length} controls (${patchControls().length} of the sound, ${fm.controls.length - patchControls().length} settings), each set to its lowest, highest and middle value and one past each end, and the words of every value read. All put back as they were.` };
+  return { bad, text: `${fm.controls.length} controls (${patchControls().length} of the sound, ${fm.controls.filter(c => c.scope === 1).length} settings, ${fm.controls.filter(c => c.scope === 2).length} of the rhythm generator), each set to its lowest, highest and middle value and one past each end, and the words of every value read. All put back as they were.` };
 }
 
 async function checkPatches({ seconds = 0.8 } = {}, say) {
@@ -235,6 +249,42 @@ async function checkPatches({ seconds = 0.8 } = {}, say) {
     text += `\nMeasured in the emulator: ${db[0]} to ${db[db.length - 1]} dB, ${mid} dB in the middle.${odd.length ? ` For listening, not wrong in themselves: ${odd.map(r => `${r.name} ${r.rms_db} dB`).join(', ')} (more than 6 dB from the middle over this short chord; drums and bells die away, pads take time to swell).` : ' None more than 6 dB from the middle.'}`;
   } else text += '\nThis can\'t hear an FM-1: did any sound silent, distorted, or much louder than the rest?';
   return { bad, text };
+}
+
+/* the rhythm generator: each of the four started with PLAY and timed by counting its notes, and stopped */
+async function checkRhythm(_, say) {
+  const back = await keepSound(), bad = [], mine = fm.controls.filter(c => c.scope === 2), was = mine.map(c => [c, fm.get(c)]), seen = [];
+  let last = '';
+  /* how many notes a beat each should begin: a chord counts its notes, and Euclid's hits play the one key held */
+  const PLANS = [['ARP', { 'arp.rate': 3, 'arp.pattern': 0 }, 4], ['CHORDS', { 'chords.rhythm': 2, 'chords.voicing': 0 }, 3],
+    ['EUCLID', { 'euclid.steps': 8, 'euclid.hits': 4, 'euclid.rate': 3 }, 2], ['TURING', { 'turing.rate': 1 }, 2]];
+  try {
+    await press('HOME');
+    for (const [i, [name, set, beat]] of PLANS.entries()) {
+      say?.(i, PLANS.length, name);
+      for (const bpm of [120, 180]) {
+        await fm.set([['rhythm.generator', i], ['rhythm.tempo', bpm], ...Object.entries(set)]);
+        await press('PLAY');
+        if (!(await fm.state()).playing) { bad.push(`${name}: PLAY did not start it`); continue; }
+        await sound([60], 100);
+        await wait(300);
+        const t0 = sim() ? sim().ms : performance.now(), n0 = (await fm.state()).notes;
+        await wait(5000);
+        const st = await fm.state(), s = ((sim() ? sim().ms : performance.now()) - t0) / 1000, n = (st.notes - n0 + 16384) % 16384, want = s * bpm / 60 * beat;
+        if (Math.abs(n - want) > beat * 0.6 + 1) bad.push(`${name} at ${bpm} BPM: ${n} notes in ${s.toFixed(1)} s, expected about ${want.toFixed(0)}`);
+        if (bpm === 120) seen.push(`${name} ${n}`);
+        if (!st.voices) bad.push(`${name}: it plays, but no note is sounding`);
+        await press('PLAY');
+        if ((await fm.state()).playing) bad.push(`${name}: PLAY did not stop it`);
+        if (!await until(x => !x.voices, 9000)) bad.push(`${name}: a note was left sounding after it stopped`);
+      }
+    }
+  } finally {
+    if ((await fm.state()).playing) await press('PLAY');
+    await fm.set(was);
+    last = await back();
+  }
+  return { bad, text: `The four rhythm generators each started, timed over 5 seconds at 120 and 180 BPM, and stopped (notes begun at 120: ${seen.join(', ')}). ${last} Its settings are as they were.` };
 }
 
 /* the Learning Hub, walked as a learner would, by the lessons' own data (lessons.json). FM 101's steps don't go on by
@@ -427,7 +477,7 @@ const report = f => async (args, say) => { const r = await f(args, say); return 
 async function checkEverything(_, say) {
   const out = [];
   let n = 0;
-  for (const [title, f] of [['Pages', checkPages], ['Controls', checkControls], ['Patches', checkPatches], ['Lessons', checkLessons], ['Ear Trainer', checkEarTrainer]]) {
+  for (const [title, f] of [['Pages', checkPages], ['Controls', checkControls], ['Rhythm', checkRhythm], ['Patches', checkPatches], ['Lessons', checkLessons], ['Ear Trainer', checkEarTrainer]]) {
     try { const r = await f({}, (i, of, what) => say?.(i, of, `${title}: ${what}`)); n += r.bad.length; out.push(`## ${title}\n${r.text}\n${r.bad.length ? verdict(r.bad) : 'All good.'}`); }
     catch (e) { n++; out.push(`## ${title}\nIt could not finish: ${e.message}`); }
   }
@@ -492,7 +542,7 @@ const TOOLS = [
   { name: 'list_parameters', title: 'Every control', read: true, description: 'Every control by name, with where it is on the panel, its range in words and its value now. search narrows it (part of a name).', props: { search: { type: 'string' } },
     async run({ search = '' }) {
       const s = search.toLowerCase(), cs = fm.controls.filter(c => !s || c.key.includes(s) || c.label.toLowerCase().includes(s)), out = [];
-      if (!cs.length) throw new Error(`Nothing matches "${search}". The names begin: op1, op2, op3, algorithm, feedback, brightness, mod_decay, lfo, voice, delay, reverb, chorus, output, settings.`);
+      if (!cs.length) throw new Error(`Nothing matches "${search}". The names begin: op1, op2, op3, algorithm, feedback, brightness, mod_decay, lfo, voice, delay, reverb, chorus, output, settings, rhythm, arp, chords, euclid, turing.`);
       for (const c of cs) { const w = await words(c); out.push(`${c.key} (${c.label}): ${await reads(c)} now. ${c.choices ? c.choices.join(' | ') : `${w[0]} to ${w[w.length - 1]}${AS_SHOWN(c) ? '' : `, stored as ${c.lo} to ${c.hi}`}`}. ${place(c.key)}.`); }
       return out.join('\n');
     } },
@@ -534,7 +584,7 @@ const TOOLS = [
   { name: 'play_notes', title: 'Play notes', description: 'Plays notes together for a while (MIDI numbers, 60 is middle C), then lets go. They come out of the FM-1, and you can\'t hear them: ask what the person heard. With the emulator\'s firmware it measures how loud they were.',
     props: { notes: { type: 'array', minItems: 1, maxItems: 8, items: { type: 'integer', minimum: 0, maximum: 127 } }, seconds: { type: 'number', minimum: 0.05, maximum: 8 }, velocity: { type: 'integer', minimum: 1, maximum: 127 } }, need: ['notes'],
     async run({ notes, seconds = 1, velocity = 100 }) { const lv = await sound(notes, seconds * 1000, velocity); return `Played ${notes.join(', ')} for ${seconds} s.${lv ? ` Measured: ${lv.rms_db} dB, peak ${lv.peak_db} dB.` : ''}`; } },
-  { name: 'press_button', title: 'Press a button', description: `Presses a button as a finger would. with: another button held down meanwhile (SEL + HOME opens the Learning Hub, SEL + FX compares). Buttons: ${BUTTONS.join(', ')}.`,
+  { name: 'press_button', title: 'Press a button', description: `Presses a button as a finger would. with: another button held down meanwhile (SEL + HOME opens the Learning Hub, SEL + FX compares). PLAY starts and stops the rhythm generator, ARP shows its pages. Buttons: ${BUTTONS.join(', ')}.`,
     props: { button: { type: 'string', enum: BUTTONS }, with: { type: 'string', enum: BUTTONS }, hold_ms: { type: 'integer', minimum: 20, maximum: 5000 } }, need: ['button'],
     async run({ button, with: held, hold_ms = 80 }) { await press(button, { ms: hold_ms, held }); return `${held ? `${held} + ` : ''}${button} pressed.\n${await status()}`; } },
   { name: 'turn_knob', title: 'Turn a knob', description: `Turns a knob by clicks, + is clockwise. Knobs: ${ENCODERS.join(', ')} (K1 to K4 are the four under the screen).`,
@@ -546,10 +596,11 @@ const TOOLS = [
   { name: 'check_controls', title: 'Check that every control works', description: 'Sets every control to its lowest, highest and middle value and one past each end, checks that it takes each and stops at its ends and that every value has words that fit the screen, then puts it back. Not in a lesson. About a minute on an FM-1.', props: {}, run: report(checkControls) },
   { name: 'check_patches', title: 'Check that every factory patch plays', description: 'Loads every factory patch, checks it, and plays a chord on it. With the emulator\'s firmware it also measures each. The sound from before comes back at the end. Not in a lesson.',
     props: { seconds: { type: 'number', minimum: 0.2, maximum: 4 } }, run: report(checkPatches) },
+  { name: 'check_rhythm', title: 'Check that the rhythm generator plays in time', description: 'Starts each of the four generators, counts its notes against the tempo, and checks that it stops with no note left sounding. The sound and settings from before come back. Not in a lesson. About two minutes on an FM-1.', props: {}, run: report(checkRhythm) },
   { name: 'check_lessons', title: 'Check that every lesson can be finished', description: `Walks the whole Learning Hub (or the lessons given) as a learner would and checks that every step opens, reads out, and is done by exactly what it asks for. ${SAVES} A few minutes on an FM-1.`,
     props: { chapters: { type: 'array', items: { type: 'integer', minimum: 1, maximum: PLAN.length } } }, run: report(checkLessons) },
   { name: 'check_ear_trainer', title: 'Check that the Ear Trainer works', description: 'Plays the Ear Trainer as a learner would: at each level a round lost, with its hints and its answer, and at the last a round won. It loads patches and adds one star to the last level, so tell the person that first and get their yes. A few minutes on an FM-1.', props: {}, run: report(checkEarTrainer) },
-  { name: 'check_everything', title: 'Check that everything works', description: `Checks that every page, control, patch and lesson and the Ear Trainer work, one after another. ${SAVES} It also adds one Ear Trainer star. Several minutes on an FM-1: if it is moved to the background, wait for its result rather than starting it again.`, props: {}, run: checkEverything },
+  { name: 'check_everything', title: 'Check that everything works', description: `Checks that every page, control, patch, rhythm and lesson and the Ear Trainer work, one after another. ${SAVES} It also adds one Ear Trainer star. Several minutes on an FM-1: if it is moved to the background, wait for its result rather than starting it again.`, props: {}, run: checkEverything },
 ];
 const toolList = () => TOOLS.map(t => ({ name: t.name, title: t.title, description: t.description,
   inputSchema: { type: 'object', properties: t.props, ...(t.need ? { required: t.need } : {}), additionalProperties: false },
@@ -558,7 +609,7 @@ const toolList = () => TOOLS.map(t => ({ name: t.name, title: t.title, descripti
 /* ---- JSON-RPC ---- */
 const INSTRUCTIONS = `FM 101 is a three-operator FM synth with a course built in, on an M-VAVE FM-1 plugged in over USB. You are its assistant: you know this synth and its Learning Hub.
 Helping someone learn comes first. lesson_guide explains the lesson they are in, lesson_hint helps when a step is stuck, glossary explains words, and read_screen and describe_sound show what they have in front of them. Teach rather than do: let them turn the knobs, and set values for them only when they ask. You can't hear the FM-1, so say what to listen for, then ask what they hear and go on from their answer. Keep it to one idea at a time.
-You can work the FM-1 with them too: controls, buttons, knobs, notes and patches. Never save a patch unless they ask. Ask before loading over a sound that is EDITED.
+You can work the FM-1 with them too: controls, buttons, knobs, notes, patches, and the rhythm generator (PLAY), which keeps a chord going so that they have both hands for the knobs. Never save a patch unless they ask. Ask before loading over a sound that is EDITED.
 If they want to know that their FM-1 is working, check_everything checks that every page, control, patch and lesson works. It and check_lessons load patches and mark lesson steps as done, and it and check_ear_trainer add a star, so say so before you run them. They can take minutes: if one is moved to the background, wait for its result rather than starting it again.`;
 const out = m => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
 let chain = Promise.resolve();

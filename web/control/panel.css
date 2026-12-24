@@ -26,6 +26,7 @@ body.fmc-on .tabs { max-width: 1100px; }
 .fmc-says b:not(:empty) { margin-right: .5em; }
 .fmc-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; padding-top: 16px; }
 .fmc-sec { border: 1px solid var(--edge); border-radius: 10px; padding: 14px; }
+.fmc-sec.off { opacity: .7; }
 .fmc-role { font-size: 13px; font-weight: 400; color: var(--dim); margin-left: 6px; }
 .fmc-role.heard { color: var(--accent); font-weight: 600; }
 .fmc-grid { display: grid; gap: 10px; }

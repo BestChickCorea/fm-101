@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 23 December 2026.** Current build: 0.4.1-dev. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 23 December 2026.** Current build: 0.5-dev. It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -173,7 +173,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 6 | Factory sounds: 16 now, 64 planned | Started |
 | 7 | Ear Trainer | Done, tested in the simulator |
 | 8 | The 15 lessons | Done, tested in the simulator |
-| 9 | Rhythm generator (ARP, PLAY) | |
+| 9 | Rhythm generator (ARP, PLAY) | Done, tested on a computer (section 11) |
 | 10 | Zoom, earcons, sonification | |
 | 11 | The controls over USB, and the assistant | Done. All its checks passed on an FM-1 with 0.4-dev (section 10) |
 | 12 | USB Control Page | Done, as the installer's Controls tab. Tested in Chrome, not yet on an FM-1 |
@@ -209,3 +209,17 @@ An extension for the Claude desktop app (`FM-101.mcpb`, from `tools/fm101-mcp/`)
 * **A changed lesson needs `tools/make_lessons_json.sh`.** The tests fail if the assistant's copy differs, and a new chapter needs a note in `reference.mjs`.
 * **The FM-1's C library is tiny** (no `strlen`): `tests/libc_check.py` finds what a computer's build would hide.
 * **The checks were themselves checked:** a build with six faults put in on purpose had all six reported.
+
+## 11. The rhythm generator
+`app/dsp/fm_gen.[ch]`, from Subtract 101's: Arpeggio, Chords, Euclid, Turing. PLAY starts and stops it, ARP goes round its pages.
+
+* **Why it is here:** FM is learned by turning a knob while something plays. The generator keeps the last chord after the keys are let go, so both hands are free. PLAY with nothing held plays a C chord, so there is always something to hear.
+* **Its clock counts rendered samples,** in 256ths, in the audio interrupt. What is left over is carried, so the tempo can't drift. A step begins with its block (2.9 ms), never inside one.
+* **Every keyboard feeds it alike:** `note_in()` in `panel.inc` takes the keys', MIDI's and the computer's notes.
+* **Nothing is written while it runs.** Its settings and saved sounds wait until it stops and the sound has died away.
+* **Its settings are not the patch's.** They live in the settings, version 2: version 1's 32 bytes unmoved, then 18 more. Older settings are read and carried over (`tests/data/settings-0.4.1.fm101bak`).
+* **The rule for the live teacher holds:** every value has words, tested.
+* Not taught in a lesson yet: the course is about the sound. To decide after 1.0.
+
+## 12. After 1.0
+What REC does. A lesson on the generator. MIDI clock in and out.

@@ -30,6 +30,7 @@ mkdir -p "$OUT" build/guide docs/img
 python3 base/tools/build.py app --host >build/host.log 2>&1 || { tail -20 build/host.log; exit 1; }
 app/build/host/fm-101_host app/tests/guide.txt build/guide >/dev/null
 cp build/guide/screen-*.png docs/img/
+rm -f app/build/fm-101.fwsc             # (a build that fails must not leave the last one to be taken for it)
 python3 base/tools/build.py app
 python3 tools/make_installer.py app/build/fm-101.fwsc "$OUT"
 python3 tools/make_guide.py docs/guide.html "$OUT/FM 101 Guide.html"

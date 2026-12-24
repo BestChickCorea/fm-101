@@ -12,10 +12,13 @@ static void u_(w_t *w, uint32_t v)
     do t[--n] = (char)('0' + v % 10u); while (v /= 10u);
     s_(w, t + n);
 }
+/* (a divide is a 64-bit multiply on this chip, and one beside memory loads can leave a register a bit off: felucca-bsp
+ * docs/CPU.md. In a function of its own it can't) */
+static uint32_t __attribute__((noinline)) tenth(uint32_t v) { return v / 10u; }
 static void one(w_t *w, float x)         /* one decimal */
 {
-    uint32_t v = (uint32_t)(x * 10.0f + 0.5f);
-    u_(w, v / 10u), s_(w, "."), u_(w, v % 10u);
+    const uint32_t v = (uint32_t)(x * 10.0f + 0.5f), u = tenth(v);
+    u_(w, u), s_(w, "."), u_(w, v - u * 10u);
 }
 static void op_(w_t *w, uint32_t o) { s_(w, "OP "), u_(w, o + 1u); }
 static int is_int(float x) { return fm_fabsf(x - fm_floorf(x + 0.5f)) < 0.012f; }

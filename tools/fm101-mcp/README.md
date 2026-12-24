@@ -17,7 +17,7 @@ On Windows only one program at a time can use the FM-1's MIDI port, so close the
 | Help you learn | `lesson_guide`, `lesson_hint`, `glossary` |
 | See the FM-1 | `fm1_status`, `read_screen`, `list_parameters`, `describe_sound`, `list_patches` |
 | Work it with you | `set_parameters`, `press_button`, `turn_knob`, `play_notes`, `load_patch`, `save_patch`, `panic` |
-| Check that it all works | `check_pages`, `check_controls`, `check_patches`, `check_lessons`, `check_ear_trainer`, `check_everything` |
+| Check that it all works | `check_pages`, `check_controls`, `check_patches`, `check_rhythm`, `check_lessons`, `check_ear_trainer`, `check_everything` |
 
 It teaches rather than does: you turn the knobs, unless you ask it to. It can't hear the FM-1, so it asks what you hear. It
 saves a sound only when you ask. The checks of patches and lessons load patches and mark lesson steps as done, and the Ear Trainer's adds a star. The sound you

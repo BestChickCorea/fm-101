@@ -18,6 +18,7 @@ const REST_PLACE = {
   'voice.mono': 'Voices page (SEQ): KNOB 1', 'voice.glide': 'Voices page (SEQ): KNOB 2',
 };
 const SETTINGS = ['theme', 'key_velocity', 'midi_channel', 'tune', 'ear_comfort', 'low_motion'];
+const RHYTHM = { arp: ['Arpeggio', 'pattern', 'rate', 'octaves', 'gate'], chords: ['Chords', 'progression', 'voicing', 'rhythm', 'key'], euclid: ['Euclid', 'steps', 'hits', 'rotate', 'rate'], turing: ['Turing', 'length', 'change', 'range', 'rate'] };
 export function place(key) {
   const op = key.match(/^op(\d)\.(\w+)$/);
   if (op) {
@@ -25,6 +26,10 @@ export function place(key) {
     return `${page === 'EDIT' ? 'Operator' : 'Envelope'} page (${page}), operator ${op[1]} (PRESETS picks the operator): ${sel ? 'hold SEL and turn ' : ''}KNOB ${knob}`;
   }
   if (key.startsWith('settings.')) return `Settings (GLO): SELECT to line ${SETTINGS.indexOf(key.slice(9)) + 1}, then KNOB 1`;
+  if (key === 'rhythm.generator') return 'the ARP button: each press shows the next of the four';
+  if (key === 'rhythm.tempo') return 'any of the four rhythm pages (ARP): hold SEL and turn KNOB 4, or tap SEL + PLAY in time';
+  const [g, k] = key.split('.');
+  if (RHYTHM[g]?.includes(k)) return `${RHYTHM[g][0]} page (ARP, until it shows): KNOB ${RHYTHM[g].indexOf(k)}`;
   return REST_PLACE[key];
 }
 
@@ -131,5 +136,10 @@ export const GLOSSARY = {
   reverb: 'The sound of a room around the note, from small to a hall.',
   chorus: 'A second, slowly moving copy: wider and softer.',
   formant: 'A peak in the harmonics that stays above the note, like the ones that make vowels.',
+  arpeggio: 'A chord played one note after another. The ARP button\'s first page does it for you.',
+  'euclidean rhythm': 'Hits spread as evenly as possible over a number of steps. 3 in 8 and 5 in 8 are rhythms found all over the world.',
+  'turing machine': 'A loop of notes that sometimes changes one as it goes round. CHANGE at 0 locks it.',
+  tempo: 'How fast the beat goes, in beats a minute (BPM).',
+  gate: 'How much of its step a note lasts. Short is detached, long is joined.',
   compare: 'SEL + FX switches between A, the sound as it was, and B, yours.',
 };

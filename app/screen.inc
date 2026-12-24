@@ -327,10 +327,72 @@ static void v_glide(void)                /* two notes a fifth apart, and how the
     }
 }
 
+static void v_gen(void)                  /* the generator: what it plays, and where it is now */
+{
+    const uint8_t *p = set.gen;
+    const uint32_t now_ = gen.step ? gen.step - 1u : 0u;
+    const int run = gen.run != 0;
+    uint32_t i, n;
+    char t[16];
+    switch (p[GEN_MODE]) {
+    case GEN_ARP: {                      /* the cycle, high notes high */
+        uint8_t l[GEN_LIST], lo = 127, hi = 0;
+        n = gen_arp_list(&gen, p, l);
+        if (!n) {
+            cv_text(120 - text_w(&FONT_S, "PRESS PLAY") / 2, 28, &FONT_S, "PRESS PLAY", C_GRAY);
+            return;
+        }
+        for (i = 0; i < n; i++)
+            lo = l[i] < lo ? l[i] : lo, hi = l[i] > hi ? l[i] : hi;
+        for (i = 0; i < n; i++) {
+            const int32_t w = 224 / (int32_t)n, g = (w - 1) * p[GA_GATE] / 16, y = 64 - (l[i] - lo) * 54 / (hi > lo ? hi - lo : 1);
+            const int on = run && !set.lowmo && (p[GA_PAT] == 3u ? l[i] == gen.last : now_ % n == i);
+            cv_rect(8 + (int32_t)i * w, y, g < 2 ? 2 : g, 6, on ? C_WHITE : C_HI);
+        }
+        return;
+    }
+    case GEN_CHORDS: {                   /* the progression, then the bar's rhythm */
+        const uint32_t bar = run ? (now_ >> 3) % gen_prog_len(p) : 99u, wide = gen_prog_len(p) == 12u;
+        n = gen_prog_len(p);
+        for (i = 0; i < n; i++) {
+            const int32_t w = wide ? 37 : 56, x = 8 + (int32_t)(wide ? i % 6u : i) * w, y = wide ? 2 + (int32_t)(i / 6u) * 23 : 6;
+            gen_chord_name(p, i, t);
+            cv_rect(x, y, w - 3, wide ? 20 : 34, i == bar ? C_DIM : C_LINE);
+            cv_text(x + (w - 3 - text_w(wide ? &FONT_T : &FONT_B, t)) / 2, y + (wide ? 4 : 8), wide ? &FONT_T : &FONT_B, t, i == bar ? C_WHITE : C_HI);
+        }
+        for (i = 0; i < 8u; i++) {
+            const int at = run && !set.lowmo && (now_ & 7u) == i;
+            cv_rect(8 + (int32_t)i * 28, 56, 24, 12, gen_rhythm_hit(p, i) ? at ? C_WHITE : C_MOD : at ? C_GRAY : C_LINE);
+        }
+        return;
+    }
+    case GEN_EUCLID:
+        n = p[GE_STEPS];
+        for (i = 0; i < n; i++) {
+            const int32_t w = 224 / (int32_t)n, x = 8 + (int32_t)i * w, k = w > 40 ? 40 : w;
+            const int hit = gen_euclid_hit(i, n, p[GE_HITS], p[GE_ROT]), at = run && !set.lowmo && now_ % n == i;
+            cv_rect(x, hit ? 12 : 44, k - 2, hit ? 44 : 12, hit ? at ? C_WHITE : C_HI : at ? C_GRAY : C_LINE);
+            if (!(i & 3u))
+                cv_rect(x, 64, k - 2, 2, C_DIM);         /* the beats, at four steps each */
+        }
+        return;
+    default:                             /* the loop as it stands, from the note playing now */
+        n = p[GT_LEN];
+        for (i = 0; i < n; i++) {
+            const uint32_t reg = gen.reg ? gen.reg : 0x5A2Du, r = reg << i | (reg & ((1u << n) - 1u)) >> (n - i);
+            const int32_t w = 224 / (int32_t)n, y = 64 - (gen_turing_note(&gen, p, (uint16_t)r) - gen.root) * 58 / (12 * (p[GT_RANGE] + 1));
+            cv_rect(8 + (int32_t)i * w, y, w > 40 ? 38 : w - 2, 6, !i && run ? C_WHITE : C_HI);
+        }
+        cv_text(180, 0, &FONT_T, p[GT_CHANGE] ? "" : "LOCKED", th_target);
+        return;
+    }
+}
+
 /* ----------------------------------------------------------------- pages --- */
 static uint32_t coach_lines;
 static const char *page_says(void)       /* before anything is turned */
 {
+    const uint32_t skip = gen.run ? sizeof "PLAY starts it. " - 1u : 0u;     /* (it has) */
     switch (ui.page) {
     case PG_HOME: return "The boxes on the bottom line are heard, the others bend them. ALGORITHM rewires, PRESETS picks one.";
     case PG_EDIT: return fm_is_carrier(cur.algo, ui.op) ? "This one is a carrier: you hear it. Turn a knob and watch the harmonics."
@@ -339,6 +401,10 @@ static const char *page_says(void)       /* before anything is turned */
     case PG_LFO: return "A slow wave that moves something for you. The dot is where it is now.";
     case PG_DLY: return "Echoes, and a chorus.";
     case PG_REV: return "The room around the sound.";
+    case PG_ARP: return &"PLAY starts it. It keeps your chord when you let go, so turn anything and listen. SEL + KNOB 4: tempo."[skip];
+    case PG_CHORDS: return &"PLAY starts it. Press a key to change key. SEL + KNOB 4: tempo, or tap it with SEL + PLAY."[skip];
+    case PG_EUCLID: return &"PLAY starts it. The tall steps are hits. It keeps your chord when you let go. SEL + KNOB 4: tempo."[skip];
+    case PG_TURING: return &"PLAY starts it. The first bar is the note playing now. A key moves it all. SEL + KNOB 4: tempo."[skip];
     default: return "How the keys play.";
     }
 }
@@ -353,17 +419,18 @@ static void draw_cells(void)
         if (id == NONE)
             continue;
         {
-            const fm_param_t *q = fm_param((uint32_t)id);
-            const int32_t v = fm_param_get(&cur, (uint32_t)id), w = (v - q->min) * 50 / (q->max - q->min);
-            const int bip = q->min < 0 || id == P_BRIGHT || id == P_MOD_DECAY;
-            fm_param_text(&cur, (uint32_t)id, t);
-            cv_text(x + 3, 3, &FONT_T, q->name, me ? C_WHITE : C_GRAY);
+            int32_t lo, hi, w;
+            const int bip = id == P_BRIGHT || id == P_MOD_DECAY || (id < P_ALGO && (uint32_t)id % OP_N == OP_FINE);
+            ctl_range(id, &lo, &hi);
+            w = (ctl_get(id) - lo) * 50 / (hi - lo);
+            ctl_text(id, t);
+            cv_text(x + 3, 3, &FONT_T, ctl_name(id), me ? C_WHITE : C_GRAY);
             if (tr_shown(id)) {          /* a round over: yours, and the target under it */
                 cv_text(x + 3, 14, &FONT_T, t, C_WHITE);
                 fm_param_text(&hub.r.target, (uint32_t)id, t);
                 cv_text(x + 3, 25, &FONT_T, t, th_target);
                 cv_rect(x + 3, 38, 50, 2, C_DIM);
-                cv_rect(x + 2 + (fm_param_get(&hub.r.target, (uint32_t)id) - q->min) * 47 / (q->max - q->min), 37, 4, 4, th_target);
+                cv_rect(x + 2 + (fm_param_get(&hub.r.target, (uint32_t)id) - lo) * 47 / (hi - lo), 37, 4, 4, th_target);
                 continue;
             }
             cv_text(x + 3, 15, text_w(&FONT_S, t) <= 51 ? &FONT_S : &FONT_T, t, C_WHITE);
@@ -416,7 +483,8 @@ static void draw_glo(void)
 
 static void page_name(char *t)
 {
-    static const char *const PAGE[NPAGES] = {"HOME", "OPERATOR ", "ENVELOPE ", "LFO", "ECHO AND CHORUS", "REVERB", "VOICES", "SETTINGS"};
+    static const char *const PAGE[NPAGES] = {"HOME", "OPERATOR ", "ENVELOPE ", "LFO", "ECHO AND CHORUS", "REVERB", "VOICES", "SETTINGS",
+                                             "ARPEGGIO", "CHORDS", "EUCLID", "TURING"};
     char *p = put(t, PAGE[ui.page]);
     if (ui.page == PG_EDIT || ui.page == PG_ENV)
         put(put_n(p, ui.op + 1), fm_is_carrier(cur.algo, ui.op) ? "  CARRIER" : "  MODULATOR");
@@ -495,6 +563,7 @@ static void draw(uint32_t now)
     case V_LFO: v_lfo(); break;
     case V_ECHO: v_echo(); break;
     case V_ROOM: v_room(); break;
+    case V_GEN: v_gen(); break;
     default: v_glide(); break;
     }
     cv_blit(0, 44);
@@ -504,7 +573,7 @@ static void draw(uint32_t now)
     cv_begin(240, 38, C_BLACK);          /* the coach stays until something else is touched */
     const char *say = hub_words(now);    /* a lesson's words, back once you stop turning */
     if (!say && ui.touched != NONE)
-        fm_coach(&cur, (uint32_t)ui.touched, t);
+        ctl_coach(ui.touched, t);
     coach_lines = wrap(6, 1, 228, &FONT_T, 12, 3, say ? say : ui.touched != NONE ? t : page_says(),
                        say ? th_target : ui.touched != NONE ? C_WHITE : C_GRAY);
     cv_blit(0, 166);
@@ -531,6 +600,13 @@ static void draw(uint32_t now)
             draw_status();
         } else if (sv.want & ~(1u << OBJ_SETTINGS)) {
             cv_text(6, 24, &FONT_T, "KEPT. WRITES WHEN THE SOUND STOPS", th_target);
+        } else if (gen.run) {
+            gen_text(GEN_MODE, set.gen[GEN_MODE], t);
+            p = put(t + len_(t), " PLAYING   ");
+            gen_text(GEN_TEMPO, set.gen[GEN_TEMPO], p);
+            p = put_n(put(p + len_(p), "   VOICES "), (int32_t)fm_active(&eng));
+            put(put_n(put(p, "  CPU "), (int32_t)plat_cpu_pct()), "%");
+            cv_text(6, 24, &FONT_T, t, C_HI);
         } else {
             p = put_n(put(set.octave > 0 ? put(t, "OCT +") : put(t, "OCT "), ""), set.octave);
             p = put_n(put(p, "  VEL "), ui.vel);

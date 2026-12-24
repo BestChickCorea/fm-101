@@ -205,6 +205,7 @@ static void hub_open(void)
 {
     if (hub.mode)
         return;
+    gen_stop();                          /* (the Hub plays its own) */
     compare_off();
     hub.keep = cur;
     hub.keep_stored = stored;
