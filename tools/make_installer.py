@@ -153,8 +153,8 @@ def with_backup(html, bak):
     return one(html, "web/installer.html", "</body>", "<script>\n(() => {\n" + js + "\n})();\n</script>" + close + "</body>")
 
 
-def with_controls(html):
-    """the Controls tab (web/control): every control live over USB, its scripts one module of their own"""
+def controls_module():
+    """web/control as one module, with its controls.json inside: for the installer's Controls tab and the emulator's page"""
     ctl = ROOT / "web" / "control"
     js = "\n".join(ms.strip_module(p.read_text(encoding="utf-8"))
                    for p in (BASE / "web" / "fm1ports.js", ctl / "fm.js", ctl / "panel.js"))
@@ -163,7 +163,13 @@ def with_controls(html):
     snap["version"] = os.environ.get("FM_VERSION", "").upper() or re.search(
         r'#define APP_VERSION "([^"]+)"', (APP / "app.h").read_text()).group(1)
     js = one(js, "web/control/panel.js", "/*SNAP*/null", json.dumps(snap, separators=(",", ":")).replace("<", "\\u003c"))
-    html = one(html, "installer", "</style>\n</head>", (ctl / "panel.css").read_text(encoding="utf-8") + "</style>\n</head>")
+    return js, (ctl / "panel.css").read_text(encoding="utf-8")
+
+
+def with_controls(html):
+    """the Controls tab: every control live over USB, its scripts one module of their own"""
+    js, css = controls_module()
+    html = one(html, "installer", "</style>\n</head>", css + "</style>\n</head>")
     html = one(html, "installer", "<body>\n", '<body>\n<div class="tabs" role="tablist" aria-label="This page">'
                '<button type="button" role="tab" id="tab-install" aria-selected="true">Install</button>'
                '<button type="button" role="tab" id="tab-controls" aria-selected="false" aria-controls="fmc">Controls</button>'
