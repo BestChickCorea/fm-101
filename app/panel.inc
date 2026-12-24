@@ -146,7 +146,7 @@ static const uint8_t VEL_OF[VEL_MODES] = {VEL_FIXED, VEL_EVEN, VEL_FULL};      /
 static void glo_range(uint32_t g, int32_t *lo, int32_t *hi)
 {
     *lo = g == G_TUNE ? -50 : 0;
-    *hi = g == G_THEME ? (int32_t)NTHEMES - 1 : g == G_VEL ? VEL_MODES - 1 : g == G_CH ? 16 : g == G_TUNE ? 50 : 1;
+    *hi = g == G_THEME ? (int32_t)NTHEMES - 1 : g == G_VEL ? VEL_MODES - 1 : g == G_CH ? 16 : g == G_TUNE ? 50 : g == G_CUES ? CUES_MODES - 1 : 1;
 }
 static int32_t glo_get(uint32_t g)
 {
@@ -158,7 +158,8 @@ static int32_t glo_get(uint32_t g)
     case G_TUNE: return set.tune;
     case G_COMFORT: return set.comfort != 0;
     case G_LOWMO: return set.lowmo != 0;
-    default: return set.zoom != 0;
+    case G_ZOOM: return set.zoom != 0;
+    default: return set.cues < CUES_MODES ? set.cues : 0;
     }
 }
 static void glo_put(uint32_t g, int32_t v)
@@ -173,7 +174,11 @@ static void glo_put(uint32_t g, int32_t v)
     case G_TUNE: set.tune = (int8_t)v; break;
     case G_COMFORT: set.comfort = (uint8_t)v; break;
     case G_LOWMO: set.lowmo = (uint8_t)v; break;
-    default: set.zoom = (uint8_t)v; break;
+    case G_ZOOM: set.zoom = (uint8_t)v; break;
+    default:
+        set.cues = (uint8_t)v;
+        cue(CUE_DONE);                   /* what they are like */
+        break;
     }
     settings_apply();
     save_ask(OBJ_SETTINGS);
@@ -181,12 +186,13 @@ static void glo_put(uint32_t g, int32_t v)
 }
 static void glo_value(uint32_t g, int32_t v, char *t)       /* how a value reads */
 {
-    static const char *const VEL[VEL_MODES] = {"FIXED", "EVEN", "FULL RANGE"};
+    static const char *const VEL[VEL_MODES] = {"FIXED", "EVEN", "FULL RANGE"}, *const CU[CUES_MODES] = {"OFF", "MOMENTS", "ALL"};
     switch (g) {
     case G_THEME: put(t, THEMES[(uint32_t)v % NTHEMES].name); break;
     case G_VEL: put(t, VEL[(uint32_t)v % VEL_MODES]); break;
     case G_CH: if (v) put_n(t, v); else put(t, "ALL"); break;
     case G_TUNE: put(put_n(v > 0 ? put(t, "+") : t, v), " CT"); break;
+    case G_CUES: put(t, CU[(uint32_t)v % CUES_MODES]); break;
     default: put(t, v ? "ON" : "OFF"); break;
     }
 }
@@ -276,7 +282,21 @@ static void turn(uint32_t enc, int32_t e)
         const fm_param_t *q = fm_param((uint32_t)id);
         if (q->max - q->min < 8)         /* a switch: one place a click */
             e = e > 0 ? 1 : -1;
-        set_param(id, fm_param_get(&cur, (uint32_t)id) + e);
+        {
+            const int32_t was = fm_param_get(&cur, (uint32_t)id), mid = q->min < 0 ? 0 : 64;
+            int32_t is;
+            set_param(id, was + e);
+            is = fm_param_get(&cur, (uint32_t)id);
+            if (is == was) {             /* against its end: once, however long you go on */
+                if (ui.end_of != id)
+                    cue(CUE_END);
+                ui.end_of = (int16_t)id;
+            } else {
+                ui.end_of = NONE;
+                if ((id == P_BRIGHT || id == P_MOD_DECAY || (id < P_ALGO && (uint32_t)id % OP_N == OP_FINE)) && ((was < mid && is >= mid) || (was > mid && is <= mid)))
+                    cue(CUE_MID);
+            }
+        }
     }
     show(id);
 }

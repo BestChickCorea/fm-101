@@ -35,7 +35,7 @@ check((await rpc('tools/call', { name: 'nonsense' })).error.code === -32602, 'an
 await tool('fm1_status', {}, /Patch: F02 GLASS EP\.\nPage: Home\.[^]*both cores/, { not: /EDITED|Learning Hub/ });
 await tool('read_screen', {}, /^F02 GLASS EP\. HOME\. 2 PAIR\+1\. K1 BRIGHTNESS 100%/);
 const list = await tool('list_parameters', {}, /op1\.ratio \(OP 1 RATIO\)[^]*settings\.low_motion/);
-check(!/undefined|NaN/.test(list) && list.split('\n').length === 74, 'every control has words and a place');
+check(!/undefined|NaN/.test(list) && list.split('\n').length === 75, 'every control has words and a place');
 await tool('list_parameters', { search: 'feedback' }, /^feedback \(FEEDBACK\): 0% now\. 0% to 100%, stored as 0 to 127\. Home page \(HOME\): KNOB 2\.$/);
 await tool('list_parameters', { search: 'zebra' }, /Nothing matches/, { fails: true });
 await tool('describe_sound', {}, /F02 GLASS EP\.[^]*Operator 2 \(bends 1\): ratio x14\.00[^]*brightness = 100%/);
@@ -126,7 +126,7 @@ await tool('press_button', { button: 'HOME' }, /Patch: F02 GLASS EP/);
 /* the checks, on a sound with unsaved changes, which must be there afterwards */
 await tool('set_parameters', { changes: [{ name: 'op2.level', value: 99 }] }, /op2\.level is now/);
 await tool('check_pages', {}, /Every page button[^]*FX Reverb[^]*\nNo problems\.$/);
-await tool('check_controls', {}, /^74 controls \(49 of the sound, 7 settings, 18 of the rhythm generator\)[^]*\nNo problems\.$/);
+await tool('check_controls', {}, /^75 controls \(49 of the sound, 8 settings, 18 of the rhythm generator\)[^]*\nNo problems\.$/);
 await tool('check_rhythm', {}, /^The four rhythm generators[^]*ARP 40, CHORDS 30, EUCLID 20, TURING 20[^]*unsaved changes[^]*\nNo problems\.$/);
 await tool('check_patches', { seconds: 0.3 }, /^48 factory patches[^]*F02 GLASS EP is back, with its unsaved changes[^]*Measured in the emulator[^]*\nNo problems\.$/);
 await tool('check_lessons', { chapters: [5, 15] }, /^2 lessons opened[^]*12 steps walked, 12 of them[^]*\nNo problems\.$/);

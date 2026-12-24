@@ -63,8 +63,10 @@ static void les_done(void)
     }
     ui.touched = NONE;                   /* the words now say what was heard */
     ui.redraw = 1;
-    if (les()->type != LS_LOOK)
+    if (les()->type != LS_LOOK) {
         les_words("YES.");
+        cue(les()->type == LS_FIX ? CUE_STAR : CUE_DONE);
+    }
 }
 static void les_next(void)
 {
@@ -120,6 +122,7 @@ static void les_check(void)              /* a sound to mend, by ear: as many tri
         flash_msg("MENDED!", "", 1600u);
         return;
     }
+    cue(CUE_MISS);
     put(put_n(put(t, "MATCH "), hub.score), "%");
     ui.touched = NONE;
     fm_ear_hint(&cur, &hub.r, hub.text);

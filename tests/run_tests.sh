@@ -7,7 +7,7 @@ tests/engine/run.sh build/engine
 python3 tests/libc_check.py
 tools/make_lessons_json.sh --check
 FM1B_TOOLCHAIN= python3 base/tools/build.py app --host >build/host.log 2>&1 || { grep -E 'error|build:' build/host.log; exit 1; }
-for t in basic quiet trainer lessons midi rhythm zoom; do
+for t in basic quiet trainer lessons midi rhythm zoom cues; do
     mkdir -p "build/$t"
     out=$(app/build/host/fm-101_host "app/tests/$t.txt" "build/$t" 2>&1) || { echo "$out" | grep '^FAIL'; exit 1; }
     echo "simulator, $t: $(echo "$out" | grep -c '^  ok') checks passed"

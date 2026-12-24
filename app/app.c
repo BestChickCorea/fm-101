@@ -52,6 +52,8 @@ static void midi_note(uint32_t note, uint32_t vel)      /* the audio interrupt *
         fm_note_off(&eng, (int32_t)note);
 }
 
+#include "cue.inc"
+
 static void cpu1_job(uint32_t what)      /* core 1: its voices, or the reverb's right side */
 {
     if (what)
@@ -94,6 +96,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)      /* the audio 
         if (fm_mix(&eng))
             both(1);
         fm_end(&eng);
+        cue_mix(eng.l, eng.r, FM_BLOCK);
         for (i = 0; i < FM_BLOCK; i++) {
             now += (gain - now) * 0.004f;            /* MASTER glides */
             lr[2u * (done + i)] = (int32_t)(eng.l[i] * now);
@@ -118,7 +121,8 @@ typedef struct {
     uint8_t gen[GEN_NP];                 /* the rhythm generator's */
     uint8_t bank;                        /* the factory bank's size when this was written (0: 16), as slot counts past it */
     uint8_t zoom;                        /* large print (from 0.8; 0 before it) */
-    uint8_t rsv1[4];
+    uint8_t cues;                        /* sound cues, CUES_* (from 0.8) */
+    uint8_t rsv1[3];
 } settings_t;
 #define SET_V1_SIZE 32u
 _Static_assert(sizeof(settings_t) == 56u, "settings");
@@ -188,11 +192,16 @@ static int32_t remote_enc[NE];
 #define SAVE_DARK 12u                    /* ms with the lights out before the write: a whole scan of the panel */
 static struct { uint8_t want, held, tell; uint32_t dark_at, touched, retry, done; } sv;   /* want: a bit for each object */
 
+static void cue(uint32_t kind)            /* from the main loop */
+{
+    if (set.cues >= (kind >= CUE_MID ? CUES_ALL : CUES_MOMENTS))
+        cues.ask = cues.last = (uint8_t)kind, cues.asked++;
+}
 static void save_ask(uint32_t obj) { sv.want |= (uint8_t)(1u << obj); }
 static void save_touch(void) { sv.touched = plat_ms(); sv.dark_at = 0; }
 static int save_may(uint32_t now)
 {
-    return sv.want && !sv.held && !gen.run && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && now - sv.touched >= SAVE_STILL
+    return sv.want && !sv.held && !gen.run && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && cue_quiet() && now - sv.touched >= SAVE_STILL
            && (!sv.retry || (int32_t)(now - sv.retry) >= 0);
 }
 static void save_tick(uint32_t now)
@@ -227,6 +236,7 @@ static void save_tick(uint32_t now)
     if (obj != OBJ_SETTINGS && sv.tell) {
         sv.tell = 0;
         app_say("SAVED", "SAFE TO SWITCH OFF");
+        cue(CUE_SAVED);
     }
 }
 
@@ -259,7 +269,7 @@ enum { V_NONE, V_WIRING, V_HARM, V_WAVE, V_ENV, V_LFO, V_ECHO, V_ROOM, V_GLIDE, 
 #define JUMP_MS 2200u                    /* how long a turned knob's picture stays */
 static struct {
     uint8_t page, op, redraw, sel_down, sel_used, saving, slot_to, name_pos, compare, glo, view, z_list, glo_from;     /* z_list: Zoom shows the page's knobs, not the one turned last */
-    int16_t touched;                     /* the parameter turned last, or NONE */
+    int16_t touched, end_of;             /* the parameter turned last, or NONE; the one turned against its end */
     uint32_t touched_at, view_until, keys, btn, msg_until, last_note_at, glo_at;
     int8_t held[NKEYS];
     int16_t note;                        /* the note played last, for the pictures */
@@ -276,6 +286,7 @@ static struct {
     uint8_t item, ch, step, done;        /* the menu's row; the lesson, its step, and that step done */
     uint8_t played;                      /* a note was played since the step began, on any keyboard */
     uint32_t hit_at;                     /* on the target since */
+    uint32_t clear_at;                   /* SEL + SAVE pressed once in the menu */
     uint32_t ph_at, ph_done, rng;        /* the phrase: begun at (0: not playing), its notes on and off */
     fm_round_t r;
     patch_t keep, keep_stored;
@@ -401,8 +412,8 @@ static uint8_t view_now(uint32_t now)
 }
 
 /* settings (GLO) */
-enum { G_THEME, G_VEL, G_CH, G_TUNE, G_COMFORT, G_LOWMO, G_ZOOM, G_N };
-static const char *const G_NAME[G_N] = {"THEME", "KEY VELOCITY", "MIDI CHANNEL", "MASTER TUNE", "EAR COMFORT", "LOW MOTION", "ZOOM"};
+enum { G_THEME, G_VEL, G_CH, G_TUNE, G_COMFORT, G_LOWMO, G_ZOOM, G_CUES, G_N };
+static const char *const G_NAME[G_N] = {"THEME", "KEY VELOCITY", "MIDI CHANNEL", "MASTER TUNE", "EAR COMFORT", "LOW MOTION", "ZOOM", "SOUND CUES"};
 static void glo_text(uint32_t g, char *t);
 
 static void compare_off(void);
@@ -608,6 +619,11 @@ int app_expect(const char *what, int *got)
         hub.rng = (uint32_t)atoi(what + 4);
         *got = 1;
     }
+    else if (!strcmp(what, "cues")) *got = set.cues;
+    else if (!strcmp(what, "cue")) *got = cues.ask ? cues.ask : cues.kind;
+    else if (!strcmp(what, "cue_last")) *got = cues.last;
+    else if (!strcmp(what, "cue_count")) *got = (int)cues.asked;
+    else if (!strcmp(what, "learnt_all")) { int c, n = 0; for (c = 0; c < (int)FM_CHAPTERS; c++) n += set.learnt[c]; *got = n; }
     else if (!strcmp(what, "zoom")) *got = set.zoom;
     else if (!strcmp(what, "zoom_small_coach")) *got = z_small(0);
     else if (!strcmp(what, "zoom_small_words")) *got = z_small(1);

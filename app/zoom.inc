@@ -205,6 +205,7 @@ static void z_set(int on)
     set.zoom = (uint8_t)(on != 0);
     ui.z_list = 0;
     save_ask(OBJ_SETTINGS);
+    cue(CUE_ZOOM);
     app_say(on ? "ZOOM ON" : "ZOOM OFF", on ? "LARGE PRINT" : "THE PICTURES ARE BACK");
 }
 /* GLO held: Zoom on or off, and back to the page it was pressed on */

@@ -160,7 +160,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 * **Tested:** 1,200 dealt rounds each begin under 70%, and following the hints always reaches the target. In the engine, every kind of round can be told apart from its starting sound.
 
 ### Next
-* **Parity with Subtract 101:** earcons, envelope sonification. (Zoom is in from 0.8: `app/zoom.inc`. Its tests hold every word there is to the two larger faces.) Already in: screen reader text, Low Motion, ear comfort, high-contrast themes, scope, harmonics, CPU meter.
+* **Parity with Subtract 101:** envelope sonification. (Zoom and sound cues are in from 0.8: `app/zoom.inc`, `app/cue.inc`. Its tests hold every word there is to the two larger faces.) Already in: screen reader text, Low Motion, ear comfort, high-contrast themes, scope, harmonics, CPU meter.
 
 ## 9. Status & build order
 | | Part | State |
