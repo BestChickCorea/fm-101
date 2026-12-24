@@ -9,7 +9,7 @@
 * **Compiler & Base:** the open LLVM toolchain (`pi32v2-llvm`) on `fm1-base` (`felucca-bsp`).
 * **Web Suite:** single-file offline pages, same sites and layouts as before, in FM 101's own colours:
   * **Installer:** Web MIDI flasher with backup and restore.
-  * **USB Control Page:** live controls for every parameter (from Hivegrind FM1's design). It is the installer page's Controls tab (`web/control/`), and shows the live teacher's words.
+  * **USB Control Page:** live controls for every parameter (from Hivegrind FM1's design). It is the installer page's Controls tab (`web/control/`), and shows the live teacher's words. Two layouts: One screen (the main controls, a map of the sound that is also the menu, and an editor for the part chosen) and All controls (every control at once, `#controls/all`). Undo, reset and Compare need nothing new in the firmware: Compare presses its SEL + FX.
   * **Browser Emulator:** the firmware's own C99, compiled to WebAssembly.
   * **How-To Guide:** screenshots taken by the simulator.
 
