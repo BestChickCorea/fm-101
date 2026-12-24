@@ -1,18 +1,17 @@
 <!-- What this release has, what was tried on a real FM-1 and with which build, and what was not. The release workflow
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
-# FM 101 0.6.1-beta
+# FM 101 0.7-beta
 
-New web pages for the controls. **The FM-1 itself plays and works exactly as in 0.6-beta:** if you have that, there is no need
-to install this one. The new Controls tab works with it.
+Four basses, each a lesson you can play, and every control explained on the web pages.
 
-### New in 0.6.1
+### New in 0.7
 
-* **The Controls tab fits on one screen:** the main controls, a map of the sound that is also the menu, and an editor for the
-  part you choose, with the live teacher's words beside it. **All controls** shows every one of them at once.
-* **Undo, Compare and reset** on that page, envelopes you can drag, and everything by keyboard.
-* **The emulator has the same controls beside it:** press Show controls. Change the sound from either side.
-* After a save, the page says when it is really written.
-* Fixed: before connecting, the sound picker did not match the values shown.
+* **Four new sounds,** 28 in all. Each is one lesson at work, and that lesson's last words name it:
+  **F25 Growl Bass** (The Index), **F26 Slap Bass** (Brightness in Time), **F27 Grit Bass** (Feedback and Waves) and
+  **F28 Metal Bass** (The Stack).
+* **Every control on the web pages says where it is on the FM-1, and what it is doing to the sound now,** in the FM-1's own words.
+* **The emulator's controls are open under it.** Side by side puts both on one screen.
+* **The guide** has every control, where it is and what it can be, and which sounds show which lesson.
 
 ### About FM 101
 
@@ -29,7 +28,7 @@ is happening to the sound as you turn it.
 
 * **A live teacher.** Words and pictures for every control, at the very value you turn it to.
 * **15 lessons** on the FM-1 itself, and an **Ear Trainer** with hints.
-* **24 factory sounds,** eight of them new keyboards: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ,
+* **28 factory sounds,** among them eight keyboards: Night Keys, Reed Piano, Clav Bite, Toy Piano, Harpsichord, Jazz Organ,
   Chapel and Soft Grand. 64 places for your own.
 * **A rhythm generator:** arpeggio, chords, Euclid and Turing. It keeps your chord, so both hands are free for the knobs.
 * **Every control on one page,** live over USB: the installer page's Controls tab, and beside the emulator.
@@ -40,10 +39,10 @@ is happening to the sound as you turn it.
 
 | File | What |
 | --- | --- |
-| `FM-101-0.6.1-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
-| `FM-101-0.6.1-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
+| `FM-101-0.7-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
+| `FM-101-0.7-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
 | `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
-| `fm-101-0.6.1-beta.fwsc` | The firmware by itself |
+| `fm-101-0.7-beta.fwsc` | The firmware by itself |
 
 ### Tested on an FM-1
 
@@ -69,16 +68,16 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Not yet tested on an FM-1
 
-* **0.6 and 0.6.1.** The firmware has passed every test on a computer. The eight new sounds were liked in a recording, but not yet played
-  on an FM-1.
+* **0.6 and later.** The firmware has passed every test on a computer. The eight keyboards were liked in a recording, but not yet
+  played on an FM-1. Nor have the four basses.
 * The Controls tab over USB, old or new. It has been tested in Chrome against the firmware in the emulator. Not with a screen
   reader, a touchscreen or another browser.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.
 * The newer FM-1s with the second kind of flash chip or screen. The firmware supports both.
 
-### Coming from a development build
+### Coming from an earlier version
 
-Sounds, settings and lesson progress stay. Going back from 0.5 or later to an earlier build loses settings and lesson
-progress, but not sounds.
+Sounds, settings and lesson progress stay. Going back from 0.7 to any earlier version loses settings and
+lesson progress, but not your sounds.
 
 Unofficial: not made or endorsed by M-VAVE. MPL-2.0.

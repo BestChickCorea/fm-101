@@ -42,7 +42,7 @@ static const fm_step_t INDEX_[] = {
     AIM(LP_EDIT, 2, P(2, LEVEL), 112, "Further. Watch the harmonics spread to the right as you go.",
         "Buzzing now. The low harmonics thinned out: their energy moved upwards.", END),
     AIM(LP_EDIT, 2, P(2, LEVEL), 22, "And all the way back down, almost to nothing.",
-        "Nearly a pure sine again. Index is FM's brightness control: remember this one.", END)};
+        "Nearly a pure sine again. Index is FM's brightness control. F25 GROWL BASS moves it by itself.", END)};
 static const fm_step_t TUNED[] = {
     AIM(LP_EDIT, 2, P(2, RATIO), X1, "RATIO decides which harmonics appear. Turn it down from x5 to x1.",
         "x1 makes every harmonic: full, like brass or a saw wave.",
@@ -83,7 +83,7 @@ static const fm_step_t BRIGHT[] = {
     AIM(LP_ENV, 2, P(2, A), 50, "Its sustain is up again. Turn OP 2's ATTACK up, so the brightness comes late.",
         "It blooms after the note starts. This is the secret of FM brass.", {P(2, S), 100}, {P(1, S), 120}, {P(1, A), 18}, END),
     AIM(LP_HOME, 1, P_MOD_DECAY, 104, "On Home, MOD DECAY, KNOB 3, stretches every modulator's fade at once. Turn it up.",
-        "One knob from pluck to bow. Good for shaping a sound quickly.", {P(2, A), 0}, {P(2, S), 0}, {P(2, D), 46}, END)};
+        "One knob from pluck to bow. F26 SLAP BASS is this lesson at full speed.", {P(2, A), 0}, {P(2, S), 0}, {P(2, D), 46}, END)};
 static const fm_step_t TOUCH[] = {
     AIM(LP_EDIT, 2, P(2, VEL), 112, "Hold SEL and turn KNOB 4: OP 2's VELOCITY. Then tap a key lightly, and press one firmly.",
         "Firmer is brighter, not just louder. A MIDI keyboard gives you finer control still.",
@@ -103,7 +103,7 @@ static const fm_step_t FEEDBACK[] = {
     AIM(LP_EDIT, 1, P(1, WAVE), WAVE_HALF, "Another way to start richer: OP 1's WAVE, KNOB 4. Try HALF.",
         "Half a sine, the rest cut flat: some harmonics before any FM.", {P(3, LEVEL), 0}, {P_FEEDBACK, 0}, {P(1, LEVEL), 116}, END),
     AIM(LP_EDIT, 1, P(1, WAVE), WAVE_ODD, "Turn on past ABS, an octave up, to ODD.",
-        "Hollow and reedy. A modulator can wear these shapes too.", END)};
+        "Hollow and reedy. F27 GRIT BASS is this lesson: feedback, and ODD beneath it.", END)};
 static const fm_step_t YSUM[] = {
     AIM(LP_EDIT, 3, P(3, LEVEL), 56, "OP 2 and OP 3 both point at OP 1 now. Turn up OP 3's LEVEL.",
         "A second set of harmonics on top of the first: body from one, edge from the other.",
@@ -128,7 +128,7 @@ static const fm_step_t STACK[] = {
         "A small change up there is a big change down here.", END),
     AIM(LP_EDIT, 3, P(3, RATIO), X2, "OP 3's RATIO to x2.", "The whole tone shifted, though OP 1 and OP 2 never moved.", END),
     AIM(LP_HOME, 1, P_BRIGHT, 34, "Too much? On Home, turn BRIGHTNESS down: every index at once.",
-        "Tamed, with its character kept. Start here whenever a patch gets harsh.", END)};
+        "Tamed, with its character kept. F28 METAL BASS is a stack too: try it there.", END)};
 static const fm_step_t MOVING[] = {
     AIM(LP_LFO, 1, P_LFO_DEPTH, 52, "The LFO is a slow wave that moves something for you. Turn up DEPTH, KNOB 4.",
         "The pitch wavers: vibrato.",
