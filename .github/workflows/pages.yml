@@ -1,14 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
 # The web page, https://bestchickcorea.github.io/fm-101/, from a release's own files: nothing is built here, and what the
-# page installs is what the release published, after its signed statement is checked. By itself after a release, or by hand
+# page installs is what the release published, after its signed statement is checked. Started by the release (release.yml), or by hand
 # for any release (Actions > Publish the web page > Run workflow).
 # Once, in the repository: Settings > Pages > Build and deployment > Source: GitHub Actions.
 name: Publish the web page
 
 on:
-  workflow_run:
-    workflows: ["Release"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -24,7 +21,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -36,11 +32,9 @@ jobs:
       - name: Which release
         env:
           ASKED: ${{ inputs.tag }}
-          RAN: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           tag="$ASKED"
-          [ -n "$tag" ] || [[ "$RAN" != v* ]] || tag="$RAN"
           [ -n "$tag" ] || tag=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
           [[ "$tag" =~ ^v[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]{1,2})?(-[A-Za-z0-9]+)?$ ]] || { echo "not a release: $tag"; exit 1; }
           echo "TAG=$tag" >> "$GITHUB_ENV"

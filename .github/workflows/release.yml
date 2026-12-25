@@ -2,8 +2,8 @@
 # A release: Actions > Release > Run workflow, on main. The version is the heading of docs/release-notes.md.
 # That first run makes the version's tag and starts this workflow again on it. There The Firmware Hub's shared builder
 # (github.com/zvenson/fm1-build) builds that commit, runs every test on those very files and signs them, so the hub shows
-# "Built from source on GitHub". They go into a draft, which is published once every signature is checked. Then pages.yml puts it on
-# the web page. (Or push the tag yourself: git tag v0.9-beta && git push origin v0.9-beta.)
+# "Built from source on GitHub". They go into a draft, which is published once every signature is checked. Then pages.yml is started,
+# and puts it on the web page. (Or push the tag yourself: git tag v0.9-beta && git push origin v0.9-beta.)
 # It failed? Re-run failed jobs, in the run on the tag. A version with a suffix (-beta) is marked as a pre-release.
 name: Release
 
@@ -88,6 +88,7 @@ jobs:
     permissions:
       contents: write
       attestations: read
+      actions: write         # the web page's workflow, started
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -103,3 +104,5 @@ jobs:
           done
       - name: Publish
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
+      - name: The web page          # (asked for: GitHub starts nothing by itself after a run that a workflow started)
+        run: gh workflow run pages.yml --ref main -f tag="$GITHUB_REF_NAME"
