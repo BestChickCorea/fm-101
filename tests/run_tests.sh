@@ -31,6 +31,7 @@ if command -v node >/dev/null 2>&1 && [ -f app/build/emu/app.wasm ]; then
     # the assistant: every tool, over the real protocol, against the firmware itself, and all of its checks clean
     out=$(node tools/fm101-mcp/test_mcp.mjs app/build/emu/app.wasm) || { echo "$out"; exit 1; }
     echo "$out" | tail -1
+    node tests/assistant_version.mjs app/build/emu/app.wasm
 elif [ -n "$CI" ]; then
     echo "no node, or no app.wasm: the emulator's and the assistant's tests did not run"; exit 1
 else

@@ -16,6 +16,7 @@ Twenty new sounds, so that every lesson has sounds that show it, and large print
   to read it. Lessons, the Ear Trainer, saving and the settings are in large print too.
 * **Sound cues,** off until you want them (GLO, SOUND CUES): quiet tones for a step done, a star, a miss and a finished save.
 * **Start the lessons again:** SEL + SAVE in the Learning Hub, twice. Your sounds are not touched.
+* **The Claude assistant has FM 101's version number** from now on, and says so when it and the FM-1 don't match.
 * **Lessons name the sounds they lead to,** in their last words. The guide lists the sounds for every lesson.
 
 ### About FM 101
@@ -55,17 +56,19 @@ By one person, on one FM-1, with the development builds that led here:
 
 | Check | Build | Result |
 | --- | --- | --- |
-| The rhythm generator, timed over USB at 120 and 180 BPM | 0.5-dev | All four in time, no note left sounding |
-| Every page, the four rhythm pages among them | 0.5-dev | No problems |
+| Every page, and all 75 controls: lowest, highest, middle and past each end | 0.8-dev | No problems |
+| All 48 factory sounds, a chord on each | 0.8-dev | No problems, and they sounded fine |
+| The rhythm generator, timed over USB at 120 and 180 BPM | 0.8-dev | All four in time, no note left sounding |
+| The Ear Trainer, played over USB by the assistant | 0.8-dev | 3 levels, with hints, answers and a win, no problems |
+| Every lesson, walked over USB as a learner would | 0.8-dev | All 68 steps open and finish |
+| Zoom, by holding GLO | 0.8-dev | On, off and remembered. Reads very well |
+| Sound cues, by ear | 0.8-dev | Heard, and quiet enough |
+| The Controls tab: a slider dragged under a held note, Compare and back | 0.8-dev | Perfect |
+| CPU with pads playing by themselves, 5 voices, Zoom on | 0.8-dev | 16% |
 | Playing the generator by hand, and tapping the tempo | 0.5-dev | Good |
 | Lesson progress after the update from 0.4.1-dev | 0.5-dev | Kept |
 | CPU with F10 playing chords by itself, 3 voices | 0.5-dev | 12 to 13% |
-| The Ear Trainer, played over USB by the assistant | 0.4.1-dev | 9 rounds, 3 lost and 1 won, no problems |
 | Starts, both cores at work | 0.4-dev | Yes |
-| Every page button, checked over USB by the assistant | 0.4-dev | 14 presses, no problems |
-| Every control: lowest, highest, middle and past each end | 0.4-dev | 55 controls, no problems |
-| Every factory patch loads and is not EDITED | 0.4-dev | 16 patches, no problems. How they sounded: not reported |
-| Every lesson, walked over USB as a learner would | 0.4-dev | 68 of 68 steps finished |
 | Starts, both cores, CPU with 6 voices of F10 | 0.3-dev | Yes, 2 CORES, 15% |
 | Saving under a ringing sound | 0.3-dev | No click, no flash |
 | Key velocity | 0.3-dev | Works roughly, evened out since |
@@ -73,18 +76,14 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Not yet tested on an FM-1
 
-* **0.6 and later.** The firmware has passed every test on a computer. The eight keyboards and the four basses
-  were liked in a recording, but have not yet been played on an FM-1. Nor have the twenty sounds new in 0.8,
-  and nobody has listened to those yet.
-* Zoom on the FM-1's own screen: how well it reads there.
-* The Controls tab over USB, old or new. It has been tested in Chrome against the firmware in the emulator. Not with a screen
-  reader, a touchscreen or another browser.
+* Clearing the lessons with SEL + SAVE: it asked, as it should, but was not carried out.
+* The web pages with a screen reader, a touchscreen, or a browser other than Chrome.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.
 * The newer FM-1s with the second kind of flash chip or screen. The firmware supports both.
 
 ### Coming from an earlier version
 
-Sounds, settings and lesson progress stay. Going back to any earlier version loses settings and
+Sounds, settings and lesson progress stay. **If you use the Claude assistant, install this version's `FM-101.mcpb` too.** Going back to any earlier version loses settings and
 lesson progress, but not your sounds.
 
 Unofficial: not made or endorsed by M-VAVE. MPL-2.0.

@@ -59,14 +59,13 @@ A quick start in four steps, then every page, lesson, sound and control in plain
 </table>
 
 * **A live teacher.** The words describe the sound at this value, in this wiring, and the pictures move with it
-* **Three operators, five wirings,** eight voices, chorus, echo and reverb. Every built-in sound shows a lesson, and there is room
-  for 64 of your own
+* **48 factory sounds,** keyboards to drums, each showing a lesson, and room for 64 of your own
+* **Three operators, five wirings,** eight voices, chorus, echo and reverb
 * **An assistant** for the Claude desktop app that knows the lessons, helps when a step is stuck, and works the FM-1 with you
   ([more](tools/fm101-mcp/README.md))
-* **Easy to read.** Six color themes, two of them high contrast, and a screen reader's text
+* **Easy to read, and to hear.** Hold GLO for **Zoom**, in large print. Six color themes, two of them high contrast, sound cues if
+  you want them, and a screen reader's text
 * **Your work is safe while you play.** Sounds are written only once it is silent. Wait for SAVED before you switch off
-
-**Coming in 0.8:** 48 factory sounds, large-print Zoom, and sound cues.
 
 > **This is a beta.** It has been tried on one FM-1 ([what was tested, and what was not](docs/release-notes.md)). Installing it is
 > at your own risk. Unofficial: not made or endorsed by M-VAVE.

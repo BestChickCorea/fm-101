@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { FM, HUB, BUTTONS, ENCODERS, PAGES } from '../../web/control/fm.js';
 import { CHAPTERS, GLOSSARY, place } from './reference.mjs';
 
-const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+const PKG = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')), VERSION = PKG.version;   // (firmware: only once packaged, make_mcpb.mjs)
 const PLAN = JSON.parse(readFileSync(new URL('./lessons.json', import.meta.url), 'utf8')).chapters;
 const TIERS = ['ONE THING', 'TWO OR THREE', 'WHOLE SOUND'];
 const simAt = process.argv.indexOf('--sim');
@@ -91,6 +91,7 @@ const lessonName = c => `Lesson ${c + 1}, ${PLAN[c].title}`;
 const status = async () => {
   const st = await fm.state();
   return [`FM 101 ${fm.version}${sim() ? ' (the firmware in the emulator, not an FM-1)' : ''}.`,
+    PKG.firmware && !new RegExp(`^${PKG.firmware.replace('.', '\\.')}(\\D|$)`).test(fm.version) ? `This assistant was made for FM 101 ${PKG.firmware}, so it may be wrong about this one's lessons and sounds. The FM-101.mcpb that goes with the FM-1's version is on its release page: https://github.com/BestChickCorea/fm-101/releases` : '',
     st.hub ? 'The patch from before waits until the Learning Hub is closed.' : `Patch: ${fm.names_[st.slot]}${st.comparing ? ', playing A: as saved (SEL + FX goes back to the edit)' : st.edited ? ', EDITED (not saved)' : ''}.`,
     `Page: ${PAGES[st.page] ?? st.page}${st.page === 1 || st.page === 2 ? ` ${st.op}` : ''}${st.saving ? ', with the save page open' : ''}.`,
     st.hub === HUB.menu ? `In the Learning Hub's menu, on ${st.item < PLAN.length ? lessonName(st.item) : `the Ear Trainer, ${TIERS[st.item - PLAN.length]}`}.` : '',

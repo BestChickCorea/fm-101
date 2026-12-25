@@ -18,7 +18,12 @@ is beside it in node_modules:
   node-addon-api (MIT), pkg-prebuilds (MIT), and what they need
 The source: https://github.com/BestChickCorea/fm-101 (tools/fm101-mcp).
 `);
+/* its version is the firmware's it was made with (0.8-beta: 0.8.0; 0.8-dev: 0.8.0-dev), so that a newer one updates an older,
+ * and server.mjs can say when it and the FM-1 don't go together */
 const pkg = JSON.parse(readFileSync(here + 'package.json', 'utf8'));
+const fw = process.env.FM_VERSION || /APP_VERSION "([^"]+)"/.exec(readFileSync(here + '../../app/app.h', 'utf8'))[1], n = /^(\d+)\.(\d+)(?:\.(\d+))?/.exec(fw);
+pkg.version = `${n[1]}.${n[2]}.${n[3] ?? 0}${/-dev$/.test(fw) ? '-dev' : ''}`; pkg.firmware = `${n[1]}.${n[2]}`;
+writeFileSync(S + 'package.json', JSON.stringify(pkg, null, 2) + '\n');
 writeFileSync(out + '/package.json', JSON.stringify({ name: pkg.name, version: pkg.version, private: true, type: 'module', dependencies: pkg.dependencies }, null, 2) + '\n');
 const tools = JSON.parse(execFileSync(process.execPath, [here + 'server.mjs', '--tools'], { encoding: 'utf8' })).map(({ name, description }) => ({ name, description }));
 writeFileSync(out + '/manifest.json', JSON.stringify({
@@ -30,4 +35,4 @@ writeFileSync(out + '/manifest.json', JSON.stringify({
   tools, keywords: ['synthesizer', 'FM synthesis', 'FM-1', 'learning', 'sound design', 'MIDI'],
   compatibility: { platforms: ['darwin', 'win32'], runtimes: { node: '>=20.0.0' } },
 }, null, 2) + '\n');
-console.log(`mcpb     ${tools.length} tools`);
+console.log(`mcpb     ${tools.length} tools, version ${pkg.version}`);

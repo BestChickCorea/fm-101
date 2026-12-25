@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 24 December 2026.** Released: 0.7-beta. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 24 December 2026.** Released: 0.8-beta. It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -176,7 +176,7 @@ You hear a target, then your own sound, and rebuild the target on the normal pag
 | 9 | Rhythm generator (ARP, PLAY) | Done. In time on an FM-1 with 0.5-dev (section 11) |
 | 10 | Zoom, earcons, sonification | |
 | 11 | The controls over USB, and the assistant | Done. All its checks passed on an FM-1 with 0.4-dev (section 10) |
-| 12 | USB Control Page | Done, as the installer's Controls tab. Tested in Chrome, not yet on an FM-1 |
+| 12 | USB Control Page | Done, as the installer's Controls tab. Tested in Chrome, and on an FM-1 with 0.8-dev |
 | 13 | GitHub build and tests on every push | Done: 0.4-dev built and passed on GitHub |
 | 14 | Releases, web site | Done (section 14) |
 
