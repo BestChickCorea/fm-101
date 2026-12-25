@@ -1,0 +1,680 @@
+# The FM-1 worked from a computer (USB SysEx, app/remote.inc): SEL + a button and SEL + a knob are the combination, and
+# PLAY's phrase plays, whichever millisecond of a frame the message comes in (each round begins 1 ms later in it).
+#
+# A time stamped after the frame read its clock (or rounded up by "| 1u") is ahead of it. Subtracted unsigned, that is
+# 49 days ago, and whatever waits for a time to pass goes off at once. The simulator's clock stands still within a frame,
+# and its frames fall on odd milliseconds only, so by itself it never shows this: without "behind2" (app.c FRAME_MS: the
+# frame's clock 2 ms late) every line here passed on the code before the fix. With it, that code fails.
+# On an FM-1, FM 101's SEL was not at risk (its stamp is taken before the frame's clock is read); PLAY's phrase was.
+wait 700
+expect behind2 1
+expect page 0
+# round 1
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 2
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 3
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 4
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 5
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 6
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 7
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 8
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 9
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 10
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 11
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 12
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 13
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 14
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 15
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# round 16
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+wait 30
+expect hub 0
+wait 5
+# SEL + KNOB 1 on EDIT is RATIO or FIXED; KNOB 1 alone turns the ratio
+sysex F0 7D 46 4D 06 05 04 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 04 00 F7
+wait 30
+expect page 1
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 150
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 0
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 29
+# held for 11 s with a word now and then, as a tool that watches does: still held
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 5500
+sysex F0 7D 46 4D 05 F7
+wait 5500
+sysex F0 7D 46 4D 05 F7
+wait 5500
+sysex F0 7D 46 4D 05 F7
+wait 5500
+sysex F0 7D 46 4D 05 F7
+sysex F0 7D 46 4D 06 06 03 41 F7
+wait 30
+expect fixed1 1
+# the computer gone for 12 s: SEL is let go (KNOB 1 alone: FIXED stays)
+wait 12100
+sysex F0 7D 46 4D 06 06 03 3F F7
+wait 30
+expect fixed1 1
+# PLAY in the first lesson: the phrase plays, and the second press stops it
+sysex F0 7D 46 4D 06 05 01 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 01 F7
+wait 30
+sysex F0 7D 46 4D 06 05 06 00 F7
+sysex F0 7D 46 4D 06 05 01 00 F7
+wait 30
+tap OCT+
+wait 60
+expect hub 3
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 2
+sysex F0 7D 46 4D 06 05 0A 01 F7
+wait 60
+sysex F0 7D 46 4D 06 05 0A 00 F7
+wait 60
+expect phrase 0
+wait 17
+# a screen reader hears a knob's value once it has settled, not at the first click
+tap HOME
+wait 100
+tap HOME
+wait 100
+expect hub 0
+listen
+wait 3000
+said FM 101
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT
+turn K1 1
+wait 200
+said_none
+wait 617
+said BRIGHT

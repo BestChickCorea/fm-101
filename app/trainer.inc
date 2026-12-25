@@ -70,11 +70,12 @@ static void ph_start(void)
 static void ph_tick(uint32_t now)
 {
     const int32_t base = hub.mode == HUB_TRAIN && hub.tier == 2u && hub.r.target.category == CAT_BASS ? 36 : 60;
-    uint32_t t, i;
+    uint32_t i;
+    int32_t t;                           /* signed: PLAY pressed in this frame, after now was read, begins just ahead of it */
     if (!hub.ph_at)
         return;
-    t = now - hub.ph_at;
-    if (!hub.ph_part && t >= PHR_PART) {  /* the same on yours */
+    t = (int32_t)(now - hub.ph_at);
+    if (!hub.ph_part && t >= (int32_t)PHR_PART) {  /* the same on yours */
         hub.ph_part = 1;
         hub.ph_done = 0;
         fm_hush(&eng);
@@ -82,20 +83,20 @@ static void ph_tick(uint32_t now)
         ui.redraw = 1;
     }
     if (hub.ph_part)
-        t -= PHR_PART;
+        t -= (int32_t)PHR_PART;
     for (i = 0; i < PHR_N; i++) {
         const uint32_t on = 1u << (2u * i), off = 2u << (2u * i);
-        if (!(hub.ph_done & on) && t >= PHR[i].on) {
+        if (!(hub.ph_done & on) && t >= (int32_t)PHR[i].on) {
             hub.ph_done |= on;
             ui.note = (int16_t)(base + PHR[i].d);
             fm_post_note(&eng, ui.note, 100);
         }
-        if (!(hub.ph_done & off) && t >= PHR[i].off) {
+        if (!(hub.ph_done & off) && t >= (int32_t)PHR[i].off) {
             hub.ph_done |= off;
             fm_post_note(&eng, base + PHR[i].d, 0);
         }
     }
-    if (hub.ph_part && t >= PHR_PART) {
+    if (hub.ph_part && t >= (int32_t)PHR_PART) {
         hub.ph_at = 0;
         ui.redraw = 1;
     }

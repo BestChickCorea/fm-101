@@ -495,12 +495,12 @@ static void lights(void)
         lit |= 1u << B_PLAY;
     plat_lights(lit, ui.keys, (1u << NB) - 1u, 0, 1);
 }
-static void speak(uint32_t now)
+static void speak(void)
 {
     char t[80];
     if (ann_on() && ann_where()) {
         put(put(t, APP_NAME ". "), cur.name);
         ann_say(t, 0, ANN_NOW);
     }
-    ann_tick(now);
+    ann_tick(plat_ms());                  /* (not the frame's clock: a knob turned in this frame is stamped after it) */
 }

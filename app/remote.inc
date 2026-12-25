@@ -299,7 +299,7 @@ static void fmr_note(int32_t note, int32_t vel)
 static void fmr_tick(uint32_t now)       /* a computer that went away with a button or a note down lets go of it */
 {
     uint32_t i;
-    if (now - fmr_heard < FMR_LOST)
+    if ((int32_t)(now - fmr_heard) < (int32_t)FMR_LOST)      /* (signed: a word stamped just after now is recent, not 49 days old) */
         return;
     remote_btn = 0;
     for (i = 0; i < 128u; i++)

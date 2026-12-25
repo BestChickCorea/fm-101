@@ -201,7 +201,8 @@ static void save_ask(uint32_t obj) { sv.want |= (uint8_t)(1u << obj); }
 static void save_touch(void) { sv.touched = plat_ms(); sv.dark_at = 0; }
 static int save_may(uint32_t now)
 {
-    return sv.want && !sv.held && !gen.run && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && cue_quiet() && now - sv.touched >= SAVE_STILL
+    return sv.want && !sv.held && !gen.run && !plat_keys() && !plat_buttons() && !remote_btn && fm_quiet(&eng) && cue_quiet()
+           && (int32_t)(now - sv.touched) >= (int32_t)SAVE_STILL     /* (signed: it may be touched in this frame, after now was read) */
            && (!sv.retry || (int32_t)(now - sv.retry) >= 0);
 }
 static void save_tick(uint32_t now)
@@ -218,7 +219,7 @@ static void save_tick(uint32_t now)
         plat_lights(0, 0, 0, 0, 0);
         return;
     }
-    if (now - sv.dark_at < SAVE_DARK)
+    if ((int32_t)(now - sv.dark_at) < (int32_t)SAVE_DARK)
         return;
     for (i = 0; i < 3u && obj == OBJ_NOBJ; i++)      /* one object, then look again: a key may be down by now */
         if (sv.want >> ORDER[i] & 1u)
@@ -476,10 +477,16 @@ void app_ui_init(void)
     ui.redraw = 1;
 }
 void app_input_only(void) { input(); }
+#ifdef PLAT_HOST
+static uint32_t frame_behind;            /* the tests: the frame read its clock this many ms before what follows happened */
+#define FRAME_MS() (plat_ms() - frame_behind)
+#else
+#define FRAME_MS() plat_ms()
+#endif
 void app_frame(void)
 {
     static uint32_t last;
-    const uint32_t now = plat_ms();
+    const uint32_t now = FRAME_MS();
     fmr_tick(now);
     input();
     z_hold(now);
@@ -491,7 +498,7 @@ void app_frame(void)
     save_tick(now);
     if (!sv.dark_at)
         lights();
-    speak(now);
+    speak();
     if (ui.msg_until && now >= ui.msg_until)
         ui.msg_until = 0, ui.redraw = 1;
     if (!sv.dark_at && (ui.redraw || now - last >= (set.lowmo ? 250u : 33u))) {
@@ -617,6 +624,10 @@ int app_expect(const char *what, int *got)
         *got = 1;
     } else if (!strncmp(what, "seed", 4)) {
         hub.rng = (uint32_t)atoi(what + 4);
+        *got = 1;
+    }
+    else if (!strncmp(what, "behind", 6)) {
+        frame_behind = (uint32_t)atoi(what + 6);
         *got = 1;
     }
     else if (!strcmp(what, "cues")) *got = set.cues;
