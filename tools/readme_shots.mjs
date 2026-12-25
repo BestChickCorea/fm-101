@@ -22,7 +22,7 @@ await p.click('.powered-off'); await p.waitForFunction(() => /^On: FM 101/.test(
 const btn = async l => { await (await p.$(`.btn[aria-label^="${l}"]`)).click(); await sleep(120); };
 const turn = async (l, d) => { const r = await (await p.$(`.knob[aria-label^="${l}"]`)).boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.wheel({ deltaY: d > 0 ? -100 : 100 }); await sleep(140); };
 /* the FM-1's screen and the knobs beside it */
-const near = async () => { const r = await (await p.$('#dev')).boundingBox(); return { x: r.x + r.width * .345, y: r.y, width: r.width * .655, height: r.height * .53 }; };
+const near = async () => { const r = await (await p.$('#dev')).boundingBox(); return { x: r.x + r.width * .345, y: r.y + r.height * .035, width: r.width * .643, height: r.height * .49 }; };
 const frames = [];
 const frame = async ms => { const f = join(tmp, `f${String(frames.length).padStart(3, '0')}.png`); await p.screenshot({ path: f, clip: await near() }); frames.push([f, ms]); };
 const words = () => p.$eval('.fmc-says', e => e.textContent);

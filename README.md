@@ -53,7 +53,7 @@ A quick start in four steps, then every page, lesson, sound and control in plain
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/img/screen-lesson.png" width="240" alt="A lesson on the FM-1: the target in yellow on the knob and over the harmonics"><br><b>15 lessons</b> in 68 short steps. Each asks for one move, then tells you what you heard.</td>
-<td width="33%" valign="top"><img src="docs/img/screen-hint.png" width="240" alt="The Ear Trainer: a score, and a hint about which way to go"><br><b>An Ear Trainer.</b> It plays a sound, you match it by ear, and it helps when you are stuck.</td>
+<td width="33%" valign="top"><img src="docs/img/screen-reveal.png" width="240" alt="The Ear Trainer: the answer in yellow, and what it means: it was LFO wave square, a trill or a chop"><br><b>An Ear Trainer.</b> It plays a sound and you match it by ear. If you miss, it shows you why.</td>
 <td width="33%" valign="top"><img src="docs/img/screen-rhythm.png" width="240" alt="The rhythm generator playing a pattern"><br><b>It plays by itself.</b> Arpeggios, chords and rhythms, so both hands are free for the knobs.</td>
 </tr>
 </table>
