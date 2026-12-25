@@ -103,7 +103,7 @@ static void les_tick(uint32_t now)
         else if (!hub.hit_at)
             hub.hit_at = now | 1u;
         else
-            hit = now - hub.hit_at >= HIT_MS;
+            hit = (int32_t)(now - hub.hit_at) >= (int32_t)HIT_MS;
     } else if (s->type == LS_DO) {
         hit = s->act == DO_KEY ? hub.played : s->act == DO_EDIT ? ui.page == PG_EDIT : s->act == DO_OP3 ? ui.op == 2u : ui.compare;
     }
