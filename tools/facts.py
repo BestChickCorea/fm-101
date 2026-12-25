@@ -96,7 +96,7 @@ FILL = {"{{PANEL}}": panel, "{{CONTROLS}}": controls, "{{SOUNDS}}": sounds}
 
 def check():
     bad = []
-    text = {f: re.sub(r"<[^>]+>", " ", (ROOT / f).read_text()) for f in ("docs/guide.html", "README.md", "web/index.html", "web/emulator.html", "docs/release-notes.md")}
+    text = {f: re.sub(r"<[^>]+>", " ", (ROOT / f).read_text()) for f in ("docs/guide.html", "README.md", "web/index.html", "web/emulator.html", "docs/release-notes.md", "fmhub.json")}
     guide = (ROOT / "docs/guide.html").read_text()
     rows = [m.lower() for m in re.findall(r"<tr><td><b>\d+ ([^<]+)</b></td><td>", guide)]
     algos = [a[2:].lower().replace("+", " + ") for a in BY["algorithm"]["choices"]]
@@ -126,6 +126,12 @@ def check():
     alone = [n for n in FACTORY[1:] if n[:3] not in shown]
     if alone:
         bad.append(f"sounds that no lesson's notes name (tools/fm101-mcp/reference.mjs): {', '.join(alone)}")
+    card = json.loads((ROOT / "fmhub.json").read_text())         # The Firmware Hub's limits (thefirmwarehub.com/kb/#fmhub)
+    pic = (ROOT / card["image"]).read_bytes()
+    if len(card["what"]) > 300:
+        bad.append(f"fmhub.json: \"what\" is {len(card['what'])} characters, and the hub cuts it at 300")
+    if pic[16:24] != (240).to_bytes(4, "big") * 2 or len(pic) > 300_000:
+        bad.append(f"fmhub.json: {card['image']} is not a 240 x 240 PNG of 300 KB at most")
     for k in FILL:
         if k not in guide:
             bad.append(f"docs/guide.html: no {k}")

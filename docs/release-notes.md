@@ -57,10 +57,12 @@ is happening to the sound as you turn it.
 
 ### Tested on an FM-1
 
-By one person, on one FM-1, with the development builds that led here:
+By one person, on one FM-1, with this version and the development builds that led here:
 
 | Check | Build | Result |
 | --- | --- | --- |
+| PLAY in the lessons, pressed again and again | 0.8.1-beta | It plays every time |
+| Clearing the lessons with SEL + SAVE, twice | 0.8.1-beta | Works |
 | Every page, and all 75 controls: lowest, highest, middle and past each end | 0.8-dev | No problems |
 | All 48 factory sounds, a chord on each | 0.8-dev | No problems, and they sounded fine |
 | The rhythm generator, timed over USB at 120 and 180 BPM | 0.8-dev | All four in time, no note left sounding |
@@ -81,8 +83,7 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Not yet tested on an FM-1
 
-* The two fixes in 0.8.1. They were tested in the simulator. Nothing else in the firmware changed from 0.8 but timing checks of the same kind.
-* Clearing the lessons with SEL + SAVE: it asked, as it should, but was not carried out.
+* The screen reader's fix in 0.8.1. It was tested in the simulator.
 * The web pages with a screen reader, a touchscreen, or a browser other than Chrome.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.
 * The newer FM-1s with the second kind of flash chip or screen. The firmware supports both.

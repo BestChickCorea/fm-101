@@ -1,0 +1,12 @@
+{
+  "what": "A three-operator FM synth that teaches you FM. Turn a knob: the screen shows the harmonics and says what just changed. 15 lessons and an Ear Trainer on the FM-1 itself, 48 factory sounds and 64 places for your own, a rhythm generator, large print, and live control from a web page.",
+  "displayname": "FM 101",
+  "author": "BestChickCorea",
+  "kinds": ["synth"],
+  "play": "https://bestchickcorea.github.io/fm-101/emu/",
+  "editor": "https://bestchickcorea.github.io/fm-101/install/#controls",
+  "cheat": "https://bestchickcorea.github.io/fm-101/manual/",
+  "image": "docs/img/screen-index.png",
+  "color": "#F58AD6",
+  "sounds": "none"
+}
