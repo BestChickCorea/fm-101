@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MPL-2.0
-# A release: Actions > Release > Run workflow. The version is the heading of docs/release-notes.md, and its tag is made here.
-# (Or push the tag: git tag v0.6-beta && git push origin v0.6-beta.)
-# The firmware and its pages are built from that commit, every test runs on those very files, and they are published with
-# their checksums and GitHub's signed statement of where they were built. A version with a suffix (-beta) is marked as a
-# pre-release. The notes are docs/release-notes.md. Then pages.yml puts it on
-# the web page.
+# A release: Actions > Release > Run workflow, on main. The version is the heading of docs/release-notes.md.
+# That first run makes the version's tag and starts this workflow again on it. There The Firmware Hub's shared builder
+# (github.com/zvenson/fm1-build) builds that commit, runs every test on those very files and signs them, so the hub shows
+# "Built from source on GitHub". They go into a draft, which is published once every signature is checked. Then pages.yml puts it on
+# the web page. (Or push the tag yourself: git tag v0.9-beta && git push origin v0.9-beta.)
+# It failed? Re-run failed jobs, in the run on the tag. A version with a suffix (-beta) is marked as a pre-release.
 name: Release
 
 on:
@@ -13,85 +13,93 @@ on:
     tags: ["v*"]
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  release:
+  tag:
+    if: github.ref_type == 'branch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
     permissions:
-      contents: write        # the release
-      id-token: write        # the signed statement
-      attestations: write
+      contents: write        # the tag
+      actions: write         # this workflow, started on it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
-          submodules: recursive
           persist-credentials: false
-      - name: The version
+      - name: Make the version's tag, and release from it
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          v=$(sed -n 's/^# FM 101 //p' docs/release-notes.md | head -n 1)
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, and docs/release-notes.md is about $v"; exit 1; }
-          else
-            [ "$GITHUB_REF_NAME" = main ] || { echo "release from main, not $GITHUB_REF_NAME"; exit 1; }
-            if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY" "refs/tags/v$v" >/dev/null; then
-              echo "v$v is out already: name the next version in docs/release-notes.md"; exit 1
-            fi
+          [ "$GITHUB_REF_NAME" = main ] || { echo "release from main, not $GITHUB_REF_NAME"; exit 1; }
+          v=$(tools/release_version.sh)
+          if git ls-remote --exit-code --tags "https://github.com/$GH_REPO" "refs/tags/v$v" >/dev/null; then
+            echo "the tag v$v is there already: name the next version in docs/release-notes.md, or re-run the failed run on that tag"; exit 1
           fi
-          [[ "$v" =~ ^[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]{1,2})?(-[A-Za-z0-9]+)?$ ]] || { echo "not a version: $v"; exit 1; }
-          echo "V=$v" >> "$GITHUB_ENV"
-      - name: What the build needs
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld wasi-libc libclang-rt-18-dev-wasm32 python3-pil libfribidi0
-          tools/setup_open_tc.sh >> "$GITHUB_ENV"
-          base/tools/setup_toolchain.sh --only ac79-sdk
-          (cd tests/web && npm install --no-save --ignore-scripts --no-audit --no-fund --silent puppeteer-core@26.1.0)
-      - name: Build
-        run: |
-          set -euo pipefail
-          rm -rf site
-          ./build.sh --release "$V"
-          for f in "FM 101 Emulator.html" "FM 101 Guide.html" "FM 101 Installer.html" FM-101.mcpb fm-101.fwsc; do
-            [ -s "site/$f" ] || { echo "not built: $f"; cat build/web.log; exit 1; }
-          done
-      - name: Test
-        run: tests/run_tests.sh
-      - name: The files
-        run: |
-          set -euo pipefail
-          python3 tools/make_site.py "$V"          # (that the web page can be made of them)
-          mkdir -p rel "rel/FM-101-$V/licences"
-          cp site/* "rel/FM-101-$V/"
-          cp LICENSE "rel/FM-101-$V/licences/LICENSE-fm-101.txt"
-          cp base/LICENSE "rel/FM-101-$V/licences/LICENSE-fm1-base.txt"
-          cp base/NOTICE "rel/FM-101-$V/licences/NOTICE-fm1-base.txt"
-          cp base/bsp/LICENSE "rel/FM-101-$V/licences/LICENSE-felucca-bsp.txt"
-          cp base/LICENSES/Apache-2.0.txt "rel/FM-101-$V/licences/Apache-2.0-AC79-SDK-files.txt"
-          { echo "source: $GITHUB_REPOSITORY $GITHUB_SHA"; tools/compiler_version.sh; } > "rel/FM-101-$V/licences/built-with.txt"
-          (cd rel && zip -q -r "FM-101-$V.zip" "FM-101-$V" && rm -r "FM-101-$V")
-          cp "site/FM 101 Installer.html" "rel/FM-101-$V-Installer.html"
-          cp site/FM-101.mcpb rel/
-          cp site/fm-101.fwsc "rel/fm-101-$V.fwsc"
-          cp app/build/firmware.json rel/
-          (cd rel && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
-      - uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45   # v2
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$v" -f sha="$GITHUB_SHA" --silent
+          gh workflow run release.yml --ref "v$v"
+          echo "v$v is being released: see the newest run of this workflow" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  draft:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write        # the draft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
-          subject-path: rel/*
-      - name: Publish
+          persist-credentials: false
+      - name: The notes, in a draft
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tail -n +2 <(sed -n '/^# FM 101 /,$p' docs/release-notes.md) > notes.md
-          pre=(); [[ "$V" == *-* ]] && pre=(--prerelease)
-          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FM 101 $V" --notes-file notes.md "${pre[@]}" rel/*
+          v=$(tools/release_version.sh)
+          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, and docs/release-notes.md is about $v"; exit 1; }
+          if draft=$(gh release view "v$v" --json isDraft --jq .isDraft); then
+            [ "$draft" = true ] || { echo "v$v is out already"; exit 1; }
+            exit 0
+          fi
+          sed -n '/^# FM 101 /,$p' docs/release-notes.md | tail -n +2 > notes.md
+          pre=(); [[ "$v" == *-* ]] && pre=(--prerelease)
+          gh release create "v$v" --verify-tag --draft --title "FM 101 $v" --notes-file notes.md "${pre[@]}"
+
+  firmware:
+    needs: draft
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1      # (the one the hub trusts)
+    permissions:
+      contents: write        # its files, into the draft
+      id-token: write        # the signature
+      attestations: write
+    with:
+      build: tools/release_files.sh "${GITHUB_REF_NAME#v}"
+      test: tests/run_tests.sh
+      packages: rel/*
+
+  publish:
+    needs: firmware
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: The draft's files are the signed ones
+        run: |
+          set -euo pipefail
+          gh release download "$GITHUB_REF_NAME" -D rel
+          sha256sum --check rel/SHA256SUMS
+          for f in rel/*; do
+            [ "$f" = rel/SHA256SUMS ] || gh attestation verify "$f" --repo "$GH_REPO" \
+              --signer-workflow zvenson/fm1-build/.github/workflows/build.yml --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
+          done
+      - name: Publish
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false

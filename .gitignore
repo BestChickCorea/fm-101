@@ -1,4 +1,5 @@
 /build/
+/rel/
 app/build/
 app/web/
 firmware-usb.json

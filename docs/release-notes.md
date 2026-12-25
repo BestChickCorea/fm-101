@@ -1,8 +1,13 @@
 <!-- What this release has, what was tried on a real FM-1 and with which build, and what was not. The release workflow
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
-# FM 101 0.8.1-beta
+# FM 101 0.8.2-beta
 
-Two fixes to 0.8, which brought twenty new sounds and large print.
+The same synth as 0.8.1, now built and signed by The Firmware Hub's shared builder.
+
+### New in 0.8.2
+
+* **Built from source, where anyone can check it.** GitHub builds these files from the public code and signs them, with the builder
+  that [The Firmware Hub](https://thefirmwarehub.com/) reviews and trusts. If you have 0.8.1, nothing about the synth changes.
 
 ### Fixed in 0.8.1
 
@@ -50,14 +55,14 @@ is happening to the sound as you turn it.
 
 | File | What |
 | --- | --- |
-| `FM-101-0.8.1-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
-| `FM-101-0.8.1-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
+| `FM-101-0.8.2-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
+| `FM-101-0.8.2-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
 | `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
-| `fm-101-0.8.1-beta.fwsc` | The firmware by itself |
+| `fm-101-0.8.2-beta.fwsc` | The firmware by itself |
 
 ### Tested on an FM-1
 
-By one person, on one FM-1, with this version and the development builds that led here:
+By one person, on one FM-1. The synth in 0.8.2 is the one in 0.8.1, with a new version number:
 
 | Check | Build | Result |
 | --- | --- | --- |
@@ -83,6 +88,7 @@ By one person, on one FM-1, with this version and the development builds that le
 
 ### Not yet tested on an FM-1
 
+* The very package of 0.8.2.
 * The screen reader's fix in 0.8.1. It was tested in the simulator.
 * The web pages with a screen reader, a touchscreen, or a browser other than Chrome.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.
