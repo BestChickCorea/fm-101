@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -54,7 +54,8 @@ jobs:
           set -euo pipefail
           mkdir rel
           gh release download "$TAG" -p "FM-101-$V.zip" -D rel
-          gh attestation verify "rel/FM-101-$V.zip" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/release.yml" --source-digest "$(git rev-parse HEAD)"
+          signed() { gh attestation verify "rel/FM-101-$V.zip" --repo "$GH_REPO" --signer-workflow "$1/.github/workflows/$2" --source-digest "$(git rev-parse HEAD)"; }
+          signed zvenson/fm1-build build.yml || signed "$GH_REPO" release.yml          # (the second: up to 0.8.1)
           (cd rel && unzip -q "FM-101-$V.zip")
           python3 tools/make_site.py "$V" "rel/FM-101-$V" build/pages
       - uses: actions/upload-pages-artifact@v3

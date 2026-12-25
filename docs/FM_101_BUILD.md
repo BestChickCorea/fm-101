@@ -1,6 +1,6 @@
 # FM 101 — Living Build Document
 
-**Version 6 — 24 December 2026.** Released: 0.8.1-beta. It runs on an FM-1. Status of every part is in section 9.
+**Version 6 — 24 December 2026.** Released: 0.8.2-beta. It runs on an FM-1. Status of every part is in section 9.
 
 ## 1. Overview & Targets
 * **Goal:** Educational 3-operator FM synthesizer firmware for the M-VAVE FM-1, a companion to Subtract 101.
@@ -233,7 +233,7 @@ What REC does. A lesson on the generator. MIDI clock in and out.
 
 ## 14. Releases and the web page
 1. Name the version in `docs/release-notes.md`'s heading, and say what was and was not tested.
-2. On GitHub: Actions, Release, Run workflow. It makes the tag, builds, runs every test on those files, and publishes them with checksums and GitHub's signed statement. A suffix makes it a pre-release.
+2. On GitHub: Actions, Release, Run workflow. It makes the tag and starts itself again on it. There The Firmware Hub's shared builder (`zvenson/fm1-build`) builds with `tools/release_files.sh`, runs every test on those files and signs them, and they are published once the signatures are checked. If it fails, re-run the failed jobs of the run on the tag. A suffix makes it a pre-release.
 3. The web page follows by itself, from the release's own files: https://bestchickcorea.github.io/fm-101/ (`tools/make_site.py`, `web/index.html`).
 
 * **The identity goes up with X.Y.Z,** and the suffix is not in it: after 0.6-beta comes 0.6.1-beta or 0.7-beta, never a second 0.6.

@@ -3,6 +3,14 @@
 What changed in the code, from 0.8.1 on. What each release has, and what was tried on a real FM-1, is in
 [docs/release-notes.md](docs/release-notes.md) and on the [releases page](https://github.com/BestChickCorea/fm-101/releases).
 
+## 0.8.2-beta
+
+The firmware's code is 0.8.1's.
+
+* **Releases are built and signed by The Firmware Hub's shared builder** (`.github/workflows/release.yml`, `tools/release_files.sh`).
+  Every push builds and tests the same way.
+* `fmhub.json`: FM 101's card on the hub.
+
 ## 0.8.1-beta
 
 ### Fixed
