@@ -1,8 +1,13 @@
 <!-- What this release has, what was tried on a real FM-1 and with which build, and what was not. The release workflow
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
-# FM 101 0.8-beta
+# FM 101 0.8.1-beta
 
-Twenty new sounds, so that every lesson has sounds that show it, and large print.
+Two fixes to 0.8, which brought twenty new sounds and large print.
+
+### Fixed in 0.8.1
+
+* **PLAY in the lessons and the Ear Trainer could play nothing** if it was pressed at just the wrong moment. It plays every time now.
+* **A screen reader could be told a knob's value at the first click,** before you had finished turning. It waits until you stop.
 
 ### New in 0.8
 
@@ -45,10 +50,10 @@ is happening to the sound as you turn it.
 
 | File | What |
 | --- | --- |
-| `FM-101-0.8-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
-| `FM-101-0.8-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
+| `FM-101-0.8.1-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
+| `FM-101-0.8.1-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
 | `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
-| `fm-101-0.8-beta.fwsc` | The firmware by itself |
+| `fm-101-0.8.1-beta.fwsc` | The firmware by itself |
 
 ### Tested on an FM-1
 
@@ -76,6 +81,7 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Not yet tested on an FM-1
 
+* The two fixes in 0.8.1. They were tested in the simulator. Nothing else in the firmware changed from 0.8 but timing checks of the same kind.
 * Clearing the lessons with SEL + SAVE: it asked, as it should, but was not carried out.
 * The web pages with a screen reader, a touchscreen, or a browser other than Chrome.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.
@@ -83,7 +89,7 @@ By one person, on one FM-1, with the development builds that led here:
 
 ### Coming from an earlier version
 
-Sounds, settings and lesson progress stay. **If you use the Claude assistant, install this version's `FM-101.mcpb` too.** Going back to any earlier version loses settings and
-lesson progress, but not your sounds.
+Sounds, settings and lesson progress stay. **If you use the Claude assistant, install this version's `FM-101.mcpb` too.** Going back to 0.7 or earlier loses settings
+and lesson progress, but not your sounds.
 
 Unofficial: not made or endorsed by M-VAVE. MPL-2.0.

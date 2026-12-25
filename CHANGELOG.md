@@ -1,9 +1,9 @@
 # Changelog
 
-What changed in the code since the last release. What each release has, and what was tried on a real FM-1, is in
+What changed in the code, from 0.8.1 on. What each release has, and what was tried on a real FM-1, is in
 [docs/release-notes.md](docs/release-notes.md) and on the [releases page](https://github.com/BestChickCorea/fm-101/releases).
 
-## Unreleased
+## 0.8.1-beta
 
 ### Fixed
 
