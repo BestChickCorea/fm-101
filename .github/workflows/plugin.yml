@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: MPL-2.0
+# FM 101 as a plugin (plugin/README.md): VST3 for macOS, Windows and Linux, AU for macOS. The firmware is turned into C once, then built
+# and tested on each system: its sound against the browser emulator's, as a host uses it, pluginval, and Apple's auval.
+# release.yml runs it for a release and adds what it made; by itself it runs when the plugin or the firmware changes.
+name: Plugin
+
+on:
+  pull_request:
+    paths: ["plugin/**", "app/**", "base", ".github/workflows/plugin.yml", "tests/plugin_core.mjs"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "the release's version (none: a development build)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  JUCE_COMMIT: e929d107f59a7d14d826236bbe66fcc4ee46fdc8       # 8.0.18-security
+  PLUGINVAL: v1.0.4
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: The firmware as C
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld wasi-libc libclang-rt-18-dev-wasm32 libfribidi0 wabt
+          python3 -m pip install -q Pillow
+          if [ -n "$VERSION" ]; then export FM_VERSION="$VERSION"; fi
+          PATH="$PWD/tools/wasi:$PATH" python3 base/tools/build.py app --web
+          plugin/translate.sh app/build/emu/app.wasm c
+          cp app/build/emu/app.wasm c/
+          cat c/version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-c
+          path: c/
+          retention-days: 5
+
+  build:
+    needs: firmware
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: macOS, os: macos-15 }
+          - { system: Windows, os: windows-2022 }
+          - { system: Linux, os: ubuntu-22.04 }      # (the oldest there is, so it runs on more systems)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      SYSTEM: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware-c
+          path: c
+      - name: What the build needs
+        run: |
+          set -euo pipefail
+          if [ "$SYSTEM" = Linux ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libasound2-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libfreetype-dev libfontconfig1-dev xvfb
+          fi
+          git init -q juce && cd juce
+          git fetch -q --depth 1 https://github.com/juce-framework/JUCE "$JUCE_COMMIT" && git checkout -q FETCH_HEAD
+      - name: Build
+        run: |
+          set -euo pipefail
+          cmake -S plugin -B build/plugin -DFM101_C="$PWD/c" -DJUCE_DIR_SRC="$PWD/juce" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/plugin --config Release --parallel 4 --target core_test plugin_test FM101_VST3
+          if [ "$SYSTEM" = macOS ]; then
+            cmake --build build/plugin --config Release --parallel 4 --target FM101_AU
+            for b in build/plugin/FM101_artefacts/Release/{VST3/*.vst3,AU/*.component}; do
+              codesign --force --deep --sign - "$b"        # ad hoc: there is no paid certificate
+              lipo -archs "$b/Contents/MacOS/FM 101"
+            done
+          fi
+      - name: Test
+        run: |
+          set -euo pipefail
+          bin() { find build/plugin -type f \( -name "$1" -o -name "$1.exe" \) -not -path '*.dir*' | head -n 1; }
+          x=(); if [ "$SYSTEM" = Linux ]; then x=(xvfb-run -a); fi
+          node tests/plugin_core.mjs c/app.wasm "$(bin core_test)"
+          "${x[@]}" "$(bin plugin_test)" plugin.png
+          curl -fsSL --retry 3 -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL/pluginval_$SYSTEM.zip"
+          unzip -qo pv.zip
+          case "$SYSTEM" in macOS) pv=pluginval.app/Contents/MacOS/pluginval;; Windows) pv=./pluginval.exe;; *) pv=./pluginval;; esac
+          v="$(find build/plugin/FM101_artefacts -type d -name 'FM 101.vst3' | head -n 1)"
+          "${x[@]}" "$pv" --strictness-level 10 --validate "$v" > pluginval.txt 2>&1 || { tail -n 60 pluginval.txt; exit 1; }
+          tail -n 1 pluginval.txt
+          if [ "$SYSTEM" = macOS ]; then
+            mkdir -p ~/Library/Audio/Plug-Ins/Components
+            cp -R "build/plugin/FM101_artefacts/Release/AU/FM 101.component" ~/Library/Audio/Plug-Ins/Components/
+            killall -9 AudioComponentRegistrar 2>/dev/null || true
+            sleep 3
+            auval -v aumu F101 Bcco > auval.txt 2>&1 || { tail -n 60 auval.txt; exit 1; }
+            grep "AU VALIDATION" auval.txt
+          fi
+      - name: Package
+        run: |
+          set -euo pipefail
+          python3 plugin/package.py build/plugin "$(cat c/version.txt)" "$SYSTEM" c juce out || python plugin/package.py build/plugin "$(cat c/version.txt)" "$SYSTEM" c juce out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-${{ matrix.system }}
+          path: |
+            out/*.zip
+            plugin.png
+          if-no-files-found: error
