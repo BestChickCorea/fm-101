@@ -107,7 +107,7 @@ jobs:
           node tests/plugin_core.mjs c/app.wasm "$(bin core_test)"
           ${x[@]+"${x[@]}"} "$(bin plugin_test)" plugin.png
           curl -fsSL --retry 3 -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL/pluginval_$SYSTEM.zip"
-          unzip -qo pv.zip
+          if [ "$SYSTEM" = Windows ]; then 7z x -y pv.zip > /dev/null; else unzip -qo pv.zip; fi
           case "$SYSTEM" in macOS) pv=pluginval.app/Contents/MacOS/pluginval;; Windows) pv=./pluginval.exe;; *) pv=./pluginval;; esac
           v="$(find build/plugin/FM101_artefacts -type d -name 'FM 101.vst3' | head -n 1)"
           # (on Linux without its window tests: there pluginval 1.0.4 itself crashes in its own event loop after a window has closed)

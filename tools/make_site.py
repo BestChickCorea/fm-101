@@ -42,14 +42,17 @@ def main():
     front = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     front = front.replace("{{VERSION}}", version).replace("{{REPO}}", REPO)
     (out / "index.html").write_text(front, encoding="utf-8")
+    plug = (ROOT / "web" / "plugin.html").read_text(encoding="utf-8").replace("{{VERSION}}", version).replace("{{REPO}}", REPO)
+    (out / "plugin").mkdir()
+    (out / "plugin" / "index.html").write_text(plug, encoding="utf-8")
     (out / "img").mkdir()
-    for img in sorted(set(re.findall(r'"img/([^"]+)"', front))):
+    for img in sorted(set(re.findall(r'"(?:\.\./)?img/([^"]+)"', front + plug))):
         shutil.copyfile(ROOT / "docs" / "img" / img, out / "img" / img)
-    # every link on the front page leads somewhere
-    for link in re.findall(r'(?:href|src)="([^":]+)"', front):
+    # every link on the front page and the plugin's leads somewhere
+    for link in re.findall(r'(?:href|src)="([^":]+)"', front) + [x.removeprefix("../") for x in re.findall(r'(?:href|src)="([^":]+)"', plug)]:
         at = out / link.split("#")[0]
         if not (at / "index.html" if link.split("#")[0].endswith("/") else at).exists():
-            raise SystemExit(f"index.html: {link} leads nowhere")
+            raise SystemExit(f"index.html or plugin.html: {link} leads nowhere")
     (out / ".nojekyll").write_text("")
     print(f"site     {out}: {version}, {sum(1 for p in out.rglob('*') if p.is_file())} files")
 

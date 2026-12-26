@@ -93,6 +93,12 @@ int main(int argc, char** argv)
     q.setStateInformation("rubbish", 7);
     check(q.sound->now >= 48, "rubbish changes nothing");
 
+    q.sound->setValueNotifyingHost(q.sound->convertTo0to1(6));
+    q.post(Processor::BUTTONS, 1 << Fm101::EDIT, 0, 30); q.post(Processor::BUTTONS, 0, 0, 60);
+    run(q, 200, 64);
+    run(q, 60, 64, {{0, MidiMessage::noteOn(1, 60, (uint8)110)}, {0, MidiMessage::noteOn(1, 67, (uint8)110)}, {0, MidiMessage::noteOn(1, 72, (uint8)110)}});
+    q.post(Processor::TURN, Fm101::K3, 5);
+    run(q, 500, 64);
     std::unique_ptr<AudioProcessorEditor> ed(q.createEditor());
     check(ed->getWidth() == 1040 && ed->isResizable(), "the window");
     if (argc > 1) {

@@ -50,11 +50,14 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write        # the draft
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           persist-credentials: false
       - name: The notes, in a draft
+        id: v
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -62,6 +65,7 @@ jobs:
           set -euo pipefail
           v=$(tools/release_version.sh)
           [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "the tag is $GITHUB_REF_NAME, and docs/release-notes.md is about $v"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
           if draft=$(gh release view "v$v" --json isDraft --jq .isDraft); then
             [ "$draft" = true ] || { echo "v$v is out already"; exit 1; }
             exit 0
@@ -82,8 +86,38 @@ jobs:
       test: tests/run_tests.sh
       packages: rel/*
 
+  plugin:
+    needs: draft
+    uses: ./.github/workflows/plugin.yml                        # VST3 and AU, built and tested on macOS, Windows and Linux
+    with:
+      version: ${{ needs.draft.outputs.version }}
+
+  plugin-files:
+    needs: [firmware, plugin]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write        # its files, into the draft
+      id-token: write        # their signature
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: plugin-*
+          path: got
+      - run: |
+          set -euo pipefail
+          mkdir plugins && mv got/*/out/*.zip plugins/
+          [ "$(ls plugins | wc -l)" = 3 ] && (cd plugins && sha256sum *.zip | tee SHA256SUMS-plugins)
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be   # v2.4.0
+        with:
+          subject-path: plugins/*
+      - run: gh release upload "$GITHUB_REF_NAME" plugins/* --clobber
+
   publish:
-    needs: firmware
+    needs: [firmware, plugin-files]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -98,9 +132,14 @@ jobs:
           set -euo pipefail
           gh release download "$GITHUB_REF_NAME" -D rel
           sha256sum --check rel/SHA256SUMS
+          (cd rel && sha256sum --check SHA256SUMS-plugins)
           for f in rel/*; do
-            [ "$f" = rel/SHA256SUMS ] || gh attestation verify "$f" --repo "$GH_REPO" \
-              --signer-workflow zvenson/fm1-build/.github/workflows/build.yml --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
+            case "$f" in
+              rel/SHA256SUMS) continue;;
+              *-macOS.zip|*-Windows.zip|*-Linux.zip|*-plugins) by="$GH_REPO/.github/workflows/release.yml";;
+              *) by=zvenson/fm1-build/.github/workflows/build.yml;;
+            esac
+            gh attestation verify "$f" --repo "$GH_REPO" --signer-workflow "$by" --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
           done
       - name: Publish
         run: gh release edit "$GITHUB_REF_NAME" --draft=false

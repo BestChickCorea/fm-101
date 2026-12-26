@@ -3,6 +3,14 @@
 What changed in the code, from 0.8.1 on. What each release has, and what was tried on a real FM-1, is in
 [docs/release-notes.md](docs/release-notes.md) and on the [releases page](https://github.com/BestChickCorea/fm-101/releases).
 
+## 0.9-beta
+
+The firmware's code is 0.8.2's.
+
+* **FM 101 as a plugin** (`plugin/`): VST3 for macOS, Windows and Linux, AU for macOS. The emulator's `app.wasm` turned into C, so its
+  sound is the emulator's, sample for sample. `.github/workflows/plugin.yml` builds and tests it; the release signs it and adds it.
+* The release starts the web page's workflow itself.
+
 ## 0.8.2-beta
 
 The firmware's code is 0.8.1's.
