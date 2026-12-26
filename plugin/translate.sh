@@ -5,7 +5,7 @@
 #   plugin/translate.sh app/build/emu/app.wasm OUT_DIR
 set -e
 mkdir -p "$2"
-wasm2c "$1" -n fm101 -o "$2/fm101.c"
+wasm2c "$1" -n fm101 -o "$2/firmware.c"                  # (not fm101.c: Windows and macOS take fm101.h for Fm101.h)
 W=$(dirname "$(find /usr/share/wabt /usr/local/share/wabt -name wasm-rt-impl.c 2>/dev/null | head -n 1)")
 cp "$W/wasm-rt-impl.c" "$W/wasm-rt-impl.h" "$2/"
 cp "$(find /usr/include /usr/local/include -name wasm-rt.h 2>/dev/null | head -n 1)" "$2/"

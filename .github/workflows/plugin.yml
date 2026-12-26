@@ -105,12 +105,14 @@ jobs:
           bin() { find build/plugin -type f \( -name "$1" -o -name "$1.exe" \) -not -path '*.dir*' | head -n 1; }
           x=(); if [ "$SYSTEM" = Linux ]; then x=(xvfb-run -a); fi
           node tests/plugin_core.mjs c/app.wasm "$(bin core_test)"
-          "${x[@]}" "$(bin plugin_test)" plugin.png
+          ${x[@]+"${x[@]}"} "$(bin plugin_test)" plugin.png
           curl -fsSL --retry 3 -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL/pluginval_$SYSTEM.zip"
           unzip -qo pv.zip
           case "$SYSTEM" in macOS) pv=pluginval.app/Contents/MacOS/pluginval;; Windows) pv=./pluginval.exe;; *) pv=./pluginval;; esac
           v="$(find build/plugin/FM101_artefacts -type d -name 'FM 101.vst3' | head -n 1)"
-          "${x[@]}" "$pv" --strictness-level 10 --validate "$v" > pluginval.txt 2>&1 || { tail -n 60 pluginval.txt; exit 1; }
+          # (on Linux without its window tests: there pluginval 1.0.4 itself crashes in its own event loop after a window has closed)
+          skip=(); if [ "$SYSTEM" = Linux ]; then skip=(--skip-gui-tests); fi
+          ${x[@]+"${x[@]}"} "$pv" --strictness-level 10 ${skip[@]+"${skip[@]}"} --validate "$v" > pluginval.txt 2>&1 || { tail -n 60 pluginval.txt; exit 1; }
           tail -n 1 pluginval.txt
           if [ "$SYSTEM" = macOS ]; then
             mkdir -p ~/Library/Audio/Plug-Ins/Components

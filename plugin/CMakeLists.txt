@@ -15,7 +15,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # the firmware: its memory checked by the code itself (no signal handlers in someone else's DAW), its faults C++ exceptions
-add_library(fm101_core STATIC Fm101.cpp "${FM101_C}/fm101.c" "${FM101_C}/wasm-rt-impl.c")
+add_library(fm101_core STATIC Fm101.cpp "${FM101_C}/firmware.c" "${FM101_C}/wasm-rt-impl.c")
 target_include_directories(fm101_core PUBLIC "${FM101_C}")
 target_compile_definitions(fm101_core PUBLIC WASM_RT_USE_MMAP=0 WASM_RT_TRAP_HANDLER=fm101_trap)
 if(MSVC)

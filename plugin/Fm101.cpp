@@ -4,7 +4,7 @@
 #include <cstring>
 #include <stdexcept>
 extern "C" {
-#include "fm101.h"
+#include "firmware.h"
 }
 
 // what the firmware's C library asks of the computer: only the time, which here is the sound's own
