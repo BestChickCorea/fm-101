@@ -36,8 +36,8 @@ const shot = async n => { if (shots) await p.screenshot({ path: `${shots}/${n}.p
 check(await p.$eval('#dev', e => Math.round(e.getBoundingClientRect().width)) === 1000 && await p.$eval('.guide', e => !!e.offsetHeight), 'the page opens with the emulator full size');
 check(await p.evaluate(() => { const f = document.getElementById('dev').getBoundingClientRect(), c = document.querySelector('.fmc-main').getBoundingClientRect(); return c.height > 0 && c.top > f.bottom; }) && !await p.$('#ctlBtn'), 'and its controls under it, open, with nothing to press first');
 check(await p.$$eval('.fmc-main .fmc-ex', e => e.length === 5 && e.every(x => x.textContent.length > 12)) && await p.$$eval('.fmc-main .fmc-at', e => e.map(x => x.textContent).join()) === 'ALGORITHM,KNOB 1,KNOB 2,KNOB 3,KNOB 4', 'each says where it is on the FM-1 and what it is doing');
-await p.click('.tools a'); await sleep(300);
-check(await p.evaluate(() => { const t = document.getElementById('ctl-h').getBoundingClientRect().top; return t >= 0 && t < 200; }), 'the link at the top goes to them');
+await p.click('.tools a');
+check(await p.waitForFunction(() => { const t = document.getElementById('ctl-h').getBoundingClientRect().top; return t >= 0 && t < 200; }, { timeout: 3000 }).then(() => true, () => false), 'the link at the top goes to them');
 check(await p.evaluate(() => { const b = document.querySelector('.fmc-bar').getBoundingClientRect(), e = document.querySelector('.fmc-editor').getBoundingClientRect(); return e.bottom - b.top <= innerHeight; }), 'and they fit one screen by themselves');
 check(/^It is off\. This is F02/.test(await text('#fmc-status')) && await p.$$eval('.fmc-main input', e => e.every(x => x.disabled)), 'they wait until it is on, and say so');
 await press('Turn on');

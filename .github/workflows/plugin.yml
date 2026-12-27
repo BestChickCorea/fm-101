@@ -59,7 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: macOS, os: macos-15 }
+          - { system: macOS, os: macos-14 }
           - { system: Windows, os: windows-2022 }
           - { system: Linux, os: ubuntu-22.04 }      # (the oldest there is, so it runs on more systems)
     runs-on: ${{ matrix.os }}
