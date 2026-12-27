@@ -1,8 +1,15 @@
 <!-- What this release has, what was tried on a real FM-1 and with which build, and what was not. The release workflow
 publishes it from the heading on, and refuses a heading that is not the version. Update it before each release. -->
-# FM 101 0.8.2-beta
+# FM 101 0.9-beta
 
-The same synth as 0.8.1, now built and signed by The Firmware Hub's shared builder.
+FM 101 in your DAW: a VST3 plugin for macOS, Windows and Linux, and an AU for macOS.
+
+### New in 0.9
+
+* **The plugin is the firmware itself,** in a window you can make as large as you like: the same sound, screen, knobs, lessons and Ear
+  Trainer. You don't need an FM-1. [How to install it](https://bestchickcorea.github.io/fm-101/plugin/).
+* **Your DAW can automate** every control of the sound and the rhythm generator, and which sound plays. What you save is kept in the project.
+* **The synth on the FM-1 has not changed** from 0.8.2, so there is no need to install it again.
 
 ### New in 0.8.2
 
@@ -55,14 +62,16 @@ is happening to the sound as you turn it.
 
 | File | What |
 | --- | --- |
-| `FM-101-0.8.2-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
-| `FM-101-0.8.2-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
+| `FM-101-0.9-beta-Installer.html` | The installer as one page, to keep. Open it in Chrome or Edge |
+| `FM-101-0.9-beta.zip` | Everything: installer, emulator, guide, assistant, firmware and licences |
 | `FM-101.mcpb` | The assistant. Double-click it with the Claude desktop app installed |
-| `fm-101-0.8.2-beta.fwsc` | The firmware by itself |
+| `fm-101-0.9-beta.fwsc` | The firmware by itself |
+| `FM-101-0.9-beta-macOS.zip` | The plugin: VST3 and AU. Read me inside |
+| `FM-101-0.9-beta-Windows.zip`, `-Linux.zip` | The plugin: VST3 |
 
 ### Tested on an FM-1
 
-By one person, on one FM-1. The synth in 0.8.2 is the one in 0.8.1, with a new version number:
+By one person, on one FM-1. The synth in 0.9 is the one in 0.8.1, with a new version number:
 
 | Check | Build | Result |
 | --- | --- | --- |
@@ -88,7 +97,8 @@ By one person, on one FM-1. The synth in 0.8.2 is the one in 0.8.1, with a new v
 
 ### Not yet tested on an FM-1
 
-* The very package of 0.8.2.
+* The very package of 0.9.
+* **The plugin in a DAW, by hand.** It passes its own tests, pluginval at its strictest on all three systems (on Linux without its window tests), and Apple's auval.
 * The screen reader's fix in 0.8.1. It was tested in the simulator.
 * The web pages with a screen reader, a touchscreen, or a browser other than Chrome.
 * A MIDI keyboard in a lesson or feeding the rhythm generator.

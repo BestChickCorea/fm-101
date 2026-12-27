@@ -1,5 +1,5 @@
 {
-  "what": "A three-operator FM synth that teaches you FM. Turn a knob: the screen shows the harmonics and says what just changed. 15 lessons and an Ear Trainer on the FM-1 itself, 48 factory sounds and 64 places for your own, a rhythm generator, large print, and live control from a web page.",
+  "what": "A three-operator FM synth that teaches you FM. Turn a knob: the screen shows the harmonics and says what just changed. 15 lessons, an Ear Trainer, 48 factory sounds and 64 of your own, a rhythm generator, large print, and live control from a web page. Also a VST3 and AU plugin.",
   "displayname": "FM 101",
   "author": "BestChickCorea",
   "kinds": ["synth"],

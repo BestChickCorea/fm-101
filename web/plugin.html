@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- FM 101's plugin, on the web (tools/make_site.py fills in the version) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM 101 in your DAW: VST3 and AU</title>
+<meta name="description" content="FM 101 as a VST3 and AU plugin for macOS, Windows and Linux: the FM-1 firmware itself, with its screen, knobs and lessons.">
+<link rel="icon" href="../img/screen-home.png">
+<style>
+:root { --page: #f8f5fc; --ink: #1f1830; --dim: #625a78; --line: #ddd5e8; --accent: #7b2d8e; --on: #ffffff; --card: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --page: #140f24; --ink: #f6f1ff; --dim: #a79cc4; --line: #362c54; --accent: #f58ad6; --on: #2a0a22; --card: #1d1632; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 64px; }
+.hero { display: grid; grid-template-columns: 1fr 240px; gap: 48px; align-items: center; }
+h1 { font-size: 44px; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 12px; }
+h2 { font-size: 24px; letter-spacing: -.01em; margin: 56px 0 12px; }
+p { margin: 0 0 14px; max-width: 62ch; }
+.lede { font-size: 20px; color: var(--dim); }
+a { color: var(--accent); }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 16px; }
+.go a { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 2px solid var(--accent); }
+.go a.first { background: var(--accent); color: var(--on); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.dim { color: var(--dim); font-size: 15px; }
+figure { margin: 0; }
+img { display: block; width: 240px; max-width: 100%; height: auto; border-radius: 14px; }
+figcaption { font-size: 15px; color: var(--dim); margin-top: 10px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 12px; margin-top: 20px; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+td { border-top: 1px solid var(--line); padding: 12px 12px 12px 0; vertical-align: top; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+.note { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--card); border-radius: 8px; padding: 14px 18px; margin-top: 32px; }
+.note p { margin: 0; }
+footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--dim); font-size: 14px; }
+@media (max-width: 760px) { main { padding-top: 28px; } .hero { grid-template-columns: 1fr; gap: 28px; }  h1 { font-size: 36px; } td:first-child { white-space: normal; } }
+</style>
+<style>.wide { margin: 1.5rem 0; } .wide img { width: 100%; height: auto; border-radius: 12px; display: block; } code { overflow-wrap: anywhere; } li { margin: .4rem 0; }</style>
+</head><body><main>
+<p><a href="../">FM 101</a></p>
+<h1>In your DAW</h1>
+<p class="lede">FM 101 as a plugin. It is the FM-1's firmware itself, with the same sound, screen, knobs and lessons, so what you learn in one you know in the other. You don't need an FM-1.</p>
+<div class="go"><a class="first" href="{{REPO}}/releases/download/v{{VERSION}}/FM-101-{{VERSION}}-macOS.zip">macOS: VST3 and AU</a><a href="{{REPO}}/releases/download/v{{VERSION}}/FM-101-{{VERSION}}-Windows.zip">Windows: VST3</a><a href="{{REPO}}/releases/download/v{{VERSION}}/FM-101-{{VERSION}}-Linux.zip">Linux: VST3</a></div>
+<p class="dim">Version {{VERSION}}. Free. macOS 11 or later, Apple Silicon and Intel; Windows 10 or later and Linux, 64-bit.</p>
+<figure class="wide"><img src="../img/plugin.png" width="1040" height="700" alt="The plugin's window: the FM-1's screen, large, with a tube bell's harmonics, beside its knobs and buttons, over a keyboard"></figure>
+
+<h2>Install</h2>
+<table>
+<tr><td>macOS</td><td>Copy <b>FM 101.vst3</b> to <code>/Library/Audio/Plug-Ins/VST3</code>, and <b>FM 101.component</b> (the AU, for Logic and GarageBand) to <code>/Library/Audio/Plug-Ins/Components</code>. It isn't signed with a paid Apple certificate, so macOS blocks it until you allow it. Paste this into Terminal:<br><code>sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/FM 101.vst3" "/Library/Audio/Plug-Ins/Components/FM 101.component"</code></td></tr>
+<tr><td>Windows</td><td>Copy the folder <b>FM 101.vst3</b> to <code>C:\Program Files\Common Files\VST3</code></td></tr>
+<tr><td>Linux</td><td>Copy the folder <b>FM 101.vst3</b> to <code>~/.vst3</code></td></tr>
+</table>
+<p>Then start your DAW again and let it look for new plugins. FM 101 is an instrument.</p>
+
+<h2>Use it</h2>
+<ul>
+<li><b>Knobs:</b> drag up or down, or scroll. <b>Shift</b> with a knob or a button is SEL + it. <b>Right-click</b> a button to keep it down.</li>
+<li><b>Lessons and the Ear Trainer:</b> SEL + HOME, as on the FM-1. The <a href="../manual/">guide</a> is for both.</li>
+<li><b>Automation:</b> every control of the sound and the rhythm generator, by name, and which sound plays.</li>
+<li><b>Your sounds:</b> what you SAVE is kept inside the project. Each FM 101 in a project has its own.</li>
+<li><b>Bigger:</b> drag the window's corner. Zoom, by holding GLO, is there too.</li>
+</ul>
+
+<div class="note"><p><b>New, and a beta.</b> Built and checked automatically on all three systems, with Apple's own test for the AU. It has not been tried by hand in a DAW yet: if something is wrong in yours, <a href="{{REPO}}/issues">tell me</a>. Notes can start up to 3 ms late, as on the FM-1. The rhythm generator has its own tempo and doesn't follow the DAW's yet.</p></div>
+<footer>Unofficial: not made or endorsed by M-VAVE. FM 101 is MPL-2.0; with JUCE inside, the plugins are AGPL-3.0. <a href="{{REPO}}/tree/main/plugin">Source on GitHub</a>. VST is a registered trademark of Steinberg Media Technologies GmbH.</footer>
+</main></body></html>

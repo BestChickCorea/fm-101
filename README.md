@@ -42,6 +42,14 @@ the FM-1, and what it is doing. The <a href="https://bestchickcorea.github.io/fm
 A quick start in four steps, then every page, lesson, sound and control in plain words.
 </td>
 </tr>
+<tr>
+<td colspan="2" valign="top">
+<a href="https://bestchickcorea.github.io/fm-101/plugin/"><img src="docs/img/plugin.png" alt="The plugin's window: the FM-1's screen, large, beside its knobs and buttons, over a keyboard"></a>
+<h3><a href="https://bestchickcorea.github.io/fm-101/plugin/">Play it in your DAW</a></h3>
+A VST3 plugin for macOS, Windows and Linux, and an AU for macOS. It is the firmware itself in a window: the same sound, screen and
+lessons, with every control to automate. <a href="plugin/README.md">How it is made</a>.
+</td>
+</tr>
 </table>
 
 <p align="center"><b>Also:</b> <a href="https://bestchickcorea.github.io/fm-101/claude/FM-101.mcpb">Assistant for the Claude desktop app</a> &nbsp;·&nbsp;
